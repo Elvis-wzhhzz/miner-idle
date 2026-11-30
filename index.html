@@ -257,12 +257,14 @@ main{display:grid;grid-template-columns:1fr 430px;gap:14px;margin-top:14px;align
 #gemBag.crush-on,#gemBag.crush-on .gem-cell{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><text y='22' font-size='22'>%F0%9F%94%A8</text></svg>") 6 20,pointer}
 .gem-cell.crush-armed{outline:2px dashed #ff6b6b;outline-offset:2px;border-radius:6px;animation:crushPulse .6s ease-in-out infinite alternate}
 @keyframes crushPulse{from{filter:brightness(1)}to{filter:brightness(1.6) drop-shadow(0 0 6px #ff6b6b)}}
-.gem-cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-@media(max-width:560px){.gem-cols{grid-template-columns:repeat(3,1fr)}}
-.gem-col{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 6px}
-.gem-col-head{display:flex;align-items:center;gap:5px;font-size:11.5px;margin-bottom:6px;min-height:20px}
-.gem-col-name{font-weight:700}
-.gem-col-top{margin-left:auto;position:relative;display:inline-block;width:18px;height:18px;cursor:help}
+.gem-cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+@media(max-width:560px){.gem-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+.gem-col{position:relative;min-width:0;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.08)),var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 4px 6px}
+.gem-col::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gc),transparent);opacity:.8}
+.gem-col-head{display:flex;align-items:center;gap:3px;font-size:10px;margin-bottom:5px;min-height:18px;min-width:0}
+.gem-col-name{font-weight:800;font-size:10px;line-height:1;color:var(--gc);flex:none}
+.gem-col-count{font-size:9px;line-height:1;color:var(--dim);min-width:0;white-space:nowrap}
+.gem-col-top{margin-left:auto;position:relative;display:inline-block;width:17px;height:17px;flex:none;cursor:help}
 .gem-col-top i,.gem-cell i{position:absolute;inset:0;border-radius:5px}
 .gem-col-top b,.gem-cell b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;font-weight:800}
 .gem-col-top u,.gem-cell u{position:absolute;left:2px;right:2px;bottom:1px;height:3px;display:flex;gap:1px;background:none}
@@ -276,11 +278,13 @@ main{display:grid;grid-template-columns:1fr 430px;gap:14px;margin-top:14px;align
   animation:gemhi-shine 2.8s ease-in-out infinite}
 .gem-cell.hi b{font-size:11px}
 @keyframes gemhi-shine{0%,100%{opacity:.35}50%{opacity:.9}}
-.gem-col-none{margin-left:auto;font-size:10px;color:var(--dim)}
-.gem-col-grid{display:flex;flex-wrap:wrap;gap:5px;min-height:30px}
-.gem-col-empty{font-size:11px;color:var(--dim)}
-.gem-cell{position:relative;width:26px;height:26px;cursor:pointer;transition:transform .1s,box-shadow .1s}
-.gem-cell:hover{transform:scale(1.15);box-shadow:0 0 8px var(--gc)}
+.gem-col-none{margin-left:auto;font-size:9px;color:var(--dim)}
+.gem-col-grid{display:flex;flex-wrap:wrap;gap:3px;min-height:25px;align-content:flex-start}
+.gem-col-empty{font-size:10px;color:var(--dim);line-height:22px}
+.gem-cell{position:relative;width:22px;height:22px;flex:none;cursor:pointer;transition:transform .1s,box-shadow .1s}
+.gem-cell:hover{transform:scale(1.08);z-index:2;box-shadow:0 0 7px var(--gc)}
+.gem-cell b{font-size:9px}
+.gem-cell u{height:2px;left:2px;right:2px}
 .gem-cell.sel{outline:2px solid #7ed321;outline-offset:1px;border-radius:6px}
 .gem-cell.max{filter:drop-shadow(0 0 5px var(--gc))}
 .gem-cell.max::after{content:'✦';position:absolute;top:-6px;right:-4px;font-size:9px;color:#ffd54f}
@@ -1628,6 +1632,52 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 .wild-bond-copy span{font-size:9px;color:var(--dim);line-height:1.35;}
 @media(max-width:640px){.wild-junk-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.wild-junk-relic-grid,.wild-bond-grid{grid-template-columns:1fr;}.wild-dex-tab{font-size:11px;padding:7px 3px;}}
 
+/* V16.2 · 矿野日志高度与外层滚动职责修正
+ * 桌面：路线面板占据固定可用高度，日志列表单独滚动。
+ * 中小屏：页面/场景自然增高并交给浏览器整体滚动，日志仍在面板内滚动。
+ * 这样既避免双重滚动，也不会因视口高度不足而裁切内容。 */
+@media (min-width:1121px){
+  .scene.wild-mode{overflow:hidden;}
+  #wildView{flex:1 1 0%;height:auto;min-height:0;overflow:hidden;}
+  .wild-layout{height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto;}
+  .wild-layout .wild-control{
+    grid-column:2;grid-row:1;align-self:stretch;
+    height:100%!important;max-height:100%!important;min-height:0!important;
+    display:flex!important;flex-direction:column!important;
+    overflow:hidden!important;overscroll-behavior:auto;
+  }
+  .wild-layout .wild-control .wild-log-wrap{
+    display:flex;flex-direction:column;
+    flex:1 1 0%;height:auto;min-height:0;max-height:none;
+    min-width:0;overflow:hidden;
+  }
+  .wild-layout .wild-control .wild-log-wrap .wild-log{
+    display:flex;flex:1 1 auto;height:auto!important;min-height:0!important;max-height:none;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  }
+}
+@media (max-width:1120px){
+  /* 窄屏按内容自然撑开，浏览器页面本身负责上下滚动。 */
+  .scene.wild-mode{height:auto!important;min-height:0!important;overflow:visible!important;}
+  #wildView{flex:0 0 auto!important;height:auto!important;min-height:0!important;overflow:visible!important;}
+  .wild-layout{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;}
+  .wild-layout .wild-profile{height:auto!important;max-height:65vh!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;}
+  .wild-layout .wild-control{
+    order:2!important;width:100%!important;height:auto!important;
+    max-height:70vh!important;min-height:430px!important;
+    display:flex!important;flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  .wild-layout .wild-control .wild-log-wrap{
+    display:flex;flex-direction:column;flex:1 1 0%;height:auto;
+    min-height:170px;max-height:none;overflow:hidden;
+  }
+  .wild-layout .wild-control .wild-log-wrap .wild-log{
+    display:flex;flex:1 1 auto;height:auto!important;min-height:0!important;max-height:none;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  }
+  .wild-layout .wild-kit{height:auto!important;max-height:min(60vh,360px)!important;overflow-x:hidden!important;overflow-y:auto!important;}
+}
 </style>
 <!-- v12.3 Supabase SDK · 云端存档——UMD bundle 直接内联，不依赖外网 CDN。
      v13.3：原先是 src="data:application/javascript;base64,…"，但部分页面容器/CSP
@@ -3060,7 +3110,7 @@ var STONE_DEFS={
   sapphire:{name:'蓝宝石',icon:'💙',desc:'全局倍率固定 +1'},
   emerald :{name:'绿宝石',icon:'💚',desc:'转生冷却时长缩减 50%'},
   topaz   :{name:'黄宝石',icon:'💛',desc:'基础幸运值 +250'},
-  amethyst:{name:'紫水晶',icon:'💜',desc:'「信吗」预言的金币奖励 +20%'},
+  amethyst:{name:'紫水晶',icon:'💜',desc:'「信吗」金币奖励实际进入背包时额外 +20%；串关奖池仅在最终落袋时加成，不改变下注金额'},
   obsidian:{name:'黑曜石',icon:'🖤',desc:'看似平平无奇的一块黑色石头。'}
 };
 /* v14.9.2：强化档效果文案 · 未强化=基础档，已强化=下表；黑曜石二阶单独一条 */
@@ -3069,7 +3119,7 @@ var STONE_ENH_DESC={
   sapphire:'全局倍率 +1 → <b>+9</b>，矿渣原石离线也产出（在线量的 1/6）',
   emerald :'转生冷却缩减 50% → <b>90%</b>，声望满后每次转生奇点值 <b>+1</b>',
   topaz   :'幸运 +500，且每次掉落普通装备额外获得 1 件',
-  amethyst:'「信吗」金币奖励 +20% → <b>+40%</b>，且心情连续加成 10% → <b>20%</b>',
+  amethyst:'强化后「信吗」金币奖励落袋加成由 +20% 提升至 <b>+40%</b>；串关只在最终落袋时加成，下注金额不变；连对/连错触发的心情加成每层由 10% 提升至 <b>20%</b>',
   obsidian:'黑曜石宝石等级上限解锁至 <b>20 级</b>'
 };
 var STONE_ENH_DESC2={obsidian:'奇点商店刷新免费，飞升不消耗声望'};
@@ -3077,7 +3127,7 @@ var STONE_RUBY_PRICE=0.9;      // 红宝石：矿工购买售价 ×0.9
 var STONE_RUBY_PRICE_E=0.5;    // v14.9.2 强化：售价 ×0.5
 var STONE_LUCK_BONUS=250;      // 黄宝石：基础幸运值 +250
 var STONE_LUCK_BONUS_E=500;    // v15.7 平衡性调整：强化黄宝石幸运值 +500（基础档仍 +250）
-var STONE_BET_GOLD_BONUS=0.2;  // 紫水晶：信吗金币奖励 +20%
+var STONE_BET_GOLD_BONUS=0.2;  // 紫水晶：信吗金币奖励实际落袋时额外 +20%
 function hasStone(k){return !!(state.stones&&state.stones[k]);}
 /* v14.9.2：永耀之石强化档——0=未强化 · 基础效果，1=已强化，2=黑曜石二次强化。
  * 效果档位只看这个持久化标志，不再依赖「10 级宝石是否还在」 · 强化会消耗宝石。 */
@@ -3086,12 +3136,33 @@ function stoneTier(c){var k=GEM_COLORS[c].stone;return stoneEnhAll()[k]||0;}
 function oldStoneTier(k){return stoneEnhAll()[k]||0;}
 function stoneCount(){var n=0;for(var k in state.stones)if(state.stones[k])n++;return n;}
 function stonesTotal(){return Object.keys(STONE_DEFS).length;}
-/* V14：紫水晶——「信吗」金币奖励 +20%。只在金币进入玩家背包的那一下计算：
- * 单次猜对直接落袋、串关奖池最终落袋各加一次；串关途中每一轮的奖池倒算都不加。 */
+/* 紫水晶只放大「信吗」金币奖励实际进入背包的金额，不改变下注额。
+ * 基础档额外 +20%，强化档额外 +40%；串关只在最终落袋时计算一次。 */
+function betGoldBonusRate(){
+  if(!hasStone('amethyst'))return 0;
+  return stoneTier('p')>=1?STONE_BET_GOLD_BONUS2:STONE_BET_GOLD_BONUS;
+}
+function betGoldBonusLabel(){
+  var r=betGoldBonusRate();
+  return r>0?'💜 '+(stoneTier('p')>=1?'强化紫水晶':'紫水晶')+'金币落袋加成 +'+Math.round(r*100)+'%':'';
+}
 function betGoldBonus(amt){
-  // v14.9：10 级紫水晶——永耀紫水晶效果翻倍 · +20% → +40%
-  if(hasStone('amethyst')&&amt>0)return Math.floor(amt*(1+(stoneTier('p')>=1?STONE_BET_GOLD_BONUS2:STONE_BET_GOLD_BONUS)));
+  var rate=betGoldBonusRate();
+  if(rate>0&&amt>0)return Math.floor(amt*(1+rate));
   return amt;
+}
+/* 信吗只把正向净收益计入金币累计与声望基数。
+ * 注金只是赌局本金，不从 runGold 扣除；输局、撤注退款、连胜盾返还均不改变基数。
+ * 例如下注 10、实际落袋 18，只计入 +8；落袋 6 则计入 0，不冲减此前累计值。 */
+function recordBetGoldIncome(credited,stake){
+  var gross=Math.max(0,Math.floor(Number(credited)||0));
+  var cost=Math.max(0,Math.floor(Number(stake)||0));
+  var net=Math.max(0,gross-cost);
+  if(net>0){
+    state.totalGold=(Number(state.totalGold)||0)+net;
+    state.runGold=(Number(state.runGold)||0)+net;
+  }
+  return net;
 }
 /* V14：每次「抵达極」——「極」称号计数 +1、永耀之石抽奖机会 +1。
  * 新增内在精神只有两个入口 · 飞升固化 / 灵光乍现参透，两处都会调用本函数；
@@ -3269,7 +3340,7 @@ var GEM_SHARD_CRAFT=10;         // 碎片合成：10 块同色碎片 → 1 颗 1
 var GEM_KEEP_CHANCE=0.45;       // 合成时光泽度保持不变的概率 · 其余 55% -1
 var GEM_GEM_CHANCE=0.20;        // 单抽出宝石概率 · 其余 80% 出碎片
 var STONE_RUBY_PRICE2=0.8;      // v14.9：10 级红宝石——永耀红宝石效果翻倍 · 90% → 80%
-var STONE_BET_GOLD_BONUS2=0.4;  // v15.7 平衡性调整：信吗金币奖励 +60% → +40%
+var STONE_BET_GOLD_BONUS2=0.4;  // 强化紫水晶：信吗金币奖励实际落袋时额外 +40%
 var GEM_FEED_MAX=12;            // V15：宝石「最近掉落」最多保留条数
 /* 10 级宝石效果文案 · 悬停/揭晓展示用——把对应永耀之石效果翻倍；未取得永耀之石则不生效 */
 /* v14.9.2：10 级宝石 = 强化永耀之石的消耗材料 · 强化后宝石消失、效果升级 */
@@ -3278,7 +3349,7 @@ var GEM_EFFECTS={
   b:'10 级蓝宝石：可强化永耀蓝宝石，全局倍率 +1 → +9，矿渣原石离线按在线 1/6 产出',
   g:'10 级绿宝石：可强化永耀绿宝石，转生冷却缩减 50% → 90%，声望满后转生奇点值 +1',
   y:'10 级黄宝石：可强化永耀黄宝石，幸运 +500，且普通装备额外掉落 1 件',
-  p:'10 级紫水晶：可强化永耀紫水晶，信吗金币奖励 +20% → +40%，心情加成 10% → 20%',
+  p:'10 级紫水晶：可强化永耀紫水晶；信吗金币奖励落袋加成 +20% → +40%（串关仅最终落袋时加成，不改变下注额）；连对/连错心情加成每层 10% → 20%',
   k:'10 级黑曜石：可强化永耀黑曜石，黑曜石可突破原有等级上限'
 };
 function gemState(){if(!state.gem||typeof state.gem!=='object')state.gem=defaultState().gem;return state.gem;}
@@ -3955,13 +4026,15 @@ function renderGem(){
           cells+='<div class="gem-cell'+(sel?' sel':'')+(gemCrushSel===i?' crush-armed':'')+(g.lv>=10?' max':'')+(g.lv>=7?' hi':'')+'" data-gem-idx="'+i+'" style="--gc:'+GEM_COLORS[k].hex+'" title="'+esc(gemTip(g))+'">'+
             '<i style="background:'+GEM_COLORS[k].hex+'"></i><b>'+g.lv+'</b><u>'+gemLusterDots(g.lu)+'</u></div>';
         });
-        cols+='<div class="gem-col"><div class="gem-col-head">'+
-          '<span class="gem-col-mark" style="--gc:'+GEM_COLORS[k].hex+'" title="'+GEM_COLORS[k].name+'"><i style="background:'+GEM_COLORS[k].hex+'"></i></span>'+
+        var gemShortName={r:'红',b:'蓝',g:'绿',y:'黄',p:'紫',k:'黑'}[k]||GEM_COLORS[k].name;
+        cols+='<div class="gem-col" style="--gc:'+GEM_COLORS[k].hex+'"><div class="gem-col-head">'+
+          '<span class="gem-col-name" title="'+GEM_COLORS[k].name+'">'+gemShortName+'</span>'+
+          '<span class="gem-col-count">×'+list.length+'</span>'+
           (topG
-            ?'<span class="gem-col-top" title="'+esc(gemTip(topG))+'"><i style="background:'+GEM_COLORS[k].hex+'"></i><b>'+topG.lv+'</b><u>'+gemLusterDots(topG.lu)+'</u></span>'
-            :'<span class="gem-col-none">暂无</span>')+
+            ?'<span class="gem-col-top" title="最高等级：'+esc(gemTip(topG))+'"><i style="background:'+GEM_COLORS[k].hex+'"></i><b>'+topG.lv+'</b><u>'+gemLusterDots(topG.lu)+'</u></span>'
+            :'<span class="gem-col-none">—</span>')+
           '</div>'+
-          '<div class="gem-col-grid">'+(cells||'<span class="gem-col-empty">—</span>')+'</div></div>';
+          '<div class="gem-col-grid">'+(cells||'<span class="gem-col-empty">暂无</span>')+'</div></div>';
       });
       bag.innerHTML='<div class="gem-bag-title"><span id="gemBagHint">'+
         (gemCrushOn?'🔨 敲碎模式 · 点两下宝石敲碎（红框为待敲）':'🎒 宝石背包 · 等级从高到低排列，点击选择合成')+
@@ -4478,12 +4551,17 @@ function prophHit(p,it){
 }
 /* 猜中奖励的人类可读描述（v10.3 修订：奖励的类型与金额必须公示——玩家下注前就看得到押中能得到什么；
  * 仅"真实概率"不披露。金额同时是注金定价基准：注金 = 该金额 × 概率） */
-function betRewardText(rw){
+function betRewardText(rw,stake){
   if(!rw)return '';
-  if(rw.type==='gold')return '💰 金币 <b>'+fmt(rw.amount)+'</b>';
-  if(rw.type==='miner')return '👷 <b>Lv.'+rw.lv+' 矿工 ×1</b> · 估值 '+fmt(rw.amount)+'';
+  if(rw.type==='gold'){
+    var paid=betGoldBonus(rw.amount),note=paid!==rw.amount?' · '+betGoldBonusLabel()+'（落袋结算）':'';
+    var delta=typeof stake==='number'?(paid-Math.max(0,Number(stake)||0)):null;
+    var net=delta!==null?' · 若最终落袋，累计金币净增加 +'+fmt(Math.max(0,delta))+'；本轮声望基数变化 '+(delta>=0?'+':'')+fmt(delta):'';
+    return '💰 金币 <b>'+fmt(paid)+'</b>'+(paid!==rw.amount?'（基础 '+fmt(rw.amount)+'）':'')+note+net;
+  }
+  if(rw.type==='miner')return '👷 <b>Lv.'+rw.lv+' 矿工 ×1</b> · 估值 '+fmt(rw.amount)+(hasStone('amethyst')?'（若折现，落袋金币享受'+betGoldBonusLabel()+'）':'');
   var u=upDef(rw.dim);
-  return '⚒️ <b>'+(u?u.icon+' '+u.name:'维度')+' +1 级</b> · 估值 '+fmt(rw.amount)+'';
+  return '⚒️ <b>'+(u?u.icon+' '+u.name:'维度')+' +1 级</b> · 估值 '+fmt(rw.amount)+(hasStone('amethyst')?'（若折现，落袋金币享受'+betGoldBonusLabel()+'）':'');
 }
 /* 维度奖励候选池：未满级 + 前置满足 + 不触发均衡门控 · 幸运永不门控。
  * v10.3：仅用于预言产生时摇定奖励 · 池空则退化为金币奖励 */
@@ -4611,9 +4689,9 @@ function maybeMakeProphecy(){
  * 结束：①邀请时选"否"→ 落袋；②任意一轮赌错 → 血本无归；
  *      ③一个预言周期内未完成选择/下注 · 下一件装备挖出时→ 自动落袋。 */
 /* 触发串关邀请：金币奖励不进背包，全额转入奖池 */
-function startParlayOffer(amount){
+function startParlayOffer(amount,initialStake){
   if(!(amount>=PARLAY_MIN_REWARD))return false;
-  state.parlay={pot:amount,round:1,proph:null,offer:{},wager:null};
+  state.parlay={pot:amount,initialStake:Math.max(0,Math.floor(Number(initialStake)||0)),runGoldDebited:false,runGoldNeutralized:true,round:1,proph:null,offer:{},wager:null};
   state.parlayCount++;
   if(amount>state.parlayBestPot)state.parlayBestPot=amount;
   betWinTotal=Math.max(state.dropCd,PARLAY_BAR_MIN); // 邀请窗口 = 至下一件装备挖出
@@ -4650,17 +4728,30 @@ function parlayDecline(){
   maybeMakeProphecy();
 }
 /* 串关落袋 · 否/自动/注局作废：奖池计入金币与统计
- * V14：紫水晶——串关奖池只在落袋进入背包的那一下 +20%；串关途中每一轮的
- * 奖池倒算都不加 · 玩家在按钮上看到的数字即原始值，落袋时一次性加成。 */
+ * 紫水晶按当前强化档只在最终进入背包时加成；串关途中每轮倒算均不加成，下注金额不变。 */
+function parlayInitialStake(pl){
+  if(pl&&typeof pl.initialStake==='number'&&pl.initialStake>=0)return Math.floor(pl.initialStake);
+  var hist=Array.isArray(state.betHist)?state.betHist:[];
+  for(var i=0;i<hist.length;i++){
+    var h=hist[i];
+    if(h&&!h.parlay&&h.win===true&&Number(h.price)>0&&String(h.reward||'').indexOf('已转入串关奖池')>=0)return Math.floor(Number(h.price));
+  }
+  return 0;
+}
 function parlayPayout(reason){
   var pl=state.parlay;
   if(!pl)return 0;
+  ensureBetStakeInRunGold();
+  var initialStake=parlayInitialStake(pl);
   var amt=betGoldBonus(pl.pot);
-  state.gold+=amt;state.totalGold+=amt;state.runGold+=amt;
+  state.gold+=amt;
+  recordBetGoldIncome(amt,initialStake);
+  var bonusNote=amt!==pl.pot?' · '+betGoldBonusLabel()+'（落袋结算）':'';
+  var profit=amt-initialStake,net=Math.max(0,profit),profitText=(profit>=0?'+':'')+fmt(profit);
   endParlay();
-  if(reason==='decline')toast('💰 串关结束，落袋 '+fmt(amt)+' 金币','#fbbf24','见好就收——奖池已进入背包'+(amt!==pl.pot?'💜 紫水晶 +20%':''));
-  else if(reason==='auto')toast('⏰ 未及时决断，自动落袋 '+fmt(amt)+' 金币','#a89a86','下一件装备已挖出，串关结束');
-  else if(reason==='void')toast('🎲 换层导致串关作废，奖池 '+fmt(amt)+' 金币已退还','#a89a86');
+  if(reason==='decline')toast('💰 串关结束，落袋 '+fmt(amt)+' 金币','#fbbf24','初始注金 '+fmt(initialStake)+' · 净收益 '+profitText+' · 累计金币增加 +'+fmt(net)+bonusNote);
+  else if(reason==='auto')toast('⏰ 未及时决断，自动落袋 '+fmt(amt)+' 金币','#a89a86','初始注金 '+fmt(initialStake)+' · 净收益 '+profitText+' · 累计金币增加 +'+fmt(net)+bonusNote);
+  else if(reason==='void')toast('🎲 换层导致串关作废，落袋 '+fmt(amt)+' 金币','#a89a86','初始注金 '+fmt(initialStake)+' · 净收益 '+profitText+' · 累计金币增加 +'+fmt(net)+bonusNote);
   return amt;
 }
 /* 强制结束串关 · 不落袋：赌错/转生/飞升——奖池清零 */
@@ -4724,9 +4815,10 @@ function placeBet(side){
     return;
   }
   state.gold-=price;
+  // 注金只影响当前金币余额，不从本轮声望基数中扣除。
   // wager 拷贝一份奖励快照 · 揭晓时按此刻内容发放
   state.wager={kind:state.proph.kind,targets:state.proph.targets,target:state.proph.target,
-    p:p,side:side,price:price,reward:rw,depth:state.proph.depth};
+    p:p,side:side,price:price,reward:rw,depth:state.proph.depth,runGoldDebited:false,runGoldNeutralized:true};
   state.proph=null;state.bets++;
   if(price>state.betMax)state.betMax=price;
   betDirty=true;
@@ -4741,13 +4833,14 @@ var BET_VOID_FEE=0.2;
 /* 赌局作废并退还注金 · 换层/手动撤注时概率前提失效；同时解除维度锁。
  * v11.2：串关赌局作废时奖池全额退还 · 落袋——串关的"注金"就是奖池本身 */
 function voidWager(silent,feeRate){
+  ensureBetStakeInRunGold(); // 仅迁移旧版本尚未中和的进行中赌局
   if(state.wager){
     if(state.wager.parlay){
       parlayPayout('void');
     }else{
       var _fee=Math.floor(state.wager.price*(feeRate||0));
       var _back=state.wager.price-_fee;
-      state.gold+=_back;state.totalGold+=_back;state.runGold+=_back;
+      state.gold+=_back; // 退回的是本金，不计入收入或声望基数
       state.wager=null;
       if(!silent)toast(_fee>0?('🎲 赌局作废，退还注金 '+fmt(_back)+' 金币 · 换层手续费 '+fmt(_fee)+''):'🎲 赌局作废，已退还注金','#a89a86');
     }
@@ -4760,6 +4853,7 @@ function voidWager(silent,feeRate){
  * 本金已随本局清零，绝不把下注金额带入重置后的状态。
  * v11.2：串关奖池同理弃置 · 血本无归，不落袋。 */
 function discardWager(){
+  ensureBetStakeInRunGold(); // 重置并清空旧赌局前，先恢复旧版本误扣的注金
   if(state.parlay)endParlay();
   state.wager=null;state.proph=null;state.betDimLock=null;betDirty=true;
 }
@@ -4771,6 +4865,7 @@ function resolveWager(it){
   // 串关无注：一个预言周期内未完成选择/下注 → 下一件装备挖出即自动落袋
   if(state.parlay&&!state.parlay.wager)parlayAutoCash(it);
   if(state.wager){
+    ensureBetStakeInRunGold(); // 旧版本进行中的赌局只恢复曾被错误扣除的注金一次
     var w=state.wager;
     var truth=prophHit(w,it);
     var win=(truth&&w.side==='yes')||(!truth&&w.side==='no');
@@ -4786,7 +4881,7 @@ function resolveWager(it){
         hist={win:null,shield:true,side:w.side,kind:w.kind,target:w.target,targets:w.targets,truth:truth,actual:(w.kind==='type'?it.type:w.kind==='set'?it.set:it.rarity),parlay:true,price:w.price};
         toast('🛡️ 连胜盾生效！串关赌错被抵消','#60a5fa','奖池 '+fmt(pls?pls.pot:0)+' 金币保留 · 保留串关资格，自动进入下一题');
       }else{
-        state.gold+=w.price;state.totalGold+=w.price;state.runGold+=w.price;
+        state.gold+=w.price; // 连胜盾返还本金，不计入金币收入或声望基数
         state.wager=null;
         hist={win:null,shield:true,side:w.side,kind:w.kind,target:w.target,targets:w.targets,truth:truth,actual:(w.kind==='type'?it.type:w.kind==='set'?it.set:it.rarity),price:w.price};
         toast('🛡️ 连胜盾生效！注金 '+fmt(w.price)+' 金币已返还','#60a5fa','连胜 '+state.betWin+' 次的计数与加成保留 · 盾已消耗');
@@ -4824,7 +4919,7 @@ function resolveWager(it){
       }
     }else if(win&&w.reward.type==='gold'&&w.reward.amount>=PARLAY_MIN_REWARD){
       // ---- v11.2：单次猜对且奖励为金币 → 奖金全额转入串关奖池 · 不进背包----
-      if(startParlayOffer(w.reward.amount))rewardTxt='金币 '+fmt(w.reward.amount)+'🔥 已转入串关奖池';
+      if(startParlayOffer(w.reward.amount,w.price))rewardTxt='金币 '+fmt(w.reward.amount)+'🔥 已转入串关奖池';
       else rewardTxt=grantBetReward(w,win);
     }else{
       rewardTxt=grantBetReward(w,win);
@@ -4872,10 +4967,10 @@ function grantBetReward(w,win){
   if(!win)return '';
   var rw=w.reward;
   if(rw.type==='gold'){
-    // V14：紫水晶——信吗金币奖励 +20%，只在这一下 · 进入玩家金币时计算
+    // 紫水晶加成只作用于最终实际进入玩家金币的奖励，按基础/强化档分别 +20% / +40%
     var amt=betGoldBonus(rw.amount);
-    state.gold+=amt;state.totalGold+=amt;state.runGold+=amt;
-    return '金币 '+fmt(amt)+(amt!==rw.amount?'💜 紫水晶 +20%':'');
+    state.gold+=amt;recordBetGoldIncome(amt,w.price);
+    return '金币 '+fmt(amt)+(amt!==rw.amount?' · '+betGoldBonusLabel():'');
   }
   if(rw.type==='dim'){
     var u=upDef(rw.dim);
@@ -4885,9 +4980,9 @@ function grantBetReward(w,win){
       return u.icon+' '+u.name+' +1 级';
     }
     // 防线：摇定时候选非空、揭晓时却被买满 · 维度锁期间买不了，转生重置等极端边界→ 折现
-    var back=betGoldBonus(rw.amount); // V14：紫水晶对折现金币同样 +20% · 同为进入背包那一下
-    state.gold+=back;state.totalGold+=back;state.runGold+=back;
-    return '金币 '+fmt(back)+'维度已满，折现';
+    var back=betGoldBonus(rw.amount); // 紫水晶对维度奖励折现同样生效，按当前强化档加成
+    state.gold+=back;recordBetGoldIncome(back,w.price);
+    return '金币 '+fmt(back)+' · 维度已满折现'+(back!==rw.amount?' · '+betGoldBonusLabel():'');
   }
   // 矿工奖励：预言的等级 ×1 · 栏位满则折现
   var md=minerData();
@@ -4898,9 +4993,9 @@ function grantBetReward(w,win){
   }
   // v11.2：最高级矿工放不下时折现率 50%（不再全额——栏位满是玩家自己的运营选择，
   // 全额折现等于"必得全额奖金"，50% 保留一点遗憾感）
-  var cash=betGoldBonus(Math.floor(rw.amount*BET_MINER_CASH_RATE)); // V14：紫水晶对折现金币同样 +20%
-  state.gold+=cash;state.totalGold+=cash;state.runGold+=cash;
-  return '金币 '+fmt(cash)+' · 栏位已满，按 '+Math.round(BET_MINER_CASH_RATE*100)+'% 折现';
+  var cash=betGoldBonus(Math.floor(rw.amount*BET_MINER_CASH_RATE)); // 紫水晶对矿工奖励折现同样生效，按当前强化档加成
+  state.gold+=cash;recordBetGoldIncome(cash,w.price);
+  return '金币 '+fmt(cash)+' · 栏位已满，按 '+Math.round(BET_MINER_CASH_RATE*100)+'% 折现'+(cash!==Math.floor(rw.amount*BET_MINER_CASH_RATE)?' · '+betGoldBonusLabel():'');
 }
 
 /* ================= v10.2 成就系统 =================
@@ -5340,11 +5435,11 @@ function buyBagSlot(){
 /* ================= 格式化 ================= */
 /* v9 数字单位：万 → 亿 → 万亿 → 亿亿 → 万亿亿 → 亿³ → 亿⁴ → 亿⁵ …
  * （亿=10^8；万亿亿=10^20 之后改用"亿^N"上标简写，控制显示宽度。
- *  10^72 以上才回退科学计数法——正常游戏进程永远到不了） */
+ * 10^88 以上回退科学计数法；按 4 个数量级递增显示亿的幂次。） */
 var NUM_TIERS=[[1e4,'万'],[1e8,'亿'],[1e12,'万亿'],[1e16,'亿亿'],[1e20,'万亿亿'],
   [1e24,'亿³'],[1e28,'万•亿³'],[1e32,'亿⁴'],[1e36,'万•亿⁴'],[1e40,'亿⁵'],[1e44,'万•亿⁵'],
   [1e48,'亿⁶'],[1e52,'万•亿⁶'],[1e56,'亿⁷'],[1e60,'万•亿⁷'],[1e64,'亿⁸'],[1e68,'万•亿⁸'],
-  [1e72,'亿⁹'],[1e76,'万•亿⁹']];
+  [1e72,'亿⁹'],[1e76,'万•亿⁹'],[1e80,'亿¹⁰'],[1e84,'万•亿¹⁰']];
 function fmtPrestige(n){var v=Math.max(0,Math.floor(Number(n)||0));return v.toLocaleString('zh-CN',{maximumFractionDigits:0});}
 function fmt(n){
   if(!isFinite(n))return '∞';
@@ -7614,14 +7709,21 @@ var KI_POEM=
   '<b>【称号：極】已归你所有。</b><br>'+
   '而你，选择返璞归真，再赴一程。<br>'+
   '前路依旧，只是行路之人，早已不同。';
+function kiResetGemCandidates(){
+  var gs=gemState(),out=[];
+  for(var i=0;i<gs.gems.length;i++){
+    var g=gs.gems[i];
+    if(g&&GEM_COLORS[g.c]&&Number(g.lv)>=10)out.push({i:i,c:g.c,lv:Number(g.lv),lu:Number(g.lu)||0});
+  }
+  out.sort(function(a,b){return (b.lv-a.lv)||(b.lu-a.lu);});
+  return out;
+}
 function showKiResetModal(){
-  /* v14.9.2：拥有 10 级宝石时可带走一颗 · 六色任选，等级与光泽保留 */
-  var g0=gemState(),cands=[];
-  for(var i=0;i<g0.gems.length;i++)if(g0.gems[i].lv>=10)cands.push({i:i,c:g0.gems[i].c,lv:g0.gems[i].lv,lu:g0.gems[i].lu});
+  /* 返璞归真可任选任意颜色的 Lv.10 及以上宝石；黑曜石强化后 Lv.11–13 也包含在内。 */
+  var cands=kiResetGemCandidates();
   var selHtml='';
   if(cands.length){
-    cands.sort(function(a,b){return (b.lv-a.lv)||(b.lu-a.lu);});
-    selHtml='<br><br>🎒 携带宝石：<b class="g">带走 1 颗 10 级宝石</b>'+
+    selHtml='<br><br>🎒 携带宝石：<b class="g">任选 1 颗 Lv.10 及以上宝石（包含高等级黑曜石）</b>'+ 
       '<select id="kiGemKeep" style="margin-top:6px;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px;color:var(--text)">'+
       cands.map(function(x){return '<option value="'+x.i+'">'+GEM_COLORS[x.c].name+' Lv.'+x.lv+' · 光泽 '+x.lu+'</option>';}).join('')+
       '</select>';
@@ -7659,7 +7761,7 @@ function doKiReset(keepIdx){
   if(typeof wildIsAway==='function'&&wildIsAway()){toast('⛏️ 探险者尚未归来','#ffb020','探险者会认不出你');return;}
   var _o=state;
   var keepGem=null,keepAuto=!!(_o.gem&&_o.gem.auto);
-  if(typeof keepIdx==='number'&&keepIdx>=0&&_o.gem&&_o.gem.gems&&_o.gem.gems[keepIdx])keepGem=_o.gem.gems[keepIdx];
+  if(typeof keepIdx==='number'&&keepIdx>=0&&_o.gem&&_o.gem.gems&&_o.gem.gems[keepIdx]&&Number(_o.gem.gems[keepIdx].lv)>=10&&GEM_COLORS[_o.gem.gems[keepIdx].c])keepGem={c:_o.gem.gems[keepIdx].c,lv:Number(_o.gem.gems[keepIdx].lv),lu:Number(_o.gem.gems[keepIdx].lu)||0};
   var _n=defaultState();
   /* V16.2：杂物系统属于跨轮收藏进度。返璞归真保留已合成遗物、发现记录、成功带回记录和当前库存。 */
   if(_o.wild&&_n.wild){_n.wild.crystalTotalEarned=_o.wild.crystalTotalEarned||0;_n.wild.crystalTotalSpent=_o.wild.crystalTotalSpent||0;_n.wild.crystals=0;_n.wild.junkRelics=Object.assign({},_o.wild.junkRelics||{});_n.wild.junkFound=Object.assign({},_o.wild.junkFound||{});_n.wild.junkReturned=Object.assign({},_o.wild.junkReturned||{});_n.wild.junkInventory=Object.assign({},_o.wild.junkInventory||{});_n.wild.seenMonsters=Array.isArray(_o.wild.seenMonsters)?_o.wild.seenMonsters.slice():[];}
@@ -7710,7 +7812,7 @@ function doKiReset(keepIdx){
   state=_n;
   if(keepGem){
     state.gem.gems=[{c:keepGem.c,lv:keepGem.lv,lu:keepGem.lu}];
-    state.gem.hist[keepGem.c]=keepGem.lv;
+    state.gem.hist[keepGem.c]=Math.max(Number(state.gem.hist[keepGem.c])||0,keepGem.lv);
     state.gem.craftedMax=keepGem.lv;
   }
   gemHeadKey='';gemBagKey='';renderedStoneKey='';renderedSingKey='';_statsHtml='';_trophyHtml='';
@@ -9007,7 +9109,24 @@ function ascend(){
   voidWager(false,BET_VOID_FEE);state.depth--;derived=calcDerived();applyTheme();
   toast('⬆️ 返回到第 '+state.depth+' 层','#a89a86');
 }
-function prestigeGain(){return Math.floor(6*Math.pow(state.runGold/8000,0.38));}
+/* 迁移上一修复版中尚未结束的赌局：旧代码曾在下注时从 runGold 扣除本金。
+ * 新口径不扣除本金，因此对标记为已扣除且尚未中和的进行中赌局，补回一次即可。
+ * 新赌局设置 runGoldNeutralized=true，避免重复补回。 */
+function ensureBetStakeInRunGold(){
+  var pl=state.parlay;
+  if(pl&&pl.runGoldDebited&&!pl.runGoldNeutralized){
+    var ps=parlayInitialStake(pl);
+    if(ps>0)state.runGold=(Number(state.runGold)||0)+ps;
+    pl.runGoldNeutralized=true;
+  }
+  var w=state.wager;
+  if(w&&!w.parlay&&w.runGoldDebited&&!w.runGoldNeutralized){
+    var ws=Math.max(0,Math.floor(Number(w.price)||0));
+    if(ws>0)state.runGold=(Number(state.runGold)||0)+ws;
+    w.runGoldNeutralized=true;
+  }
+}
+function prestigeGain(){ensureBetStakeInRunGold();return Math.floor(6*Math.pow(Math.max(0,Number(state.runGold)||0)/8000,0.38));}
 /* v10 声望全局倍率重调 · 幂曲线，命中五个锚点：
  *   10 万 ≈ ×1.8 · 50 万 ≈ ×2.5 · 100 万 ≈ ×3 · 500 万 ≈ ×5 · 最终收敛 ×8 · 约 2300 万声望
  * v9 旧 lg 曲线 10w=2.8/100w=3.3，前段爬得太快、后段无成长——重调后前段克制、后段仍有空间 */
@@ -9270,7 +9389,15 @@ function syncPanelHeight(force){
   sc.style.alignSelf=old;
   if(h>0&&h!==_lastPanelH){p.style.maxHeight=h+'px';_lastPanelH=h;}
 }
-window.addEventListener('resize',function(){syncPanelHeight(true);});
+var wildWidthLayoutBand=window.innerWidth>1120;
+window.addEventListener('resize',function(){
+  syncPanelHeight(true);
+  var nextBand=window.innerWidth>1120;
+  if(nextBand!==wildWidthLayoutBand){
+    wildWidthLayoutBand=nextBand;
+    if(typeof renderWild==='function'&&typeof state!=='undefined'&&state&&state.wild&&state.wild.mode==='wild')renderWild();
+  }
+});
 function updateWildStatusChip(){
   var value=$('hWildStatus');if(!value)return;
   var w=state.wild||null,ex=w&&w.explorer,trip=w&&w.trip;
@@ -10260,13 +10387,14 @@ function renderBet(force){
     var pl=state.parlay;
     if(pl.offer){
       // 邀请：奖池已备好，等玩家拍板
+      var cashAmt=betGoldBonus(pl.pot),cashBonusNote=cashAmt!==pl.pot?'<div class="bet-odds" style="color:#d8b4fe">'+betGoldBonusLabel()+'：只在奖池落袋时结算，当前实际到账 '+fmt(cashAmt)+' 金币；下注金额不变。</div>':'';
       h+='<div class="betcard parlaycard">'+
         '<div class="bet-title">🔥 串关邀请 · 第 '+pl.round+' 轮</div>'+
         '<div class="bet-proph">上轮奖金 <b style="color:var(--gold)">'+fmt(pl.pot)+'</b> 金币已转入奖池。<br>以此为本金押下一件装备——赌对奖金按概率<b>倒算</b>直接显示在按钮上，赌错血本无归。</div>'+
-        '<div class="bet-odds">💡 选"否"立即落袋收手；选"是"生成下一件预言，奖池开始滚雪球。</div>'+
+        '<div class="bet-odds">💡 选"否"立即落袋收手；选"是"生成下一件预言，奖池开始滚雪球。</div>'+cashBonusNote+
         '<div class="bet-actions">'+
         '<button class="bet-yes" id="parlayYes">是，继续串关！</button>'+
-        '<button class="bet-no" id="parlayNo">否，落袋 '+fmt(pl.pot)+' 金币</button></div></div>';
+        '<button class="bet-no" id="parlayNo">否，落袋 '+fmt(cashAmt)+' 金币</button></div></div>';
     }else if(pl.wager){
       var pw=pl.wager;
       h+='<div class="betcard parlaycard">'+
@@ -10292,7 +10420,7 @@ function renderBet(force){
     h+='<div class="betcard">'+
       '<div class="bet-title">🎲 赌局进行中</div>'+
       '<div class="bet-proph">'+prophText(w)+'　→　你押了 <b style="color:'+(w.side==='yes'?'#9be15d':'#ff9d9d')+'">'+(w.side==='yes'?'是':'否')+'</b></div>'+
-      '<div class="bet-odds">注金 <b style="color:var(--gold)">'+fmt(w.price)+'</b> 金币 · 猜中奖励 <b>'+betRewardText(w.reward)+'</b></div>'+
+      '<div class="bet-odds">注金 <b style="color:var(--gold)">'+fmt(w.price)+'</b> 金币 · 猜中奖励 <b>'+betRewardText(w.reward,w.price)+'</b></div>'+
       '<div class="bet-odds">⏳ 下一件装备掉落时揭晓……</div></div>';
   }else if(state.proph){
     var p=state.proph;
@@ -10339,7 +10467,7 @@ function renderBet(force){
     });
     h+='</div>';
   }
-  h+='<div class="bet-mood" style="border-style:dashed">💡 每次爆装后必出预言，猜中奖励三选一 · 金币 / 矿工 / 维度 +1，预言卡直接展示。押"是/否"价格不同，金币不足的方向置灰；奖励为维度时该维度在商店锁定；连对 3 次心情愉悦，连错 3 次暴怒；换层赌局作废、退还 80% 注金（扣 20% 手续费）；转生/飞升赌局作废、注金不退。<br>🔥 <b>串关</b>：猜中且奖励为金币时，奖金转入奖池——选"是"以上轮奖金为注押下一件装备，赌错血本无归；选"否"或超时未决断则自动落袋。<b>第 3 轮起每题奖励 +10%</b>题干内告知。预言上方的细条是下注窗口：从右向左缩减，缩完挖出下一件装备。</div>';
+  h+='<div class="bet-mood" style="border-style:dashed">💡 每次爆装后必出预言，猜中奖励三选一 · 金币 / 矿工 / 维度 +1，预言卡直接展示。押"是/否"价格不同，金币不足的方向置灰；奖励为维度时该维度在商店锁定；连对 3 次心情愉悦，连错 3 次暴怒；换层赌局作废、退还 80% 注金（扣 20% 手续费）；转生/飞升赌局作废，注金不退。金币奖励进入背包时，累计金币与本轮声望基数按扣除本注后的净收益记录。<br>🔥 <b>串关</b>：猜中且奖励为金币时，奖金转入奖池——选"是"以上轮奖金为注押下一件装备，赌错血本无归；选"否"或超时未决断则自动落袋。紫水晶加成只在最终落袋时结算，不改变下注金额。<b>第 3 轮起每题奖励 +10%</b>题干内告知。预言上方的细条是下注窗口：从右向左缩减，缩完挖出下一件装备。</div>';
   el.innerHTML=h;
 }
 /* v11.2：下注窗口倒计时条数据——总时长取自未决状态诞生时的爆装冷却
@@ -12185,7 +12313,18 @@ var wildBagSignature='';
 function renderWild(){
  var w=wildState(),away=wildIsAway(),greenAway=away&&wildBondActive('green'),sig=(state.bag||[]).map(function(it){return [it.id,it.rarity,it.locked,it.name,it.statText].join(':');}).join('|')+'#'+Object.keys(state.equip||{}).map(function(k){var it=state.equip[k];return k+':'+(it?it.id:'');}).join('|');if(sig!==wildBagSignature){wildBagSignature=sig;wildUiDirty=true;}['btnPrestige','btnAscend','btnKiReset'].forEach(function(id){var el=$(id);if(el){el.disabled=false;el.title=away?(id==='btnPrestige'&&greenAway?'绿色羁绊允许在本次探险中转生':'探险期间暂不可使用，点击查看原因'):'';el.classList.toggle('wild-action-locked',away&&!(id==='btnPrestige'&&greenAway));}});
  var on=w.mode==='wild',mine=$('mineView'),wild=$('wildView'),scene=wild&&wild.closest('.scene'),dt=$('depthTitle'),ds=document.querySelector('.scene-head .depth-sub');
- var shouldPin=on&&window.innerWidth>980;if(shouldPin&&!wildScenePinned&&scene){var baseH=Math.ceil(scene.getBoundingClientRect().height);if(baseH>0)scene.style.height=baseH+'px';wildScenePinned=true;}else if(!shouldPin&&wildScenePinned&&scene){scene.style.height='';wildScenePinned=false;}
+ var shouldPin=on&&window.innerWidth>1120;
+ if(shouldPin&&!wildScenePinned&&scene){
+   var baseH=0;
+   if(mine&&wild&&mine.style.display==='none'){
+     var oldMineDisplay=mine.style.display,oldWildDisplay=wild.style.display,oldSceneHeight=scene.style.height;
+     scene.style.height='';mine.style.display='';wild.style.display='none';
+     baseH=Math.ceil(scene.getBoundingClientRect().height);
+     mine.style.display=oldMineDisplay;wild.style.display=oldWildDisplay;scene.style.height=oldSceneHeight;
+   }else baseH=Math.ceil(scene.getBoundingClientRect().height);
+   if(baseH>0)scene.style.height=baseH+'px';
+   wildScenePinned=true;
+ }else if(!shouldPin&&wildScenePinned&&scene){scene.style.height='';wildScenePinned=false;}
  if(away)wildKitCollapsed=true;var layout=wild&&wild.querySelector('.wild-layout');if(layout){layout.classList.toggle('is-away',away);layout.classList.toggle('kit-collapsed',wildKitCollapsed||away);layout.classList.toggle('kit-expanded',!wildKitCollapsed&&!away);}
  if(scene)scene.classList.toggle('wild-mode',on);if(mine)mine.style.display=on?'none':'';if(wild)wild.style.display=on?'':'none';if(dt)dt.style.display=on?'none':'';if(ds)ds.style.display=on?'none':'';
  var tools=$('wildHeadTools');if(tools)tools.style.display=on?'flex':'none'; // 矿野说明与图鉴仅在矿野视图显示
