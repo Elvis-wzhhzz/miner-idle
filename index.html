@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 
-<!-- 矿工传说 V16.2 · 保留 V21 存档结构与兼容迁移逻辑 -->
+<!-- 矿工传说 V16.5 · 单档权威、矿野终局与数据展示优化 · 存档结构保持 V21 -->
 <html lang="zh-CN" style="--ore:#8d6e63; --depth-glow:rgba(141,110,99,0.28)"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>矿工传说 · 无限挂机 V16.2</title>
+<title>矿工传说 · 无限挂机 V16.5</title>
 <style id="game-styles">
 :root{
   --bg:#14100c; --panel:#1f1812; --panel2:#2a2118; --line:#3d3226;
@@ -1632,6 +1632,54 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 .wild-bond-copy span{font-size:9px;color:var(--dim);line-height:1.35;}
 @media(max-width:640px){.wild-junk-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.wild-junk-relic-grid,.wild-bond-grid{grid-template-columns:1fr;}.wild-dex-tab{font-size:11px;padding:7px 3px;}}
 
+
+/* V16.3 · 步进之礼与眠龙供奉/远古巨龙 UI */
+.step-gift-card{margin:0 0 14px;padding:13px 14px;border:1px solid rgba(219,173,83,.48);border-radius:13px;background:linear-gradient(135deg,rgba(111,76,25,.28),rgba(43,34,24,.88));box-shadow:inset 0 0 0 1px rgba(255,220,140,.045)}
+.step-gift-head,.step-gift-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.step-gift-head b{display:block;color:#ffdc91;font-size:14px}.step-gift-head small{display:block;color:var(--dim);font-size:11px;margin-top:3px}.step-gift-count{font-size:11px;color:#f0cb79;border:1px solid rgba(220,176,83,.3);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.step-gift-bottom{margin-top:10px;padding-top:9px;border-top:1px solid rgba(220,176,83,.18);font-size:11px;color:var(--dim)}.step-gift-bottom button{border:1px solid #b88a42;border-radius:8px;padding:6px 12px;background:linear-gradient(180deg,#ffdf91,#d9a84e);color:#392708;font-weight:800;font-size:11px;cursor:pointer}.step-gift-bottom button:hover{filter:brightness(1.08)}
+.wild-offering-button{display:none;align-items:center;gap:5px;border:1px solid #d5a63f;border-radius:9px;padding:6px 10px;background:linear-gradient(135deg,#50300e,#2d2010);color:#ffe08a;font-size:11.5px;font-weight:800;box-shadow:0 0 10px rgba(255,194,72,.18);cursor:pointer;white-space:nowrap;animation:wildOfferPulse 2.4s ease-in-out infinite}
+.wild-offering-button:hover{filter:brightness(1.15);border-color:#ffe08a}
+@keyframes wildOfferPulse{50%{box-shadow:0 0 14px rgba(255,194,72,.38)}}
+.wild-offer-modal{font-size:12px;line-height:1.65}.wild-offer-time{background:rgba(190,142,58,.12);border:1px solid rgba(190,142,58,.28);color:#f4d58e;border-radius:8px;padding:8px 10px;margin-bottom:8px}.wild-offer-list{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;max-height:55vh;overflow:auto;padding:5px}.wild-offer-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.06);padding:5px 2px;min-width:0}.wild-offer-row span{min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.wild-offer-row b{font-size:11px}.wild-offer-row small{font-size:9px;color:var(--dim)}.wild-offer-row strong{white-space:nowrap;font-size:10px}.wild-offer-foot{padding:8px 4px;color:var(--dim)}@media(max-width:560px){.wild-offer-list{grid-template-columns:1fr}}
+.wild-dragon-card{border-color:rgba(211,176,104,.42);background:linear-gradient(135deg,rgba(58,45,29,.72),rgba(28,26,34,.88))}.wild-dragon-progress{font-size:11px;color:var(--dim);margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.wild-dragon-progress b{color:#f0d28e}.wild-dragon-progress button{border:1px solid #9b7a43;background:rgba(183,140,64,.13);color:#f2d18d;border-radius:7px;padding:3px 8px;font-size:10.5px;cursor:pointer}.wild-dragon-progress button:disabled{opacity:.35;cursor:not-allowed}
+
+/* V16.5：矿野与矿洞保持等高；日志自身滚动，长日志不再反向撑高整块路线面板。 */
+@media(min-width:981px){
+ .scene.wild-mode{max-height:none!important;min-height:360px!important;overflow:hidden!important;}
+ #wildView{min-height:0!important;max-height:100%!important;overflow:hidden!important;}
+ #wildView .wild-layout{min-height:0!important;height:100%!important;max-height:100%!important;}
+ #wildView .wild-layout .wild-control{min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;}
+ #wildView .wild-log-wrap{flex:1 1 0!important;min-height:72px!important;max-height:none!important;overflow:hidden!important;}
+ #wildView .wild-log-wrap .wild-log{height:100%!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;}
+}
+@media(max-width:980px){
+ #wildView .wild-layout{max-height:none!important;height:auto!important;}
+ #wildView .wild-layout .wild-control{height:clamp(390px,62vh,680px)!important;max-height:68vh!important;min-height:360px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;}
+ #wildView .wild-log-wrap{flex:1 1 0!important;min-height:140px!important;max-height:none!important;overflow:hidden!important;}
+ #wildView .wild-log-wrap .wild-log{height:100%!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;}
+}
+.ki-invite-reset-note{margin:10px 0;padding:10px 12px;border:1px solid rgba(219,173,83,.35);border-radius:9px;background:rgba(111,76,25,.16);font-size:12px;line-height:1.8;color:var(--dim)}
+.ki-invite-reset-note b{color:var(--gold)}
+.wild-tower-entry{width:100%;margin-top:7px!important;border-color:#b28bdc!important;background:linear-gradient(135deg,rgba(102,70,145,.30),rgba(33,25,48,.92))!important;color:#e2d1ff!important;justify-content:center;}
+.wild-tower-entry small{color:#c4b0e7!important;font-size:10px!important;margin-left:8px;}
+.wild-offer-groups{display:grid;grid-template-columns:1fr;gap:10px;}
+.wild-offer-group{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:rgba(0,0,0,.12);}
+.wild-offer-group-title{font-weight:800;font-size:12px;color:var(--gold);margin-bottom:6px;}
+.wild-offer-group.done .wild-offer-group-title{color:#8bd58a;}
+.wild-offer-done-list{font-size:11px;line-height:1.9;color:#b7d7b1;}
+
+.wild-dragon-record{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin-top:7px;padding:7px 8px;border-radius:7px;background:rgba(0,0,0,.18);font-size:10px;color:var(--dim)}
+.wild-dragon-record span{display:flex;justify-content:space-between;gap:6px;min-width:0}.wild-dragon-record b{color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.wild-ency-recognized{margin-top:7px;padding:7px 8px;border-radius:7px;background:rgba(125,190,128,.12);border:1px solid rgba(125,190,128,.28);color:#9bd6a0;font-size:11px}
+@media(max-width:600px){.wild-dragon-record{grid-template-columns:1fr}}
+
+@media(max-height:650px) and (min-width:981px){
+ .scene.wild-mode{height:auto!important;max-height:none!important;min-height:420px!important;overflow:visible!important;}
+ #wildView{height:auto!important;max-height:none!important;overflow:visible!important;}
+ #wildView .wild-layout{height:auto!important;max-height:none!important;}
+ #wildView .wild-layout .wild-control{height:470px!important;max-height:none!important;min-height:380px!important;overflow:hidden!important;}
+}
 </style>
 <!-- v12.3 Supabase SDK · 云端存档——UMD bundle 直接内联，不依赖外网 CDN。
      v13.3：原先是 src="data:application/javascript;base64,…"，但部分页面容器/CSP
@@ -1771,6 +1819,7 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 <div class="depth-sub">矿石价值 <b id="depthMult" title="矿石价值 = 层数基础 ×2^(层数-1) × 矿石提纯(1+15%×等级) × 装备价值 × 装备金币 × 心情 × 精神
 当前有效 ×1 · 当前无加成">×1</b></div>
 <div class="wild-head-tools" id="wildHeadTools" style="display:none">
+<button type="button" id="wildOfferingBtn" class="wild-offering-button" onclick="showWildOffering()" title="查看先知留下的限时供奉清单">🔔 供奉清单</button>
 <button type="button" id="wildInfoBtn" class="wild-info-link" onclick="showWildInfo()" title="查看矿野玩法与数值说明">🌿 玩法说明</button>
 <button type="button" id="wildDexBtn" class="wild-dex-button" onclick="showWildEncyclopedia()" title="查看陈列品与怪物图鉴"><span class="wild-dex-icon">▤</span> 矿野图鉴</button>
 </div>
@@ -1855,8 +1904,8 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 <div class="slots" id="equipSlots"><div class="slot" id="slot-pickaxe" title=""><div class="slot-icon">⛏️</div><div class="slot-info"><div class="slot-name" id="sn-pickaxe" style="color:var(--dim)">镐子 · 空</div><div class="slot-stat" id="ss-pickaxe">挖矿速度</div></div><span class="bi-new slot-new" id="snw-pickaxe" style="display:none" title="新获得/新熔炼的装备">NEW</span><button class="slotlock" id="sl-pickaxe" style="opacity:0.3" title="空槽位无需锁定">🔓</button></div><div class="slot filled bd-normal" id="slot-helmet" title="单击选中 · 再次点击卸下回背包"><div class="slot-icon">⛑️</div><div class="slot-info"><div class="slot-name" id="sn-helmet" style="color:rgb(216, 220, 227)">[嗜血的]头盔</div><div class="slot-stat" id="ss-helmet">矿石产量 +4.8%</div></div><span class="bi-new slot-new" id="snw-helmet" style="display:none" title="新获得/新熔炼的装备">NEW</span><button class="slotlock" id="sl-helmet" style="opacity:0.55" title="锁定 头盔 槽位 · 新掉落不再自动替换">🔓</button></div><div class="slot" id="slot-gloves" title=""><div class="slot-icon">🧤</div><div class="slot-info"><div class="slot-name" id="sn-gloves" style="color:var(--dim)">手套 · 空</div><div class="slot-stat" id="ss-gloves">矿石价值</div></div><span class="bi-new slot-new" id="snw-gloves" style="display:none" title="新获得/新熔炼的装备">NEW</span><button class="slotlock" id="sl-gloves" style="opacity:0.3" title="空槽位无需锁定">🔓</button></div><div class="slot" id="slot-boots" title=""><div class="slot-icon">🥾</div><div class="slot-info"><div class="slot-name" id="sn-boots" style="color:var(--dim)">战靴 · 空</div><div class="slot-stat" id="ss-boots">背包容量</div></div><span class="bi-new slot-new" id="snw-boots" style="display:none" title="新获得/新熔炼的装备">NEW</span><button class="slotlock" id="sl-boots" style="opacity:0.3" title="空槽位无需锁定">🔓</button></div><div class="slot" id="slot-ring" title=""><div class="slot-icon">💍</div><div class="slot-info"><div class="slot-name" id="sn-ring" style="color:var(--dim)">戒指 · 空</div><div class="slot-stat" id="ss-ring">幸运值</div></div><span class="bi-new slot-new" id="snw-ring" style="display:none" title="新获得/新熔炼的装备">NEW</span><button class="slotlock" id="sl-ring" style="opacity:0.3" title="空槽位无需锁定">🔓</button></div><div class="slot" id="slot-amulet" title=""><div class="slot-icon">📿</div><div class="slot-info"><div class="slot-name" id="sn-amulet" style="color:var(--dim)">护符 · 空</div><div class="slot-stat" id="ss-amulet">暴击率</div></div><span class="bi-new slot-new" id="snw-amulet" style="display:none" title="新获得/新熔炼的装备">NEW</span><button class="slotlock" id="sl-amulet" style="opacity:0.3" title="空槽位无需锁定">🔓</button></div><div class="slot" id="slot-belt" title=""><div class="slot-icon">🎗️</div><div class="slot-info"><div class="slot-name" id="sn-belt" style="color:var(--dim)">腰带 · 空</div><div class="slot-stat" id="ss-belt">金币收益</div></div><span class="bi-new slot-new" id="snw-belt" style="display:none" title="新获得/新熔炼的装备">NEW</span><button class="slotlock" id="sl-belt" style="opacity:0.3" title="空槽位无需锁定">🔓</button></div></div>
 <div class="card locked" id="card-bagslot">
 <div class="card-icon">🎒</div>
-<div class="card-body"><div class="card-title">永久背包格 <span class="lv" id="lv-bagslot">10 / 31</span></div>
-<div class="card-desc" id="desc-bagslot">当前永久格 10 / 31 · 总背包 10 格</div>
+<div class="card-body"><div class="card-title">永久背包格 <span class="lv" id="lv-bagslot">10 / 71</span></div>
+<div class="card-desc" id="desc-bagslot">当前永久格 10 / 71 · 总背包 10 格</div>
 <div class="prereq" id="pre-bagslot">🔒 声望超过 1,000,000 解锁 · 当前 0</div></div>
 <button class="buy" disabled="" id="buy-bagslot" title="永久背包格需要声望超过 1,000,000 · 当前 0
 解锁后每次购买 +1 格 · 价格 ×10 · 声望 &gt;50 万转生时保留数同步 +1"><span class="cost"></span><span class="bamt">未解锁</span></button>
@@ -1976,7 +2025,8 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 'use strict';
 /* ================= 基础工具 ================= */
 var SAVE_KEY='minerLegendSave_v3';
-var GAME_VER='16.2'; // 页面/云端游戏版本标识。
+var GAME_VER='16.5'; // 页面/云端游戏版本标识。V16.5维护更新。
+// V16.5：存档 schema 保持 V21；冲突只按累计在线时长整档择优，禁止字段级合并。
 // SAVE_V 单独管理存档结构兼容性；升级游戏版本时不要随意递增。
 var SAVE_V=21;         // V21：矿野叠加消耗品、携带优先级与奇点商品；兼容读取 V18-V20
 var MIN_SAVE_VER='13.0'; // v13 起拒绝更早版本存档 · 本地存档完全废弃
@@ -2315,6 +2365,7 @@ function restoreEquipSaveFields(item){
   if(!item||typeof item!=='object')return;
   var type=item.type,T=EQUIP_TYPES&&EQUIP_TYPES[type],v=Number(item.value);
   if(!T||!isFinite(v))return;
+  item.rank=Math.max(1,Math.floor(Number(item.rank)||1));
   var dec=type==='amulet'?2:1;
   if(typeof item.statText!=='string'){
     item.statText=type==='ring'?('幸运 +'+v.toFixed(0))
@@ -2662,8 +2713,16 @@ var SING_ITEMS={
   // v14.9.1：灭霸——25 奇点仅可购买一次；全局倍率 +min(六色各自最高等级宝石)，随宝石变化动态生效
   thanos   :{name:'灭霸'    ,icon:'🟣',cost:25 ,kind:'perm',once:true,desc:'全局产出倍率永久 +「六种颜色各自最高等级宝石」的最小值 · 某色无宝石按 0 计，取值 0~10——随宝石成长动态生效 · 仅可购买一次，购买后从商店消失'},
   // V15.8：络绎不绝 —— 买断型，解锁矿工团队「自动填充/升级」；返璞归真/转生/飞升都不影响
-  endless  :{name:'络绎不绝',icon:'🔁',cost:15 ,kind:'perm',once:true,desc:'解锁矿工团队「自动填充/升级」：开启后自动招募、自动合成、自动清理孤矿并持续把团队推向更高等级 · 仅可购买一次，购买后从商店消失 · 返璞归真后保留'}
+  endless  :{name:'络绎不绝',icon:'🔁',cost:15 ,kind:'perm',once:true,desc:'解锁矿工团队「自动填充/升级」：开启后自动招募、自动合成、自动清理孤矿并持续把团队推向更高等级 · 仅可购买一次，购买后从商店消失 · 返璞归真后保留'},
+  needle  :{name:'针线包',icon:'🧵',cost:1,kind:'use',desc:'奇点商店解锁后即可购买。选择两件同前缀、同装备位置的无上装备进行合成，阶数相加，词条数值加算；合成消耗两件装备及 N+M−1 个针线包。无持有上限。'},
+  wisdomScroll:{name:'灵言札录',icon:'📜',cost:1,kind:'use',max:2,dynamicCost:true,desc:'从力量、敏捷、智力、耐久、忠诚、感知六项山海杂记中随机选取一项，使被选中的这一项研习等级永久 +1；其余五项不变。售价按六项研习等级中的最低等级计算，最低 1 点奇点值；最多持有 2 个。探险者外出期间不可使用。'}
 };
+function singBookLowestLevel(){
+  var book=state.wild&&state.wild.book||{},min=Infinity;
+  (typeof WILD_KEYS!=='undefined'?WILD_KEYS:['str','agi','int','end','loy','per']).forEach(function(k){var v=Number(book[k]);if(!isFinite(v)||v<0)v=0;min=Math.min(min,Math.floor(v));});
+  return Math.max(1,isFinite(min)?min:1);
+}
+function singItemCost(key){var it=SING_ITEMS[key];if(!it)return 0;return key==='wisdomScroll'?singBookLowestLevel():Math.max(0,Number(it.cost)||0); }
 
 /* ---------- 奇点商店逻辑 ----------
  * 开启：声望达到 · 含等于上限后商店页整体切换 · 平时不显示。
@@ -2692,7 +2751,7 @@ function singPrestigeHint(g){
 }
 function singEarn(){return (state.sing&&state.sing.earned)||0;} // 累计折算奇点值 · 转生时累加
 function singPoints(){return Math.max(0,singEarn()-(state.sing.spent||0));}
-function singStocked(){return state.sing.shop||[];} // v12.2.1：货架为数组 · 奇之又奇后每次刷 2 件
+function singStocked(){var a=state.sing.shop||[];if(state.zenith){var filtered=a.filter(function(k){return k!=='gravity'&&k!=='inspire';});if(filtered.length!==a.length){state.sing.shop=filtered;a=state.sing.shop||[];}var target=(state.sing.duo?2:1)+1;if(singMode()&&a.length<target&&!state.sing.zenithShelfV165){singRollShop();state.sing.zenithShelfV165=true;a=state.sing.shop||[];}}return a;} // 極中極后永久清理已退场商品；旧档首次迁移时自动补齐新货架
 /* 返回 ts 之后第一个固定刷新点的绝对时间戳（gameNow 口径），严格 > ts。
  * 严格大于是必须的：主循环用 >= 判定，若返回等于当前点会每帧反复刷新。 */
 function singNextRefreshAt(ts){
@@ -2721,7 +2780,9 @@ function singRestockLeft(){return Math.max(0,singNextRefreshAt(gameNow())-gameNo
 /* 奇点商店货架权重：默认 1；改名卡 0.34。 */
 var SING_ITEM_WEIGHT={rename:0.34};
 function singItemWeight(key){
-  var weight=SING_ITEM_WEIGHT[key]||1;
+  var weight=SING_ITEM_WEIGHT[key]||1,meta=SING_ITEMS[key];
+  // 一次性买断/永久解锁类商品提高权重，优先保证犹大密室、奇之又奇等关键商品有合理刷新机会。
+  if(meta&&meta.kind==='perm')weight*=2.5;
   if(key==='clone'&&state.sing&&state.sing.inv&&(state.sing.inv.clone||0)>10)weight*=0.5;
   return weight;
 }
@@ -2740,6 +2801,7 @@ function singRollShop(){
   var pool=[],k;
   for(k in SING_ITEMS){
     if(SING_ITEMS[k].dropOnly)continue;
+    if(state.zenith&&(k==='gravity'||k==='inspire'))continue;
     if(k==='judas'&&state.sing.judas)continue;
     if(k==='double'&&(state.sing.inv.double||0)>=SING_DOUBLE_CAP)continue;
     if(k==='duo'&&state.sing.duo)continue;
@@ -2747,7 +2809,7 @@ function singRollShop(){
     if(SING_ITEMS[k].max&&(state.sing.inv[k]||0)>=SING_ITEMS[k].max)continue;
     pool.push(k);
   }
-  var slots=state.sing.duo?2:1,shop=[];
+  var slots=(state.sing.duo?2:1)+(state.zenith?1:0),shop=[];
   while(shop.length<slots&&pool.length){var kk=singPickWeighted(pool);shop.push(kk);pool.splice(pool.indexOf(kk),1);}
   state.sing.shop=shop;
 }
@@ -2777,9 +2839,11 @@ function singRefresh(){
 function singBuy(key){
   var it=SING_ITEMS[key];
   if(!it||!singMode()||singStocked().indexOf(key)<0)return;
-  if(singPoints()<it.cost){toast('🌟 奇点值不足','#ff5c5c','需要 '+it.cost+' 点 · 当前 '+singPoints()+' 点');return;}
+   if(state.zenith&&(key==='gravity'||key==='inspire'))return;
+  var itemCost=singItemCost(key);
+  if(singPoints()<itemCost){toast('🌟 奇点值不足','#ff5c5c','需要 '+itemCost+' 点 · 当前 '+singPoints()+' 点');return;}
   if(it.max&&(state.sing.inv[key]||0)>=it.max){toast('🛡️ '+it.name+' 最多持有 '+it.max+' 个','#a89a86');return;}
-  state.sing.spent+=it.cost;
+  state.sing.spent+=itemCost;
   state.sing.shop.splice(singStocked().indexOf(key),1);
   if(it.kind==='perm'){
     if(key==='judas'){
@@ -2838,13 +2902,89 @@ function grantSupreme(){
 }
 /* 克隆当前最高等级矿工所需克隆药水数量。 */
 function clonePotionCost(level){level=Math.max(1,Math.floor(Number(level)||1));return level>=111?4:level>=101?3:level>=91?2:1;}
+/* V16.4 针线包：同前缀、同装备位置的无上装备合成；词条加算。 */
+var needleForgeFirstRef=null;
+function needleRank(it){return Math.max(1,Math.floor(Number(it&&it.rank)||1));}
+function needleEnsureGearIds(){
+  syncItemSeq();var seen={},i,k,it;
+  for(i=0;i<state.bag.length;i++){it=state.bag[i];if(!it.id||seen[it.id])it.id=++itemSeq;seen[it.id]=true;}
+  for(k in state.equip){it=state.equip[k];if(it){if(!it.id||seen[it.id])it.id=++itemSeq;seen[it.id]=true;}}
+}
+function needleGearEntries(){
+  needleEnsureGearIds();var out=[],i,k,it;
+  for(k in state.equip){it=state.equip[k];if(it&&it.rarity==='unique'&&!it.locked)out.push({ref:'e:'+k,item:it,where:'已装备'});}
+  for(i=0;i<state.bag.length;i++){it=state.bag[i];if(it&&it.rarity==='unique'&&!it.locked)out.push({ref:'b:'+it.id,item:it,where:'背包'});}
+  return out;
+}
+function needleFindGear(ref){
+  needleEnsureGearIds();if(typeof ref!=='string')return null;
+  if(ref.indexOf('e:')===0){var slot=ref.slice(2),it=state.equip[slot];return it?{ref:ref,item:it,place:'equip',slot:slot}:null;}
+  if(ref.indexOf('b:')===0){var id=Number(ref.slice(2));for(var i=0;i<state.bag.length;i++)if(Number(state.bag[i].id)===id)return {ref:ref,item:state.bag[i],place:'bag',index:i};}
+  return null;
+}
+function needleCompatible(a,b){return !!(a&&b&&a.ref!==b.ref&&a.item!==b.item&&!a.item.locked&&!b.item.locked&&a.item.rarity==='unique'&&b.item.rarity==='unique'&&a.item.type===b.item.type&&itemWord(a.item)&&itemWord(a.item)===itemWord(b.item));}
+function needlePackCost(a,b){return needleRank(a.item)+needleRank(b.item)-1;}
+function needleStatText(item,value){var T=EQUIP_TYPES[item.type],dec=item.type==='amulet'?2:1;return item.type==='ring'?('幸运 +'+value.toFixed(0)):item.type==='amulet'?('暴击率 +'+value.toFixed(dec)+'%'):(T.stat+' +'+value.toFixed(dec)+'%');}
+function needleShowFirst(){
+  if(!singMode()){toast('奇点商店尚未解锁','#a89a86','声望达到上限后即可使用针线包');return;}
+  var all=needleGearEntries();
+  /* 首次选择列表只展示至少存在一个合法配对对象的装备；孤立装备、前缀/部位不匹配及已上锁装备均不展示。 */
+  var entries=all.filter(function(e){return all.some(function(other){return needleCompatible(e,other);});});
+  if(!entries.length){toast('没有可合成的无上装备','#a89a86','需要至少两件未上锁、同前缀且同装备位置的无上装备');return;}
+  var rows=entries.map(function(e){return '<button type="button" class="btn-sec" style="width:100%;text-align:left;margin:4px 0" onclick="needleForgePick(\''+e.ref+'\')"><b>'+esc(e.item.name)+'</b> · '+needleRank(e.item)+' 阶 · '+esc(e.item.statText||'')+' <small style="color:var(--dim)">（'+e.where+'）</small></button>';}).join('');
+  showModal({title:'🧵 针线包 · 选择第一件装备',wide:true,body:'<div style="font-size:12px;color:var(--dim);margin-bottom:8px">以下仅显示当前至少有一件可与之合成的装备。两件装备必须同为无上、同前缀、同装备位置，且均未上锁。</div>'+rows,confirmText:'关闭',cancelText:'取消'});
+}
+function needleForgePick(ref){needleForgeFirstRef=ref;needleShowSecond();}
+function needleShowSecond(){
+  var first=needleFindGear(needleForgeFirstRef);if(!first){needleForgeFirstRef=null;toast('第一件装备已不存在，请重新选择','#ff5c5c');return;}
+  var entries=needleGearEntries().filter(function(e){return needleCompatible(first,e);});
+  if(!entries.length){toast('没有符合条件的第二件装备','#a89a86','需要同前缀、同装备位置的无上装备');needleForgeFirstRef=null;return;}
+  var rows=entries.map(function(e){return '<button type="button" class="btn-sec" style="width:100%;text-align:left;margin:4px 0" onclick="needleForgeConfirm(\''+e.ref+'\')"><b>'+esc(e.item.name)+'</b> · '+needleRank(e.item)+' 阶 · '+esc(e.item.statText||'')+' <small style="color:var(--dim)">（'+e.where+'）</small></button>';}).join('');
+  showModal({title:'🧵 针线包 · 选择第二件装备',wide:true,body:'<div style="font-size:12px;color:var(--dim);margin-bottom:8px">已选：<b>'+esc(first.item.name)+'</b> · '+needleRank(first.item)+' 阶。以下仅显示可与其合成的装备。</div>'+rows,confirmText:'关闭',cancelText:'返回',onCancel:function(){needleShowFirst();}});
+}
+function needleForgeConfirm(secondRef){
+  var a=needleFindGear(needleForgeFirstRef),b=needleFindGear(secondRef);
+  if(!needleCompatible(a,b)){toast('装备条件不匹配','#ff5c5c','两件装备必须同为无上、同前缀、同装备位置');return;}
+  var cost=needlePackCost(a,b),rank=needleRank(a.item)+needleRank(b.item),value=(Number(a.item.value)||0)+(Number(b.item.value)||0);if(!Number.isSafeInteger(rank)||!isFinite(value)){toast('装备阶数或词条数值超出安全范围','#ff5c5c','请勿继续合成，以免造成数值溢出。');return;}var preview=needleStatText(a.item,value);
+  showModal({title:'🧵 确认合成 '+rank+' 阶装备',wide:true,danger:true,confirmText:'确认合成',cancelText:'返回',body:'<div style="line-height:1.9">装备一：<b>'+esc(a.item.name)+'</b> · '+needleRank(a.item)+' 阶 · '+esc(a.item.statText||'')+'<br>装备二：<b>'+esc(b.item.name)+'</b> · '+needleRank(b.item)+' 阶 · '+esc(b.item.statText||'')+'<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">合成结果：<b class="r-unique">'+esc(a.item.name)+' · '+rank+' 阶</b><br>合并词条：<b>'+esc(preview)+'</b><br>需要消耗：<b style="color:var(--gold)">'+cost+' 个针线包</b><br><small style="color:var(--dim)">两件原装备会被消耗，合成后的词条数值为两件相加。</small></div>',onConfirm:function(){return needleMergeApply(needleForgeFirstRef,secondRef);}});
+}
+function needleMergeApply(refA,refB){
+  var a=needleFindGear(refA),b=needleFindGear(refB);if(!needleCompatible(a,b))return false;
+  var cost=needlePackCost(a,b),inv=state.sing&&state.sing.inv?Number(state.sing.inv.needle)||0:0;
+  if(inv<cost){toast('针线包数量不足','#ff5c5c','需要 '+cost+' 个，当前只有 '+inv+' 个');return false;}
+  var srcA=a.item,srcB=b.item,slot=(a.place==='equip'?a.slot:b.place==='equip'?b.slot:null),rank=needleRank(srcA)+needleRank(srcB),value=(Number(srcA.value)||0)+(Number(srcB.value)||0),dec=srcA.type==='amulet'?2:1;if(!Number.isSafeInteger(rank)||!isFinite(value)){toast('合成结果超出安全数值范围','#ff5c5c');return false;}
+  value=Math.round(value*Math.pow(10,dec))/Math.pow(10,dec);
+  var merged=Object.assign({},srcA,{id:++itemSeq,rank:rank,value:value,score:value*(TYPE_WEIGHT[srcA.type]||1),statText:needleStatText(srcA,value),level:Math.max(Number(srcA.level)||1,Number(srcB.level)||1),locked:!!(srcA.locked||srcB.locked),name:'['+itemWord(srcA)+']'+EQUIP_TYPES[srcA.type].name});
+  state.bag=state.bag.filter(function(it){return it.id!==srcA.id&&it.id!==srcB.id;});
+  if(a.place==='equip')state.equip[a.slot]=null;
+  if(b.place==='equip')state.equip[b.slot]=null;
+  if(slot)state.equip[slot]=merged;else state.bag.push(merged);
+  state.sing.inv.needle=inv-cost;needleForgeFirstRef=null;selBagId=null;selSlot=null;
+  markNew(merged);equipDirty=true;derived=calcDerived();checkVictory();renderEquip(true);renderShop();renderStats();saveGame(false);
+  toast('🧵 合成成功：'+rank+' 阶无上装备','#ff9f43',merged.statText+' · 消耗 '+cost+' 个针线包',true);
+  return true;
+}
 /* 使用物品栏物品 · inspire 无论成败都消耗；条件不满足时不消耗 */
 function singUse(key){
   if(!singMode())return;
   var n=(state.sing.inv&&state.sing.inv[key])||0;
   if(n<=0)return;
+  if(key==='needle'){needleShowFirst();return;}
   var consumeCount=1;
-  if(key==='clone'){
+  if(key==='wisdomScroll'){
+    var wBook=wildState();
+    if(wildIsAway()){toast('📜 探险途中无法研习山海杂记','#ff5c5c','请等待探险者安全返家后再使用，物品不会消耗');return;}
+    var bookKeys=WILD_KEYS.slice(),chosenBook=bookKeys[Math.floor(Math.random()*bookKeys.length)];
+    if(!wBook.book||typeof wBook.book!=='object')wBook.book={str:0,agi:0,int:0,end:0,loy:0,per:0};
+    var beforeLevel=Math.max(0,Math.floor(Number(wBook.book[chosenBook])||0));
+    wBook.book[chosenBook]=beforeLevel+1;
+    if(wBook.explorer)wildSyncLevel();
+    wildLog('📜 灵言札录生效：六项山海杂记中随机选中的「'+WILD_LABEL[chosenBook]+'」研习等级永久提升至 Lv.'+(beforeLevel+1)+'；其余五项保持不变。','good');
+    wildUiDirty=true;
+    beep(440,0.1,'triangle',0.045);setTimeout(function(){beep(660,0.14,'triangle',0.045);},100);
+    toast('📜 灵言札录：单项研习提升','#d8bbff','仅「'+WILD_LABEL[chosenBook]+'」提升至 Lv.'+(beforeLevel+1)+'，其余五项不变');
+    try{renderWild();}catch(e){}
+  }else if(key==='clone'){
     var md=minerData();
     if(md.total>=minerSlots()){toast('👷 没有空余栏位，先合成腾出格子','#ff5c5c');return;}
     var lv=Math.max(1,md.maxLv),need=clonePotionCost(lv);
@@ -2996,19 +3136,6 @@ var PREFIX_SETS={
   bloody:{name:'血怒',words:['血怒的','嗜血的','狂战的'],stat:'critMult',label:'暴击伤害'},
   void  :{name:'虚空',words:['虚空的','异界的','深渊的'],stat:'gold'    ,label:'金币收益'}
 };
-/* V15.1 · 狭义套装 7 件效果覆盖表（极中极后生效）
- * 默认沿用广义套装的 stat ×10000；这里只登记需要改口径的狭义套装。
- * 神秘：原「幸运」加成不再作为 7 件收益——改为「矿工总产出效率 ×10000」。
- * 接入字段为产量乘区 sb.yield（calcDerived 用它算出总产出 yieldMult），不是 luck。 */
-var NARROW_SEVEN_EFFECT={
-  mystic:{stat:'yield',label:'矿工总产出效率',mult:10000}
-};
-function narrowSevenEffect(group){
-  var o=NARROW_SEVEN_EFFECT[group];
-  if(o)return o;
-  var P=PREFIX_SETS[group];
-  return {stat:P?P.stat:'yield',label:P?P.label:'矿石产量',mult:10000};
-}
 /* 套装效果表：SET_TIERS[套装最低稀有度][效果键] = [2 件, 4 件, 6 件]
  * 倍率型效果 · 产量/速度/价值/金币/暴击伤害直接乘算；幸运为加成型 · 点
  * v10：幸运加成全档下调——以神秘至宝 2/4/6 件 = +150/+300/+500 为参照锚，
@@ -3213,40 +3340,31 @@ function renderSpiritBoard(){
  * v14.9：界面迁入宝石页；命名加「永耀」前缀，与普通宝石区分。 */
 var renderedStoneKey='';
 function renderStoneBoard(){
-  var el=$('stoneBoard');
-  if(!el)return;
+  var el=$('stoneBoard');if(!el)return;
   var got=stoneCount(),total=stonesTotal(),draws=state.stoneDraws||0;
-  var key=JSON.stringify(state.stones||{})+'|'+draws+'|'+(state.kiCount||0)+'|'+JSON.stringify(state.stoneEnh||{})+'|'+(state.zenith?1:0)+'|'+JSON.stringify((state.wild&&state.wild.junkRelics)||{})+'|'+(typeof stoneCount==='function'?stoneCount():0);
-  if(key===renderedStoneKey)return;
-  renderedStoneKey=key;
+  var key=JSON.stringify(state.stones||{})+'|'+JSON.stringify(state.dragonStones||{})+'|'+draws+'|'+(state.kiCount||0)+'|'+JSON.stringify(state.stoneEnh||{})+'|'+(state.zenith?1:0)+'|'+JSON.stringify((state.wild&&state.wild.junkRelics)||{});
+  if(key===renderedStoneKey)return;renderedStoneKey=key;
   var h='<div class="spirit-title">💎 永耀之石 <b class="g">'+got+' / '+total+'</b>'+
     ((state.kiCount||0)>0?' · 称号 <b style="color:#ffd54f">極</b> ×'+(state.kiCount||0):'')+
     (state.zenith?' · <b style="color:#ffd54f">極中極</b>':'')+
     '抵極抽奖 · 永久生效 · 返璞归真亦不失去</div><div class="spirits">';
   for(var k in STONE_DEFS){
-    var d=STONE_DEFS[k],has=hasStone(k),t=oldStoneTier(k);
+    var d=STONE_DEFS[k],has=hasStone(k),t=oldStoneTier(k),dragon=isDragonStone(k);
     var tx=has?(t>=1?(STONE_ENH_DESC[k]+(t>=2?'<br>'+STONE_ENH_DESC2[k]:'')):d.desc):'???';
-    var badge=(has&&t>=1)?'<span class="sp-enh-tag">'+(t>=2?'已强化 Ⅱ':'已被强化')+'</span>':'';
+    var badge=(dragon?'<span class="sp-enh-tag" style="color:#ff9f43">[龙属]</span>':'')+((has&&t>=1)?'<span class="sp-enh-tag">'+(t>=2?'已强化 Ⅱ':'已强化')+'</span>':'');
     var btn='';
     if(has&&t<stoneEnhMax(k)){
-      var need=stoneNeedLv(k),cnt=stoneGemIdx(k).length;
-      btn='<button class="sp-enh-btn" data-stone-enh="'+k+'"'+(cnt?'':' disabled')+'>'+
-        (t===0?'💎 强化':'💎 二次强化')+'<small>'+(cnt?'消耗 1 颗 '+need+' 级'+GEM_COLORS[STONE_COLOR[k]].name:'需要 '+need+' 级'+GEM_COLORS[STONE_COLOR[k]].name)+'</small></button>';
+      var need=stoneNeedLv(k),cnt=stoneGemIdx(k).length,needCount=stoneNeedCount(k);
+      btn='<button class="sp-enh-btn" data-stone-enh="'+k+'"'+(cnt>=needCount?'':' disabled')+'>'+
+        (t===0?'💎 强化':'💎 二次强化')+'<small>'+(cnt>=needCount?'消耗 '+needCount+' 颗 '+need+' 级'+GEM_COLORS[STONE_COLOR[k]].name:'需要 '+needCount+' 颗 '+need+' 级'+GEM_COLORS[STONE_COLOR[k]].name+'（已有 '+cnt+' 颗）')+'</small></button>';
     }
-    h+='<div class="spirit'+(has?' got':'')+(t>=1?' enh':'')+'" title="'+(has?('永耀'+d.name+'：'+(t>=1?STONE_ENH_DESC[k].replace(/<[^>]*>/g,''):d.desc)):'未获得——抵达「極」时获得 1 次抽奖机会')+'">'+
-       '<span class="sp-ic">'+(has?d.icon:'❔')+'</span>'+
-       '<span class="sp-nm">'+(has?'永耀'+d.name:'？？？')+'</span>'+
-       '<span class="sp-tx">'+tx+'</span>'+wildStoneBondDescription(k)+badge+btn+'</div>';
+    h+='<div class="spirit'+(has?' got':'')+(t>=1?' enh':'')+'" title="'+(has?((dragon?'[龙属]':'')+'永耀'+d.name+'：'+(t>=1?STONE_ENH_DESC[k].replace(/<[^>]*>/g,''):d.desc)):'未获得——抵达「極」时获得 1 次抽奖机会')+'">'+
+       '<span class="sp-ic">'+(has?d.icon:'❔')+'</span><span class="sp-nm">'+(has?(dragon?'[龙属]':'')+'永耀'+d.name:'？？？')+'</span><span class="sp-tx">'+tx+'</span>'+wildStoneBondDescription(k)+badge+btn+'</div>';
   }
-  h+='</div><div style="margin-top:8px">'+
-     '<button class="btn-sec" id="btnStoneDraw" style="width:100%;font-size:12px;padding:8px 10px"'+
-     (got>=total||draws<=0?' disabled':'')+'>'+
-     (got>=total?'💎 永耀之石已集齐 · '+(draws>0?'剩余 '+draws+' 次 → 全局倍率 +'+draws:'六颗归你所有'):
-       (draws>0?'💎 抽奖 · 还剩 '+draws+' 次机会':'💎 暂无抽奖机会 · 每次抵达「極」获得 1 次'))+
-     '</button></div>'+
-     '<div class="gem-stone-hint">💡 用对应颜色的 <b>10 级宝石</b> 可强化永耀之石，宝石消耗后石头永久提升</div>';
-  el.innerHTML=h;
-  var b=$('btnStoneDraw');if(b)b.onclick=stoneDraw;
+  h+='</div><div style="margin-top:8px"><button class="btn-sec" id="btnStoneDraw" style="width:100%;font-size:12px;padding:8px 10px"'+(got>=total||draws<=0?' disabled':'')+'>'+
+    (got>=total?'💎 永耀之石已集齐 · '+(draws>0?'剩余 '+draws+' 次 → 全局倍率 +'+draws:'六颗归你所有'):(draws>0?'💎 抽奖 · 还剩 '+draws+' 次机会':'💎 暂无抽奖机会 · 每次抵达「極」获得 1 次'))+
+    '</button></div><div class="gem-stone-hint">💡 普通来源永耀之石第一次强化消耗 1 颗对应颜色 Lv.10 宝石；<b>[龙属]</b>永耀之石第一次强化消耗 2 颗对应颜色 Lv.10 宝石。黑曜石第二次强化（无论来源）均消耗 1 颗对应颜色 Lv.13 宝石。强化后材料宝石消失。</div>';
+  el.innerHTML=h;var b=$('btnStoneDraw');if(b)b.onclick=stoneDraw;
 }
 /* V14：永曜之石抽奖——从未拥有的宝石中均匀随机 1 颗；6 颗集齐后不再抽取。 */
 function stoneDraw(){
@@ -3261,7 +3379,9 @@ function stoneDraw(){
   if(!pool.length)return;
   var g=pick(pool);
   state.stones[g]=true;
+  if(typeof wildState==='function')wildConvertDragonScalesForOwned(wildState());
   state.stoneDraws--;
+  checkZenith();
   derived=calcDerived(); // 蓝/黄宝石立即改变倍率/幸运，重算派生值
   beep(523,0.1,'triangle',0.05);setTimeout(function(){beep(659,0.12,'triangle',0.05);},110);setTimeout(function(){beep(784,0.2,'triangle',0.05);},230);
   toast('💎 获得 '+STONE_DEFS[g].icon+' <b>永耀'+STONE_DEFS[g].name+'</b>','#ffd54f',
@@ -3339,70 +3459,58 @@ function gemLvCap(c){return (c==='k'&&stoneTier('k')>=1)?13:10;}
  * 消耗 1 颗对应颜色的 10 级宝石 · 黑曜石二次强化需 13 级，宝石消失、石头进入下一档，
  * 单向不可逆。效果档位由 state.stoneEnh 持久化标志驱动，与宝石是否还存在无关。 */
 var STONE_COLOR={ruby:'r',sapphire:'b',emerald:'g',topaz:'y',amethyst:'p',obsidian:'k'};
+function isDragonStone(k){return !!(state.dragonStones&&state.dragonStones[k]);}
 function stoneNeedLv(k){return oldStoneTier(k)>=1?13:10;}
+function stoneNeedCount(k){return isDragonStone(k)&&oldStoneTier(k)===0?2:1;}
 function stoneGemIdx(k){
-  var c=STONE_COLOR[k],gs=gemState(),need=stoneNeedLv(k),out=[];
-  for(var i=0;i<gs.gems.length;i++)if(gs.gems[i].c===c&&gs.gems[i].lv>=need)out.push(i);
+  var c=STONE_COLOR[k],gs=gemState(),need=stoneNeedLv(k),out=[],dragonFirst=isDragonStone(k)&&oldStoneTier(k)===0;
+  for(var i=0;i<gs.gems.length;i++)if(gs.gems[i].c===c&&(dragonFirst?gs.gems[i].lv===10:gs.gems[i].lv>=need))out.push(i);
   return out;
 }
 function stoneEnhMax(k){return k==='obsidian'?2:1;}
 function stoneEnhReady(k){
   if(!hasStone(k))return false;
   if(oldStoneTier(k)>=stoneEnhMax(k))return false;
-  return stoneGemIdx(k).length>0;
+  return stoneGemIdx(k).length>=stoneNeedCount(k);
 }
 function stoneEnhance(k){
   var d=STONE_DEFS[k];if(!d)return;
   if(!hasStone(k)){toast('💎 尚未获得永耀'+d.name,'#a89a86','先抵达「極」取得这颗石头');return;}
   if(oldStoneTier(k)>=stoneEnhMax(k)){toast('💎 永耀'+d.name+' 已强化至最高档','#a89a86');return;}
-  var idx=stoneGemIdx(k);
-  if(!idx.length){
-    var need=stoneNeedLv(k);
-    toast('💎 缺少强化材料','#ff5c5c','需要 1 颗 '+need+' 级'+GEM_COLORS[STONE_COLOR[k]].name);
-    return;
-  }
+  var idx=stoneGemIdx(k),need=stoneNeedLv(k),count=stoneNeedCount(k),gemName=GEM_COLORS[STONE_COLOR[k]].name;
+  if(idx.length<count){toast('💎 缺少强化材料','#ff5c5c','需要 '+count+' 颗 '+need+' 级'+gemName+'，当前符合条件 '+idx.length+' 颗');return;}
   var tier=oldStoneTier(k),nm=tier===0?STONE_ENH_DESC[k]:STONE_ENH_DESC2[k];
-  showModal({title:'💎 强化 · 永耀'+d.name,danger:true,confirmText:'确认强化',cancelText:'取消',
-    body:'将消耗 <b style="color:'+GEM_COLORS[STONE_COLOR[k]].hex+'">1 颗 '+stoneNeedLv(k)+' 级'+GEM_COLORS[STONE_COLOR[k]].name+'</b>，该宝石随即消失。<br><br>'+
-      '强化后：'+nm+'<br><br><b style="color:#ff5c5c">强化单向不可逆，已消耗的宝石无法找回。</b>',
-    onConfirm:function(){ stoneEnhanceApply(k); }});
+  showModal({title:'💎 强化 · '+(isDragonStone(k)?'[龙属]':'')+'永耀'+d.name,danger:true,confirmText:'确认强化',cancelText:'取消',
+    body:'将消耗 <b style="color:'+GEM_COLORS[STONE_COLOR[k]].hex+'">'+count+' 颗 '+need+' 级'+gemName+'</b>，这些宝石随即消失。<br><br>'+ '强化后：'+nm+'<br><br><b style="color:#ff5c5c">强化单向不可逆，已消耗的宝石无法找回。</b>',
+    onConfirm:function(){stoneEnhanceApply(k);}});
 }
 function stoneEnhanceApply(k){
-  var idx=stoneGemIdx(k);if(!idx.length)return;
-  // 优先消耗等级最低、光泽度最低的一颗 · 把更好的留给玩家
-  var bi=idx[0];
-  for(var t=1;t<idx.length;t++){
-    var a=gemState().gems[idx[t]],b=gemState().gems[bi];
-    if(a.lv<b.lv||(a.lv===b.lv&&a.lu<b.lu))bi=idx[t];
-  }
-  var gs=gemState(),gone=gs.gems[bi];
-  gs.gems.splice(bi,1);gemSel=[];
-  var enh=stoneEnhAll();enh[k]=oldStoneTier(k)+1;
+  var idx=stoneGemIdx(k),count=stoneNeedCount(k);if(idx.length<count)return false;
+  // 优先消耗符合条件宝石中光泽度最低的材料；龙属石第一次强化需两颗同色 Lv.10，黑曜石第二次强化仍需一颗 Lv.13。
+  idx.sort(function(a,b){var ga=gemState().gems[a],gb=gemState().gems[b];return (ga.lu||0)-(gb.lu||0)||(ga.lv||0)-(gb.lv||0);});
+  var gs=gemState(),gone=idx.slice(0,count).map(function(i){return gs.gems[i];});
+  idx.slice(0,count).sort(function(a,b){return b-a;}).forEach(function(i){gs.gems.splice(i,1);});gemSel=[];
+  var kTier=stoneEnhAll();kTier[k]=oldStoneTier(k)+1;
   derived=calcDerived();applyTheme();
   beep(523,0.12,'triangle',0.06);setTimeout(function(){beep(784,0.18,'triangle',0.06);},140);
-  toast('💎 永耀'+STONE_DEFS[k].name+' 已强化','#ffd54f',
-    '消耗 '+gone.lv+' 级'+GEM_COLORS[gone.c].name+' · 效果提升为强化档',true);
-  renderGem();renderStoneBoard();renderShop();
-  checkZenith();
-  checkAchievements();saveGame(false);
+  toast('💎 '+(isDragonStone(k)?'[龙属]':'')+'永耀'+STONE_DEFS[k].name+' 已强化','#ffd54f',
+    '消耗 '+gone.length+' 颗 '+GEM_COLORS[STONE_COLOR[k]].name+' · 效果提升为强化档',true);
+  renderGem();renderStoneBoard();renderShop();checkAchievements();saveGame(false);return true;
 }
-/* V15：極中極 · 六颗永耀之石全部强化（五色一阶 + 黑曜石二阶） */
-function allStonesEnhanced(){
-  var e=state.stoneEnh||{},keys=['ruby','sapphire','emerald','topaz','amethyst','obsidian'];
-  for(var i=0;i<keys.length;i++)if((e[keys[i]]||0)<stoneEnhMax(keys[i]))return false;
-  return true;
-}
+/* V16.4：集齐六颗永耀之石即抵达極中極。 */
+function allStonesOwned(){for(var k in STONE_DEFS)if(!hasStone(k))return false;return true;}
 function checkZenith(){
-  if(state.zenith)return;
-  if(!allStonesEnhanced())return;
+  if(state.zenith||!allStonesOwned())return;
   state.zenith=true;
-  _trophyReached('zenith'); // V15.5：奖杯「極中極」本轮达成用时
-  derived=calcDerived();
-  rebuildAll();
+  _trophyReached('zenith');
+  if(state.sing&&Array.isArray(state.sing.shop)){
+    state.sing.shop=state.sing.shop.filter(function(k){return k!=='gravity'&&k!=='inspire';});
+    state.sing.zenithShelfV165=true;
+    if(singMode())singRollShop();
+  }
+  derived=calcDerived();rebuildAll();
   beep(523,0.16,'triangle',0.08);setTimeout(function(){beep(784,0.2,'triangle',0.08);},160);setTimeout(function(){beep(1046,0.3,'triangle',0.08);},340);
-  showModal({title:'極中極',
-    body:'六颗永耀之石全部强化完成，你已抵达<b>「極中極」</b>。<br><br>装备前缀系统已切换为<b>狭义套装</b>：同一广义套装下的不同前缀名不再互相计数，各自独立成一套。<br>7 件已装备全部为同一狭义套装的无上装备时，对应套装效果再 <b>×10000</b>。',
-    confirmText:'继续'});
+  showModal({title:'極中極',body:'六种颜色的永耀之石已经全部集齐，你已抵达<b>「極中極」</b>。<br><br>奇点商店永久移除「地心引力」与「灵光乍现」，针线包可在奇点商店中购买，并可合成同前缀、同装备位置的无上装备，装备阶数相加，词条数值加算。',confirmText:'继续'});
   saveGame(false);
 }
 function gemOreRate(){return state.depth/10*GEM_ORE_BASE;} // 矿渣原石速率：第 n 层 = n/10 倍基准
@@ -4083,7 +4191,7 @@ function defaultState(){
     depth:1,maxDepth:1,
     prestige:0,prestigeCount:0,
     runPrestigeCount:0,   // V15.6：本轮转生+飞升次数，只驱动矿工等级/矿层上限；返璞归真归零
-                          // prestigeCount 是跨轮生涯累计，留给统计页/成就/排行榜/_AS_MONO
+                          // prestigeCount 是跨轮生涯累计，留给统计页/成就/排行榜；不参与跨存档字段合并
     runMaxMinerLvEver:0,  // V16.2：本轮实际达到过的最高矿工等级；普通转生/飞升保留，返璞归真归零
     prestigeCdUntil:0,    // 转生冷却截止时间戳
     ascensionPrestigeFree:false, // 飞升后第一次普通转生免冷却
@@ -4091,7 +4199,7 @@ function defaultState(){
     user:'',              // v12：用户名 · ≤5 字，绑定本机浏览器；左上角标题常驻
     lastSaveSource:'',    // v15.1：上次载入来源 auto/bak/local/new · 排查与展示用，旧档回填空串
     up:{pick:0,speed:0,bag:0,value:0,luck:0,crit:1,critdmg:0},  // v11.1：暴击免费送 1 级 · critdmg 前置 + 全体升级可用性
-    bagBase:10,           // v11.1：永久背包格底数 · 购买 +1，转生保留数同步 +1；上限 31
+    bagBase:10,           // v11.1：永久背包格底数 · 购买 +1，转生保留数同步 +1；V16.5上限 71
     recruits:0,minerSeq:1,miners:[{lv:1,inv:0,id:1}],merges:0,
     autoSell:false,autoSellBought:false,
     slotLocks:{pickaxe:false,helmet:false,gloves:false,boots:false,ring:false,amulet:false,belt:false},
@@ -4124,10 +4232,11 @@ function defaultState(){
     // v14.9.1：craftNoDrop=大国工匠就位 · 下次合成不降光泽度；thanos=灭霸已购买 · 全局倍率+六色最低最高级
     sing:{spent:0,earned:0,lastGain:0,shop:[],judas:false,marsUntil:0,rollAt:0,
       shieldActive:false,tomatoUntil:0,duo:false,shopRefreshN:0,craftNoDrop:false,thanos:false,
-      endless:false,autoCrew:false, // V15.7：络绎不绝买断标记 / 自动填充开关（放 sing 内，避免旧页面顶层白名单删掉）
-      inv:{clone:0,double:0,gravity:0,inspire:0,mars:0,supreme:0,shield:0,tomato:0,cdReset:0,rename:0,craftsman:0,dye:0,satellite:0}}, // V14：cdReset=立马转生 / rename=改名卡；v14.9.1：craftsman=大国工匠 / dye=天然色料
+      endless:false,autoCrew:false,zenithShelfV165:false, // V16.5：極中極额外货架首次补足标记；V15.7 络绎不绝买断标记 / 自动填充开关（放 sing 内，避免旧页面顶层白名单删掉）
+      inv:{clone:0,double:0,gravity:0,inspire:0,mars:0,supreme:0,shield:0,tomato:0,cdReset:0,rename:0,craftsman:0,dye:0,satellite:0,needle:0}}, // V14：cdReset=立马转生 / rename=改名卡；v14.9.1：craftsman=大国工匠 / dye=天然色料
     // v10.2：成就系统
-    ach:{},achFeed:[],
+    ach:{},achFeed:[],inviteStepClaimed:0, // V16.3：步进之礼已领取的成就里程碑档位，跨返璞保留
+
     smelts:0,strandedCleaned:0, // 熔炼次数/解散矿工数 · 隐藏成就用
     won:false,grandWon:false,newIds:[],
     // v11：飞升——内在精神 · 6 套装各限一次的永久固化效果与飞升次数
@@ -4141,8 +4250,9 @@ function defaultState(){
     stones:{},stoneDraws:0,kiCount:0,
     /* v14.9.2：永耀之石强化档 · 0=未强化 1=已强化 2=黑曜二次强化——返璞归真保留 */
     stoneEnh:{ruby:0,sapphire:0,emerald:0,topaz:0,amethyst:0,obsidian:0},
-    // V15：極中極 · 六颗永耀之石全部强化后为 true——前缀系统切换为狭义套装
+    // V16.4：極中極 · 集齐六颗永耀之石即为 true。
     zenith:false,
+    dragonStones:{}, // V16.4：记录通过巨龙获得或龙鳞锻造的[龙属]永耀之石
     // v14.9：宝石系统——ore=矿渣原石 · 洗练货币，按「所在层/10 × 基准速率」随在线时长累积；
     // oreAcc=不足 1 颗的矿渣原石累积器；shards=六色碎片数 · r/b/g/y/p/k；gems=宝石数组 {c:色,lv:1~10,lu:光泽0~9}；
     // lv3Miss=洗练连续未出 3 级宝石的累计次数 · 满 GEM_LV3_PITY=100 时下一次必出 3 级，随后清零；shattered=累计碎裂宝石数；
@@ -4178,8 +4288,8 @@ function defaultState(){
       crystals:0,crystalTotalEarned:0,crystalTotalSpent:0,
       book:{str:0,agi:0,int:0,end:0,loy:0,per:0},
       homeCollections:[],displaySlots:[null,null,null,null,null],
-      consumables:[],equippedConsumable:null,trip:null,logs:[],seenMonsters:[],
-      junkFound:{},junkInventory:{},junkReturned:{},junkRelics:{},consumableSortMode:'type',
+      consumables:[],equippedConsumable:null,trip:null,logs:[],seenMonsters:[],seenDragons:[],dragonRecords:{},dragonScales:{red:0,blue:0,green:0,yellow:0,purple:0,black:0},dragonOffering:null,
+      junkFound:{},junkInventory:{},junkReturned:{},junkConsumed:{},junkRelics:{},consumableSortMode:'type',
       lastTick:0,stats:{trips:0,returns:0,deaths:0,battles:0,kills:0,steps:0,loot:0,completed:0,collectionReturns:0,singReturns:0,despairBossReturns:0,heartsCrafted:0,nearDeathReturns:0,multiSingReturns:0,fullDespairReturns:0}
     }
   };
@@ -5123,39 +5233,16 @@ function equipBonus(){
   for(var k in state.equip){var it=state.equip[k];if(it)b[STAT_KEY[it.type]]+=it.value;}
   return b;
 }
-/* V15：極中極 · 狭义套装
- * 未达極中極：同广义套装（古老/神秘/厚重/轻盈/血怒/虚空）视为一套；
- * 达極中極后：同一广义套装下的不同前缀名各自独立成狭义套装。
- * 狭义套装键 = 广义套装键 + '|' + 前缀名。 */
+/* 装备套装按广义套装归组；同组的三个近义前缀始终互通。 */
 function itemWord(it){
   if(!it)return '';
   if(it.word)return it.word;
   var m=/^\[([^\]]+)\]/.exec(it.name||'');
   return m?m[1]:'';
 }
-function narrowMode(){return state.zenith===true;}
-function itemSetKey(it){return narrowMode()?(it.set||'')+'|'+itemWord(it):(it.set||'');}
+function itemSetKey(it){return it.set||'';}
 function setGroupOf(a){return a.group||a.set;}
-function setLabelOf(a){
-  var g=setGroupOf(a),P=PREFIX_SETS[g];
-  if(!P)return '未知套装';
-  return (a.word&&narrowMode())?P.name+'·'+a.word:P.name;
-}
-/* 7 件已装备全部为同一狭义套装的无上装备 · 实时判定，用于 ×10000 加成 */
-function narrowSevenSet(){
-  if(!narrowMode())return null;
-  var slots=Object.keys(state.equip),group=null,word=null,key=null,n=0;
-  for(var i=0;i<slots.length;i++){
-    var it=state.equip[slots[i]];
-    if(!it||!it.set||!PREFIX_SETS[it.set]||it.rarity!=='unique')return null;
-    var w=itemWord(it);if(!w)return null;
-    var kk=it.set+'|'+w;
-    if(key===null){key=kk;group=it.set;word=w;}
-    else if(kk!==key)return null;
-    n++;
-  }
-  return key&&n===slots.length?{key:key,group:group,word:word}:null;
-}
+function setLabelOf(a){var P=PREFIX_SETS[setGroupOf(a)];return P?P.name:'未知套装';}
 /* 套装统计：同前缀 · set已装配的不同槽位数量 + 该套装的最低稀有度 · 决定效果数值 */
 function activeSets(){
   var bySet={};
@@ -5194,16 +5281,7 @@ function setBonuses(){
 }
 /* 套装效果的人类可读描述 · 供徽章/统计页 */
 function setEffectText(a){
-  var group=setGroupOf(a);
-  /* v15.1：極中極后 7 件全同狭义套装的无上装备 → 展示覆盖表里的 7 件效果
-   * （神秘套为「矿工总产出效率 ×10000」，与 calcDerived 实际接入一致） */
-  if(narrowMode()&&a.word&&a.count>=Object.keys(state.equip).length&&a.tier==='unique'){
-    var ne=narrowSevenEffect(group);
-    return ne.stat==='luck'?('幸运 +'+ne.mult)
-      :ne.stat==='critMult'?('暴击伤害 ×'+ne.mult)
-      :(ne.label+' ×'+ne.mult);
-  }
-  var P=PREFIX_SETS[group];
+  var group=setGroupOf(a),P=PREFIX_SETS[group];
   var ti=Math.min(2,a.count>=6?2:a.count>=4?1:0);
   var tier=SET_TIERS[a.tier]||SET_TIERS.normal;
   var v=P.stat==='luck'?tier.luck[ti]:P.stat==='critMult'?tier.critMult[ti]:tier.mult[ti];
@@ -5223,7 +5301,7 @@ function showSetMechanics(){
   if(buff){h+='<div style="margin:-5px 0 11px;color:#d4b28d">🍅 番茄炒蛋正在生效：'+(tomatoApplied?'史诗及以下重抽，表中已按传说及以上重新归一化。':'当前层数尚未开放传说及以上，表中仍显示基础分布。')+'</div>';}
   h+='<div style="margin:0 0 11px">稀有度上限随矿层提高，第 6 层起开放无上装备。触发离线结算（单次离开至少 60 秒）后，同样有机会产出无上；离线效率为 50%，爆装间隔额外 ×6，按现有结算公式，长期平均爆装速度约为正常在线的 1/12。</div><b style="color:var(--text)">六种套装与前缀</b><table class="set-info-table"><thead><tr><th>套装</th><th>包含前缀</th><th>效果属性</th></tr></thead><tbody>'+setRows+'</tbody></table>'+
   '<div style="margin:0 0 4px;color:var(--text);font-weight:700">不同稀有度的套装效果（每格按 2 / 4 / 6 件排列）</div><table class="set-info-table"><thead><tr><th>最低稀有度</th><th>产量 / 价值 / 速度 / 金币</th><th>幸运值</th><th>暴击伤害</th></tr></thead><tbody>'+tierRows+'</tbody></table>'+
-  '<div>套装效果按该套装内最低稀有度确定；倍率类属性与幸运、暴击伤害分别使用对应数值。多个不同套装可以同时生效。达到「極中極」后，七件同一狭义前缀且全部无上可触发特殊七件效果。</div></div>';
+  '<div>同一套装的三个近义前缀视为同一套装，按已装备的 2 / 4 / 6 件触发效果；套装效果由该套装内最低稀有度决定。多个不同套装可以同时生效。</div></div>';
   showModal({title:'❔ 装备掉率与套装说明',confirmText:'知道了',body:h,wide:true});
 }
 /* ---------- 胜利条件 · v8 ----------
@@ -5286,18 +5364,7 @@ function checkVictory(){
 function calcDerived(){
   var u=state.up,b=equipBonus();
   var sb=setBonuses();
-  // V15：極中極 · 7 件已装备全部为同一狭义套装的无上装备 → 对应套装效果再 ×10000
-  // 实时按当前装备判定，不写入累计字段，拆装后立即失效，不存在重复叠加
-  var z7=narrowSevenSet();
-  if(z7){
-    /* v15.1：7 件效果走 narrowSevenEffect——神秘狭义套改为「矿工总产出效率 ×10000」，
-     * 不再叠加幸运；其余套装仍为各自效果 ×10000。 */
-    var zE=narrowSevenEffect(z7.group);
-    if(zE.stat==='luck')sb.luck+=SET_TIERS.unique.luck[2]*zE.mult;
-    else if(zE.stat==='critMult')sb.critMult*=zE.mult;
-    else sb[zE.stat]*=zE.mult;
-  }
-  var pm=prestigeMult(); // 全局倍率：仅来自声望
+  var pm=prestigeMult();  var pm=prestigeMult(); // 全局倍率：仅来自声望
   var md=minerData();
   var upPick=u.pick,upSpeed=u.speed,upBag=u.bag,upValue=u.value,upLuck=u.luck,upCrit=u.crit,upCritdmg=u.critdmg;
   var globalMult=pm; // v9：全局倍率在"挖矿→金币"链条中只计算 1 次 · 作用于产量乘区，
@@ -5370,7 +5437,7 @@ function depthCost(d){
 /* 装备背包空间 = 10 + 背包等级 · 与矿石背包成长挂钩 */
 function equipBagSize(){return (state.bagBase||10)+state.up.bag;}
 /* v11.1：永久背包格 · 购买制——底数 10 起步，每次购买 +1 · 转生保留数同步 +1 */
-var BAG_BASE_CAP=31;        // 永久格子上限：+商店 bag 29 级 = 60 总格
+var BAG_BASE_CAP=71;        // V16.5：永久背包格购买上限提高至71；每次购买+1，价格仍按下一格×10递增
 var BAG_SLOT_UNLOCK=1e6;    // 声望解锁门槛：100 万
 var BAG_SLOT_BASE_COST=1e8; // 首次购买价 1 亿元，之后每级 ×10
 function bagSlotCost(){return BAG_SLOT_BASE_COST*Math.pow(10,(state.bagBase||10)-10);}
@@ -5477,8 +5544,7 @@ function fmtDur(s){
  *     尽力而为的最终云推 + 本地存盘 · 本地已连续保存，云推失败也不丢；
  *     offline 暂停云推，online 恢复后立即 flush 积压。
  * 里程碑事件 · 爆装/灵光乍现/转生/飞升调 milestoneSave() 无视节流立即强存。
- * 冲突合并：登录拉档时优先保留较新的返璞轮次；同一轮次再按 LWW 裁决，败者的生涯单调计数
- * 合并进来。精神只允许同一返璞轮次内取并集，禁止旧轮次精神覆盖新轮次。
+ * V16.5：严格单档权威。设备互斥锁负责禁止多端同时登录；意外冲突时只按总在线时长比较整份存档。
  * 拉档写锁 · _as.pulling：进入 afterLogin 即上锁、云端状态确认后才解锁——
  * 拉档窗口内 · session_claim + pull_save 两个网络往返主循环/心跳/爆装里程碑
  * 都可能触发推送，而此刻 state 仍是 defaultState；慢网时 push_save 先于 pull_save
@@ -5496,11 +5562,6 @@ var BACKUP_INTERVAL=1800000;                    // v14.9：保底存档间隔 ·
 /* v15.1：保底上传失败后的重试间隔——失败不跳过本周期，每 60 秒重试直到成功；
  * 成功后才重新开始下一个 30 分钟计时（见 _bakRetryDue / bakPush）。 */
 var BACKUP_RETRY_INTERVAL=60000;
-/* v13.5：LWW 的 playtime 裁决容差 · 秒——云端 playtime 高出本地超过此值才判定
- * "有其他设备玩过"并翻转 LWW 基底；用于吸收同机两边的舍入/时钟噪声。
- * playtime 由 rAF tick 累加 · 秒，挂起页面不涨；localSave 的 savedAt 却会被
- * 节流心跳持续刷新——savedAt 晚 ≠ 内容新，必须用 playtime 交叉验证。 */
-var AS_MERGE_PLAYTIME_TOL=5;
 var _as={dirty:false,flushAt:0,retry:0,timer:null,retryTimer:null,localTimer:null,
   nextFlushAt:0,nextRetryAt:0,nextCheckAt:0,lastErrCN:'', // V15.2.4/6：面板倒计时与失败原因
   flushing:false,lastLocalAt:0,bound:false,
@@ -5518,17 +5579,7 @@ var _asHeartbeatId=null;
 var _bak={slots:[],slotPlaytime:0,lastAt:0,busy:false,ok:false,disabled:false,warned:false,
   lastErr:'',lastTryAt:0,nextRetryAt:0,failCount:0};
 var _lastPullErr=''; // v14.9：最近一次 cloudPull 的错误，恢复入口判定用
-/* 单调计数字段 · 跨转生/飞升也只增不减的统计口径——冲突合并时与败者取 max。
- * 注意：gold/ore/runGold/up/maxDepth 不在此列——它们会被转生/飞升重置，
- * max 合并会把"重置前的旧值"复活成非法横财 · 如转生后白拿重置前的金币，
- * 这些字段整体跟随较新存档 · LWW。 */
-var _AS_MONO=['totalGold','totalOre','totalPrestige','prestigeCount',
-  'ascensions','drops','taps','merges','recruits','smelts','strandedCleaned','uniSoldFull',
-  'playtime','awayTime','betWins','bets','betMax','betWinMax','betLoseMax',
-  'betWinYesMax','betLoseNoMax','parlayCount','parlayBestRound','parlayBestPot',
-  'bestStreakMax','uniqueStreakMax',
-  /* V15.5 记录层：跨返璞归真保留，多端合并取 max 保证单调 */
-  'runPlaytime','runAwayTime','maxMinerLvEver','uniqueDropped','gemObtained'];
+/* V16.5：不再存在跨存档的单调字段合并；累计在线时长只用于选择整份主存档。 */
 /* V15.6：runPrestigeCount 刻意不在此列——它是本轮次数，会被返璞归真归零，取 max 会复活旧上限。
  * V16.2：runMaxMinerLvEver 同样不在此列；它只记录当前轮次，返璞归真后必须归零。 */
 /* 本地缓冲 key 按 uid 隔离——绝不把 A 的缓冲露给 B；未登录返回 null · 守红线 */
@@ -5690,53 +5741,38 @@ function _asHeartbeat(){
   }
   // v13.6 三轮：排行榜上报已改挂 cloudPush 成功路径 · 上传即上榜，心跳不再独立推
 }
-/* 断网重连合并：重连后先拉一次云端，若云端 playtime 明显领先（另一台设备在
- * 断网期间玩得更久），把云端的单调计数 max 合并进本机再上传，避免"本机断网
- * 期间的进度盖掉另一端的累计战绩"；只多 1 次请求，且只在 dirty 重连时发生。
- * 说明：装备/背包这类无法 max 的字段仍按本机（LWW）——本机是当前操作端。 */
-/* 阈值口径：playtime 单位是秒，120 秒 = 2 分钟；超过视为"另一端确实玩得更久" */
-var AS_RECONNECT_TOL=120;
-/* 返璞轮次号兼容读取：旧存档没有 kiResetCount 时，用历史抵極次数与当前精神是否已集齐推算。
- * 当前精神全齐代表当前这一轮尚未返璞，因此已完成返璞次数 = kiCount - 1；否则 = kiCount。 */
-function _asKiResetEpoch(s){
-  if(s&&typeof s.kiResetCount==='number'&&isFinite(s.kiResetCount)&&s.kiResetCount>=0)return Math.floor(s.kiResetCount);
-  var n=Math.max(0,Math.floor(Number(s&&s.kiCount)||0)),full=true;
-  for(var k in SPIRIT_DEFS)if(!(s&&s.spirits&&s.spirits[k])){full=false;break;}
-  return Math.max(0,n-(full?1:0));
-}
+/* V16.5：断网重连严格按累计在线时长裁决整份存档。
+ * playtime 较大的整份存档胜出，不合并任何字段；时长相同则云端为权威副本。
+ * 账号设备互斥仍由 session_claim / session watchdog / push_save 服务端校验负责。 */
 var _asResyncing=false;
 async function _asReconnectResync(){
-  if(!_as.dirty||_asResyncing||!cloudEnabled()||!cloudUser)return flushCloudPush();
+  if(_asResyncing||!cloudEnabled()||!cloudUser){if(_as.dirty)flushCloudPush();return;}
   if(navigator.onLine===false)return;
   _asResyncing=true;
   try{
-    var _r=await cloudFetch();
-    if(_r&&_r.ok&&_r.decoded){
-      var _localEpoch=_asKiResetEpoch(state);
-      var _cloudEpoch=_asKiResetEpoch(_r.decoded);
-      if(_cloudEpoch>_localEpoch){
-        // 云端已进入更新的返璞轮次：整份当前轮状态以云端为准，再把本地生涯计数 max 回来。
-        var _oldState=state;
-        state=defaultState();Object.assign(state,_r.decoded);
+    var r=await cloudFetch();
+    if(r&&r.ok&&r.decoded){
+      var localPt=Math.max(0,Number(state.playtime)||0),cloudPt=Math.max(0,Number(r.decoded.playtime)||0);
+      if(cloudPt>=localPt){
+        // 云端在线时长较长或持平：整份采用云端，丢弃本机未同步分支，不做字段级拼接。
+        state=defaultState();Object.assign(state,r.decoded);
         state.v=SAVE_V;state.ver=GAME_VER;normalizeStateAfterMigration(state);
-        _asMergeMax(state,_oldState);syncItemSeq();derived=calcDerived();applyUserName();
+        if(typeof state.lastSeen!=='number'||!isFinite(state.lastSeen)||state.lastSeen<=0)state.lastSeen=Date.now();
+        cloudSync.loadedSaveAt=state.lastSeen||Date.now();syncItemSeq();derived=calcDerived();applyUserName();
+        _as.dirty=false;_as.retry=0;_as.nextFlushAt=0;_as.nextRetryAt=0;_as.lastErrCN='';
         rebuildAll();render();checkVictory();
-        toast('☁️ 已同步更新的返璞轮次','#7ed321','检测到其他设备已经完成返璞归真 · 当前轮次进度以新轮次为准，生涯记录已合并');
-        updateSaveLabel();
-      }else if(_cloudEpoch<_localEpoch){
-        // 本地已进入更新轮次：只合并生涯统计，不允许旧云端精神/当前轮状态复活。
-        _asMergeMax(state,_r.decoded);
-        toast('☁️ 已保护本机较新的返璞轮次','#7ed321','云端仍是较早轮次 · 未覆盖本轮精神与成长进度');
-        updateSaveLabel();
-      }else if((_r.decoded.playtime||0)>(state.playtime||0)+AS_RECONNECT_TOL){
-        _asMergeMax(state,_r.decoded);
-        toast('☁️ 已合并其他设备的进度统计','#7ed321','检测到云端在线时长更久 · 累计记录已取较大值');
-        updateSaveLabel();
+        toast('☁️ 已采用在线时长更长的云端主存档','#7ed321','云端 '+fmtDur(cloudPt)+' · 本机 '+fmtDur(localPt)+'；未合并任何旧字段');
+        saveGame(false);
+      }else{
+        // 本机累计在线时长更长：整份本机存档胜出，上传覆盖云端；不取云端任何字段。
+        toast('💾 已保留在线时长更长的本机主存档','#7ed321','本机 '+fmtDur(localPt)+' · 云端 '+fmtDur(cloudPt)+'；将以本机整份存档覆盖云端');
+        flushCloudPush();
       }
-    }
+    }else if(r&&r.err==='empty'){
+      if(_as.dirty)flushCloudPush();
+    }else if(r&&r.kicked){return;}
   }catch(e){}
-  _asResyncing=false;
-  if(_as.dirty)flushCloudPush();
+  finally{_asResyncing=false;}
 }
 /* 第 3 层：退出/断网兜底监听 + 心跳启动 · init 调用 */
 function bindAutoSaveEvents(){
@@ -5754,45 +5790,10 @@ function bindAutoSaveEvents(){
   });
   window.addEventListener('online',function(){
     updateSaveLabel();
-    if(_as.dirty)_asReconnectResync(); // 恢复网络：先合并再 flush（见下方说明）
+    if(_as.dirty)_asReconnectResync(); // 恢复网络：按累计在线时长选择整份主存档，再 flush
   });
   if(_asHeartbeatId)clearInterval(_asHeartbeatId);
   _asHeartbeatId=setInterval(_asHeartbeat,AUTOSAVE_HEARTBEAT);
-}
-/* 冲突合并：dst=较新存档 · 底，src=败者。把 src 的单调计数 max 进 dst；
- * ach 取并集；spirits 仅在相同返璞轮次内取并集，跨轮次禁止旧精神复活；
- * dropsByRarity 逐档 max；装备数组/背包/赌局等无法 max 的整体跟随较新者 · LWW。 */
-function _asMergeMax(dst,src){
-  if(!dst||!src)return dst;
-  var i,k;
-  var _sameKiCycle=(_asKiResetEpoch(dst)===_asKiResetEpoch(src));
-  for(i=0;i<_AS_MONO.length;i++){
-    k=_AS_MONO[i];
-    if(typeof src[k]==='number'&&(src[k]||0)>(dst[k]||0))dst[k]=src[k];
-  }
-  if(src.dropsByRarity&&dst.dropsByRarity){
-    for(k in src.dropsByRarity){
-      if((src.dropsByRarity[k]||0)>(dst.dropsByRarity[k]||0))dst.dropsByRarity[k]=src.dropsByRarity[k];
-    }
-  }
-  /* V15.5：三个按稀有度的记录层对象逐档 max（奖杯用时是本轮即时状态，跟随 LWW，不合并） */
-  ['droppedByRarity','grantedByRarity','smeltsByRarity'].forEach(function(_f){
-    if(src[_f]&&dst[_f])for(k in src[_f]){
-      if((src[_f][k]||0)>(dst[_f][k]||0))dst[_f][k]=src[_f][k];
-    }
-  });
-  if(src.sing&&dst.sing){
-    if((src.sing.spent||0)>(dst.sing.spent||0))dst.sing.spent=src.sing.spent;
-    if((src.sing.earned||0)>(dst.sing.earned||0))dst.sing.earned=src.sing.earned;
-  }
-  if(typeof src.bagBase==='number'&&(src.bagBase||0)>(dst.bagBase||0))dst.bagBase=src.bagBase;
-  if(src.ach)for(k in src.ach){ if(src.ach[k]&&!dst.ach[k]){ if(!dst.ach)dst.ach={}; dst.ach[k]=true; } }
-  if(_sameKiCycle&&src.spirits)for(k in src.spirits){ if(src.spirits[k]&&!(dst.spirits&&dst.spirits[k])){ if(!dst.spirits)dst.spirits={}; dst.spirits[k]=true; } }
-  /* v13.6：到达極的时刻取更早者 · min——两端都到过極时以更短的达成时长计入
-   * 精神榜 · 先到者更强，一端有另一端没有则照搬 */
-  var _sfa=(src.spiritFullAt||0),_dfa=(dst.spiritFullAt||0);
-  if(_sfa>0&&(_dfa===0||_sfa<_dfa))dst.spiritFullAt=_sfa;
-  return dst;
 }
 /* V15.2.4：状态行说人话——最近一次成功时间、下次几点、还剩几秒，全部直接写出。
  * 不再出现"有待同步""设备锁同步中"这类玩家看不懂、看了也不安心的词。 */
@@ -6324,6 +6325,20 @@ function svcShowChoices(r,localBuf,askName){
   if(!_svc.loading)return; // 已超时/被踢出/已关闭 → 不再弹选择界面
   _svcClearTimer();
   _svc.loading=false;
+  // V16.5：单一主存档原则。比较云端主档、两份保底档、本地缓冲的累计在线时长；最长者整档胜出。时长相同依次优先云端、保底、本地。
+  var candidates=[],_best=null;
+  if(r&&r.ok&&r.decoded)candidates.push({kind:'auto',st:r.decoded,updatedAt:r.updatedAt||null,playtime:Math.max(0,Number(r.decoded.playtime)||0),priority:0});
+  (_bak.slots||[]).slice().sort(function(a,b){return (a.slot||99)-(b.slot||99);}).forEach(function(slot){if(!slot||!slot.data)return;try{var decoded=saveDecode(slot.data);if(decoded)candidates.push({kind:'bak',st:decoded,updatedAt:slot.updatedAt||null,slot:slot.slot,playtime:Math.max(0,Number(decoded.playtime)||0),priority:1+(slot.slot===1?0:0.1)});}catch(e){}});
+  if(localBuf&&localBuf.decoded)candidates.push({kind:'local',st:localBuf.decoded,local:localBuf,updatedAt:localBuf.savedAt||null,playtime:Math.max(0,Number(localBuf.decoded.playtime)||0),priority:2});
+  candidates.forEach(function(x){if(!_best||x.playtime>_best.playtime||(x.playtime===_best.playtime&&x.priority<_best.priority))_best=x;});
+  if(_best){
+    _svc.cands={auto:null,bak:null,local:null};
+    _svc.cands[_best.kind]={kind:_best.kind,st:_best.st,updatedAt:_best.updatedAt,local:_best.local||null,slot:_best.slot,ts:_best.updatedAt?_svcTs(_best.updatedAt):0,off:'',why:''};
+    _svc.localBuf=localBuf||null;_svc.askName=askName;_svc.selected=_best.kind;_svc.openedAt=Date.now();_svc.clampAway=0;
+    var _srcName={auto:'云端主存档',bak:'保底存档',local:'本机缓冲'}[_best.kind]||'主存档';
+    toast('💾 已按累计在线时长选择主存档','#7ed321',_srcName+' · 在线 '+_svcDur(_best.playtime)+'；未合并任何字段。');
+    svcApplySelected();return;
+  }
   var c={};
   // ① 自动保存存档（cloud_saves 主档）
   if(r&&r.ok&&r.decoded){
@@ -6506,7 +6521,7 @@ function forceLoginModal(resumeEmail,first){
     ?'🎮 请先登录后开始游戏：进度保存在云端，换设备不丢档。未登录无法进入游戏。'
     :'⚠️ 你已退出登录，游戏已凝固。请重新登录后继续 · 不登录无法操作游戏。';
   var body='<div class="cloud-modal">'+
-    '<div style="margin-bottom:12px;color:var(--dim);font-size:12.5px">☁️ 游戏进度通过云端账号保存，多端同步、换设备不丢档。<br>登录或注册后可在任何设备继续游戏。</div>'+
+    '<div style="margin-bottom:12px;color:var(--dim);font-size:12.5px">☁️ 游戏进度通过云端账号保存，可以换设备继续游戏。<br><b style="color:var(--gold)">为保护存档，同一时间仅允许一台设备登录。</b></div>'+
     '<div style="margin-bottom:10px;padding:8px 10px;background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.35);border-radius:9px;font-size:12.5px">'+lockTip+'</div>'+
     (resumeEmail&&!remembered?('<div style="margin-bottom:10px;padding:8px 10px;background:rgba(224,64,251,.08);border:1px solid rgba(224,64,251,.3);border-radius:9px;font-size:12.5px">💡 检测到上次登录：<b>'+esc(resumeEmail)+'</b>，已预填邮箱。输入密码点「登录」继续 · 不会自动登录。</div>'):'')+
     '<label>邮箱</label><input id="floginEmail" autocomplete="off" placeholder="your@email.com">'+
@@ -6841,31 +6856,14 @@ async function cloudFetch(){
 }
 // v13：把拉到的云端存档应用到当前游戏 · 覆盖进度
 // v13.1：onAwayClosed——离线收益弹窗关闭后的接力回调 · 如紧接着询问用户名
-// v13.4 自动存档：localBuf——本机崩溃缓冲 · localLoad 结果。传入时先做冲突合并：
-// 云端 vs 本地取较新者 · LWW为底，败者的单调计数 max 合并 · _asMergeMax，
-// 防多端/崩溃场景覆盖丢档；不传时行为与旧版完全一致。
+// V16.5：localBuf 与云端只比较累计在线时长，较长者整份胜出；禁止任何字段级拼接。
 function cloudApplySave(decoded,updatedAt,onAwayClosed,localBuf){
-  var _base=decoded,_other=null,_winTs=updatedAt?new Date(updatedAt).getTime():0;
+  var _base=decoded,_winTs=updatedAt?new Date(updatedAt).getTime():0;
   if(localBuf&&localBuf.decoded){
-    /* v13.5：LWW 加 playtime 裁决——本地 savedAt 晚 ≠ 本地内容新。
-     * 事故还原：iPad 锁屏出门 · 页面挂着没退出→ 手机登录拉档、玩完保存退出 →
-     * 回家打开 iPad 重登。锁屏期间 iOS 把 setInterval 节流到分钟级但没停，
-     * 本地缓冲的 savedAt 被持续刷到"打开前一刻"晚于手机存档的 updated_at，
-     * 而 rAF 暂停、playtime 不涨——旧版 LWW 仅凭 savedAt 判本地更新，
-     * 拿上午的旧进度盖掉手机进展。playtime 单调不减 · rAF tick 累加、无任何
-     * 扣减路径，云端高出本地超过容差 = 玩家在别处玩过，必须以云端为底。 */
     var _lb=localBuf.decoded;
-    var _lbPt=(_lb&&_lb.playtime)||0, _cdPt=(decoded&&decoded.playtime)||0;
-    var _lbEpoch=_asKiResetEpoch(_lb);
-    var _cdEpoch=_asKiResetEpoch(decoded);
-    if(_lbEpoch>_cdEpoch){
-      _base=_lb;_other=decoded;_winTs=localBuf.savedAt||0;
-    }else if(_cdEpoch>_lbEpoch){
-      _base=decoded;_other=_lb;
-    }else if((localBuf.savedAt||0)>_winTs && _cdPt<=_lbPt+AS_MERGE_PLAYTIME_TOL){
-      _base=_lb; _other=decoded; _winTs=localBuf.savedAt||0;
-    }else _other=_lb;
-    _asMergeMax(_base,_other); // 轮次较新者为底；败者的生涯计数 max 合并
+    var _lbPt=Math.max(0,Number(_lb&&_lb.playtime)||0),_cdPt=Math.max(0,Number(decoded&&decoded.playtime)||0);
+    // 累计在线时长是唯一主裁决字段：本机更久则整份本机胜出；相同或云端更久则整份云端胜出。
+    if(_lbPt>_cdPt){_base=_lb;_winTs=localBuf.savedAt||0;}
   }
   state=defaultState();
   Object.assign(state,_base);
@@ -6918,8 +6916,7 @@ function cloudApplySave(decoded,updatedAt,onAwayClosed,localBuf){
   _svcSettleFlush(); // V15.5：载入 + 结算发放 + 主循环/ticker 恢复后，统一自动保存一次
 }
 // v13.1：onAwayClosed 透传给 cloudApplySave · 离线弹窗关闭后接力；
-// v13.4 自动存档：localBuf 透传给 cloudApplySave 做 LWW+max 冲突合并；
-// 空档且有本地缓冲时不在此处接力 · 由 afterLogin 询问是否恢复本地缓冲。
+// V16.5：登录时由 svcShowChoices 在云端主档、两份保底档、本地缓冲之间按累计在线时长自动择优；不做字段合并。
 // 返回值：true=已应用云端存档 · 含离线结算，false=未应用 · 空/失败/被踢
 async function cloudPull(silent,onAwayClosed,localBuf){
   var r=await cloudFetch();
@@ -6930,14 +6927,11 @@ async function cloudPull(silent,onAwayClosed,localBuf){
   _lastPullErr=r.err||'';    // v14.9：'empty'/解码失败/版本旧等——载入出错时提供保底档恢复入口
   if(!r.ok){
     if(r.err==='empty'){
-      // v13.2：新账号云端无存档 → 重置为全新进度。
-      // 不重置的话，退出上一个账号后其内存进度仍留在 state 里，
-      // 新账号会顶着别人的进度玩 · 且 state.user 有值导致连用户名都不问
-      state=defaultState();
-      derived=calcDerived(); applyUserName(); rebuildAll(); render(); checkVictory();
-      if(!silent)toast(localBuf?'☁️ 云端暂无存档':'☁️ 云端暂无存档 · 开始新游戏','#a89a86');
       _cloudPullEmpty=true;
-      if(localBuf)return false; // v13.4 自动存档：有本地缓冲 → afterLogin 询问恢复，不抢弹用户名框
+      // V16.5：云端为空时，本地缓冲是唯一可用主档，直接整份恢复；不拼接任何字段。
+      if(localBuf&&localBuf.decoded){if(!silent)toast('💾 云端暂无主档，已恢复本机完整存档','#7ed321');cloudApplySave(localBuf.decoded,localBuf.savedAt,onAwayClosed,null);return true;}
+      state=defaultState();derived=calcDerived();applyUserName();rebuildAll();render();checkVictory();
+      if(!silent)toast('☁️ 云端暂无存档 · 开始新游戏','#a89a86');
     }
     else if(!silent)toast('❌ '+r.err,'#ff5c5c');
     if(onAwayClosed)onAwayClosed(); // 没拉到存档也要接力 · 新账号要问名字
@@ -6982,7 +6976,7 @@ function _bakOfferWhenIdle(fn){
 /* 入口一：本地存档被新档覆盖 · LWW 判云端胜出。默认选项=保留当前进度 */
 function bakOfferRestore(reason){
   var prev=_bak.slots.filter(function(s){return s.slot===2;})[0];
-  if(!prev)return; // 只有一份保底档时没有"上一份"可回滚——不打扰玩家
+  if(!prev||Number(prev.playtime||0)<=Number(state.playtime||0))return; // 只有一份保底档时没有"上一份"可回滚——不打扰玩家
   showModal({title:'💾 检测到存档被覆盖',confirmText:'↩️ 从上一份保底存档恢复',cancelText:'保留当前进度',
     body:'登录时检测到本机存档已被新档覆盖 · 通常是在其他设备玩过。<br><br>'+
       _bakSlotInfo()+
@@ -7022,6 +7016,7 @@ function _bakOfferRecoverOnErr(errText,askName){
  * 载入出错场景 rotate=false · 本地是全新档，转进去只会挤掉可回滚的好档。 */
 async function bakRestore(slot,rotate,done){
   if(!slot||!slot.data)return;
+  try{var _probe=saveDecode(slot.data);if(_probe&&Number(_probe.playtime||0)<Number(state.playtime||0)){toast('⛔ 不能载入在线时长更短的保底存档','#ff5c5c','累计在线时长是主存档裁决依据。');if(done)done(false);return;}}catch(e){toast('保底存档无法解码','#ff5c5c');if(done)done(false);return;}
   var _fin=function(ok,msg){
     if(done)done(ok,msg);
   };
@@ -7708,6 +7703,8 @@ function kiResetGemCandidates(){
   return out;
 }
 function showKiResetModal(){
+  var _iw=wildState(),_ic=Math.max(0,Math.floor(Number(_iw.invites)||0)),_earned=Math.floor(achCounts().n/10),_claimed=Math.max(0,Math.floor(Number(state.inviteStepClaimed)||0)),_pending=Math.max(0,_earned-_claimed),_total=_ic+_pending,_kept=Math.min(3,_total),_overflow=Math.max(0,_total-_kept);
+  var inviteNotice='<div class="ki-invite-reset-note"><b>🎫 星酌邀约结算</b><br>当前持有：<b>'+_ic+' 张</b>'+(_pending?' · 尚有 <b style="color:#ffdc91">'+_pending+' 张步进之礼待领取</b>，将在返璞归真前自动领取。':' · 步进之礼没有待领取奖励。')+'<br>本次结算总数：'+_total+' 张 · 返璞后保留：<b style="color:#8bd58a">'+_kept+' 张</b>'+(_overflow?'<br><span style="color:#ff9b85">超出 3 张上限的 '+_overflow+' 张将被清除。</span>':'')+'</div>';
   /* 返璞归真可任选任意颜色的 Lv.10 及以上宝石；黑曜石强化后 Lv.11–13 也包含在内。 */
   var cands=kiResetGemCandidates();
   var selHtml='';
@@ -7720,7 +7717,7 @@ function showKiResetModal(){
   showModal({title:'🍂 返璞归真',confirmText:'🍂 确定返璞归真',cancelText:'再想想',danger:true,
     body:'你已抵达世人所求的终点。<b>返璞归真</b>将舍弃登顶之后的一切——<br>'+
       '<b style="color:#ff5c5c">金币、矿石、矿层、矿工、升级、装备、装备背包、陈列品背包、声望、内在精神、奇点值与其他本轮物品</b> 全部回到初始状态，<br>'+
-      '保留：<b class="g">永耀之石</b>（含已强化档）、剩余抽奖次数、<b class="g">已上架陈列品及其展示槽位</b>与 <b class="g">【称号：極】</b> · 已抵达 '+fmt(state.kiCount||0)+' 次；'+(wildBondDeep('black')?'<br>🖤 黑曜石深度羁绊：本次将保留探险者身份与个人履历。'+(stoneTier('k')>=2?'山海杂记的六维研习等级也会保留。':''):'')+'<br>'+
+      '保留：<b class="g">永耀之石</b>（含已强化档）、剩余抽奖次数、<b class="g">已上架陈列品及其展示槽位</b>与 <b class="g">【称号：極】</b> · 已抵达 '+fmt(state.kiCount||0)+' 次；'+(wildBondDeep('black')?'<br>🖤 黑曜石深度羁绊：本次将保留探险者身份与个人履历。'+(stoneTier('k')>=2?'山海杂记的六维研习等级也会保留。':''):'')+'<br>'+inviteNotice+'<br>'+
       '<b>统计页的全游戏累计记录不会清零</b>，四个奖杯与排行榜记录继续保留。<br><br>'+
       '这不是归零，是带着所有记忆与洞见，再走一遍来时的路。'+
       (state.stoneDraws>0?'<br>💎 还有 <b class="g">'+state.stoneDraws+'</b> 次永耀之石抽奖机会，可继续抽取。':'')+selHtml,
@@ -7744,20 +7741,36 @@ function showKiPoemModal(){
  *    奖杯用时不属于记录层——它是本轮即时状态，返璞归真直接归零。
  * ③ 其余游戏性状态全部回初始；本轮计数（runPlaytime/runAwayTime/runGold/trophyAt）归零。
  * ④ 账号偏好（矿工名/设置/托管开关）保留。
- * 关键：playtime 不再被清零，LWW 裁决、保底档 p_playtime 守卫、断网重连合并
- * 所依赖的「累计时长单调不减」假设全部保住，旧云档不会再覆盖返璞归真后的新档。 */
+ * 关键：playtime 全程单调累计，是整份主存档的唯一裁决依据。云端、保底档、本机缓冲只比较时长，
+ * 较长者完整胜出；不同存档之间禁止合并任何字段，返璞归真不会改变累计在线时长。 */
 function doKiReset(keepIdx){
   if(typeof wildIsAway==='function'&&wildIsAway()){toast('⛏️ 探险者尚未归来','#ffb020','探险者会认不出你');return;}
   var _o=state;
+  var _invitePendingAtReset=0,_inviteTotalAtReset=0;
   var keepGem=null,keepAuto=!!(_o.gem&&_o.gem.auto);
   if(typeof keepIdx==='number'&&keepIdx>=0&&_o.gem&&_o.gem.gems&&_o.gem.gems[keepIdx]&&Number(_o.gem.gems[keepIdx].lv)>=10&&GEM_COLORS[_o.gem.gems[keepIdx].c])keepGem={c:_o.gem.gems[keepIdx].c,lv:Number(_o.gem.gems[keepIdx].lv),lu:Number(_o.gem.gems[keepIdx].lu)||0};
   var _n=defaultState();
   /* V16.2：杂物系统属于跨轮收藏进度。返璞归真保留已合成遗物、发现记录、成功带回记录和当前库存。 */
   if(_o.wild&&_n.wild){
     _n.wild.crystalTotalEarned=_o.wild.crystalTotalEarned||0;_n.wild.crystalTotalSpent=_o.wild.crystalTotalSpent||0;_n.wild.crystals=0;
-    _n.wild.junkRelics=Object.assign({},_o.wild.junkRelics||{});_n.wild.junkFound=Object.assign({},_o.wild.junkFound||{});_n.wild.junkReturned=Object.assign({},_o.wild.junkReturned||{});_n.wild.junkInventory=Object.assign({},_o.wild.junkInventory||{});_n.wild.seenMonsters=Array.isArray(_o.wild.seenMonsters)?_o.wild.seenMonsters.slice():[];
+    _n.wild.junkRelics=Object.assign({},_o.wild.junkRelics||{});_n.wild.junkFound=Object.assign({},_o.wild.junkFound||{});_n.wild.junkReturned=Object.assign({},_o.wild.junkReturned||{});_n.wild.junkInventory=Object.assign({},_o.wild.junkInventory||{});_n.wild.junkConsumed=Object.assign({},_o.wild.junkConsumed||{});_n.wild.seenMonsters=Array.isArray(_o.wild.seenMonsters)?_o.wild.seenMonsters.slice():[];
     // 返璞归真只清空陈列品背包；已上架陈列品与槽位位置一起保留。
     _n.wild.displaySlots=Array.isArray(_o.wild.displaySlots)?_o.wild.displaySlots.slice():_n.wild.displaySlots;
+    // V16.3：返璞时把现有邀约与步进之礼待领取奖励一并结算，最多保留 3 张，避免延迟领取绕过上限。
+    var _inviteCurrent=Math.max(0,Math.floor(Number(_o.wild.invites)||0));
+    var _inviteMilestones=Math.floor((typeof achCounts==='function'?achCounts().n:0)/10);
+    var _inviteClaimed=Math.max(0,Math.floor(Number(_o.inviteStepClaimed)||0));
+    var _invitePending=Math.max(0,_inviteMilestones-_inviteClaimed);
+    _invitePendingAtReset=_invitePending;_inviteTotalAtReset=_inviteCurrent+_invitePending;
+    _n.wild.invites=Math.min(3,_inviteTotalAtReset);
+    _n.inviteStepClaimed=Math.max(_inviteClaimed,_inviteMilestones);
+    _n.wild.seenDragons=Array.isArray(_o.wild.seenDragons)?_o.wild.seenDragons.slice():[];_n.wild.dragonRecords=JSON.parse(JSON.stringify(_o.wild.dragonRecords||{}));
+    _n.wild.dragonScales=Object.assign({red:0,blue:0,green:0,yellow:0,purple:0,black:0},_o.wild.dragonScales||{});
+    _n.wild.dragonOffering=_o.wild.dragonOffering&&Number(_o.wild.dragonOffering.expiresAt)>gameNow()?JSON.parse(JSON.stringify(_o.wild.dragonOffering)):null;
+    // 眠龙之钟是完成 88 件供奉清单的特殊任务道具，返璞时保留并放回消耗品背包。
+    var _dragonBells=(_o.wild.consumables||[]).filter(function(c){return c&&c.type==='dragon_bell'&&Number(c.qty||1)>0;}).map(function(c){return JSON.parse(JSON.stringify(c));});
+    if(_o.wild.equippedConsumable&&_o.wild.equippedConsumable.type==='dragon_bell')_dragonBells.push(JSON.parse(JSON.stringify(_o.wild.equippedConsumable)));
+    _n.wild.consumables=_dragonBells;
   }
   /* 黑曜石深度羁绊一阶保留探险者身份与履历；二阶进一步保留山海杂记和当前晶粒。 */
   var _keepWildExplorer=!!(_o.wild&&_o.wild.explorer&&wildBondDeep('black'));
@@ -7765,7 +7778,7 @@ function doKiReset(keepIdx){
   if(_keepWildExplorer){_n.wild.explorer=JSON.parse(JSON.stringify(_o.wild.explorer));}
   if(_keepWildBook){_n.wild.book=JSON.parse(JSON.stringify(_o.wild.book||_n.wild.book));_n.wild.crystals=Math.max(0,Number(_o.wild.crystals)||0);}
   /* 永耀之石系统 */
-  _n.stones=_o.stones||{};_n.stoneDraws=_o.stoneDraws||0;_n.kiCount=_o.kiCount||0;
+  _n.stones=_o.stones||{};_n.dragonStones=Object.assign({},_o.dragonStones||{});_n.stoneDraws=_o.stoneDraws||0;_n.kiCount=_o.kiCount||0;
   _n.kiResetCount=Math.max(0,Math.floor(Number(_o.kiResetCount)||0))+1;
   _n.stoneEnh=_o.stoneEnh||{ruby:0,sapphire:0,emerald:0,topaz:0,amethyst:0,obsidian:0};
   _n.zenith=!!_o.zenith;
@@ -7799,7 +7812,7 @@ function doKiReset(keepIdx){
   _n.parlayCount=_o.parlayCount||0;_n.parlayBestRound=_o.parlayBestRound||0;_n.parlayBestPot=_o.parlayBestPot||0;
   _n.bestStreakMax=_o.bestStreakMax||0;_n.uniqueStreakMax=_o.uniqueStreakMax||0;
   _n.bestDrop=_o.bestDrop||null;
-  _n.ach=_o.ach||{};_n.achFeed=_o.achFeed||[];
+  _n.ach=_o.ach||{};_n.achFeed=_o.achFeed||[];_n.inviteStepClaimed=Math.max(Number(_n.inviteStepClaimed)||0,Math.floor(Number(_o.inviteStepClaimed)||0));
   /* 本轮计数与奖杯用时从 0 开始；極中極状态本身跨轮保留 */
   _n.runPlaytime=0;_n.runAwayTime=0;_n.runGold=0;
   _n.trophyAt={win:0,grand:0,ki:0,zenith:0};
@@ -7816,6 +7829,7 @@ function doKiReset(keepIdx){
   applyUserName();
   lbPush(true);       // V15.5：上报的是生涯记录层，返璞归真不会让任何榜单掉分
   milestoneSave();    // v13.4 自动存档：里程碑——无视节流立即强存
+  if(_invitePendingAtReset>0)toast('🎁 步进之礼已结算','#ffcf5c','返璞时将未领取奖励与现有邀约合并，最多保留 3 张；超出部分不跨轮保留。');
 }
 /* ================= V15.3 · 游戏公告（Supabase） =================
  * 两类：about = 「关于 → 📢 公告」手动查看；popup = 登录后自动弹（预留，暂不启用）。
@@ -8354,7 +8368,7 @@ function normalizeStateAfterMigration(s){
   if(s.sing&&typeof s.sing==='object'){
     if(!Array.isArray(s.sing.shop))s.sing.shop=s.sing.shop?[s.sing.shop]:[];
     if(!s.sing.inv||typeof s.sing.inv!=='object')s.sing.inv={};
-    ['clone','double','gravity','inspire','mars','supreme','shield','tomato','cdReset','rename','craftsman','dye','satellite'].forEach(function(k){
+    ['clone','double','gravity','inspire','mars','supreme','shield','tomato','cdReset','rename','craftsman','dye','satellite','needle'].forEach(function(k){
       if(typeof s.sing.inv[k]!=='number'||s.sing.inv[k]<0)s.sing.inv[k]=0;
     });
     if(typeof s.sing.shieldActive!=='boolean')s.sing.shieldActive=false;
@@ -8389,8 +8403,12 @@ function normalizeStateAfterMigration(s){
     if(typeof _v!=='number'||!isFinite(_v)||_v<0)_v=0;
     s.stoneEnh[_se]=(_se==='obsidian')?Math.min(2,Math.floor(_v)):Math.min(1,Math.floor(_v));
   }
-  if(!s.stones||typeof s.stones!=='object')s.stones={};
+  if(!s.stones||typeof s.stones!=='object'||Array.isArray(s.stones))s.stones={};
   for(var sk in s.stones){if(STONE_DEFS[sk]===undefined||s.stones[sk]!==true)delete s.stones[sk];}
+  if(!s.dragonStones||typeof s.dragonStones!=='object'||Array.isArray(s.dragonStones))s.dragonStones={};
+  for(var dsk in s.dragonStones){if(STONE_DEFS[dsk]===undefined||s.dragonStones[dsk]!==true||!s.stones[dsk])delete s.dragonStones[dsk];}
+  /* V16.5：不从遭遇记录推断[龙属]来源。只有击败巨龙或龙鳞锻造时写入的明确标记才算龙属。 */
+  s.zenith=Object.keys(STONE_DEFS).every(function(k){return !!s.stones[k];});
   if(typeof s.stoneDraws!=='number'||s.stoneDraws<0)s.stoneDraws=0;
   if(typeof s.kiCount!=='number'||s.kiCount<0)s.kiCount=0;
   /* v14.9：宝石字段清洗（旧档没有 gem——下面的默认回填会补默认值，
@@ -8438,10 +8456,8 @@ function normalizeStateAfterMigration(s){
     var _sc=0,_sk2;for(_sk2 in s.spirits)if(s.spirits[_sk2])_sc++;
     if(_sc>=Object.keys(SPIRIT_DEFS).length){s.kiCount=1;s.stoneDraws=1;}
   }
-  // V16.2：旧存档迁移返璞轮次。kiCount 统计历史抵極次数；若当前六种精神已齐，
-  // 说明当前这一轮尚未返璞，故已完成的返璞次数通常为 kiCount-1；否则为 kiCount。
-  // 该标识用于阻止旧设备/旧云档把返璞前的 spirits 并集回新一轮。
-  if(typeof s.kiResetCount!=='number'||!isFinite(s.kiResetCount)||s.kiResetCount<0)s.kiResetCount=_asKiResetEpoch(s);
+  // V16.5：保留返璞轮次计数供诊断；设备/云档冲突不再合并精神，轮次号不参与存档裁决。
+  if(typeof s.kiResetCount!=='number'||!isFinite(s.kiResetCount)||s.kiResetCount<0)s.kiResetCount=0;
   else s.kiResetCount=Math.floor(s.kiResetCount);
   if(!s.ver)s.ver=GAME_VER;
   /* V15.6 一次性迁移：老档没有 runPrestigeCount，从累计转生次数继承一次，
@@ -8473,6 +8489,8 @@ function normalizeStateAfterMigration(s){
   s.wild.carryPriority=_mappedCarry.filter(function(k){if(_carryKeys.indexOf(k)<0||_seenCarry[k])return false;_seenCarry[k]=true;return true;}).concat(_carryKeys.filter(function(k){return !_seenCarry[k];}));
   if(s.wild.carryPriorityMode!=='category'&&s.wild.carryPriorityMode!=='rarity')s.wild.carryPriorityMode='category';
   ['junkFound','junkInventory','junkRelics'].forEach(function(k){if(!s.wild[k]||typeof s.wild[k]!=='object'||Array.isArray(s.wild[k]))s.wild[k]={};});
+  if(!s.wild.junkConsumed||typeof s.wild.junkConsumed!=='object'||Array.isArray(s.wild.junkConsumed)){s.wild.junkConsumed={};WILD_JUNK_RECIPES.forEach(function(r){if(s.wild.junkRelics[r.key])r.parts.forEach(function(part){s.wild.junkConsumed[part.id]=(Number(s.wild.junkConsumed[part.id])||0)+1;});});}
+  if(!s.wild.dragonRecords||typeof s.wild.dragonRecords!=='object'||Array.isArray(s.wild.dragonRecords))s.wild.dragonRecords={};
   ['junkFound','junkInventory'].forEach(function(k){for(var id in s.wild[k]){var n=Number(s.wild[k][id]);s.wild[k][id]=isFinite(n)&&n>0?Math.floor(n):0;}});
   if(s.wild.trip&&typeof s.wild.trip==='object'){
     if(!Array.isArray(s.wild.trip.lootJunk))s.wild.trip.lootJunk=[];
@@ -8543,7 +8561,7 @@ function normalizeStateAfterMigration(s){
     if(s.ach['luck_2200']&&s.ach['luck_2000']===undefined){s.ach['luck_2000']=s.ach['luck_2200'];delete s.ach['luck_2200'];}
   }
   var de={};for(var q in d.equip)de[q]=(s.equip&&s.equip[q])||null;s.equip=de;
-  // V15：極中極标志 + 旧装备补齐前缀名（狭义套装按 [前缀名] 拆分）
+  // V16.4：極中極仅表示六颗永耀之石集齐；装备始终按广义套装分组。
   if(typeof s.zenith!=='boolean')s.zenith=false;
   var _se=s.stoneEnh||{};
   if(_se.obsidian>=2&&_se.ruby>=1&&_se.sapphire>=1&&_se.emerald>=1&&_se.topaz>=1&&_se.amethyst>=1)s.zenith=true;
@@ -8768,7 +8786,7 @@ function renderSmeltModal(){
     var sel=smeltSel.indexOf(i)>=0;
     h+='<div class="bagitem bd-'+it.rarity+(sel?' sel':'')+(dis?' dis':'')+(it.locked?' locked':'')+'" data-si="'+i+'">'+
        (it.locked?'<span class="bi-lock" title="已上锁，不可熔炼">🔒</span>':'')+
-       '<span class="bi-name r-'+it.rarity+'">'+esc(it.name)+'</span>'+
+       '<span class="bi-name r-'+it.rarity+'">'+esc(it.name)+(Math.max(1,Math.floor(Number(it.rank)||1))>1?' · '+Math.max(1,Math.floor(Number(it.rank)||1))+'阶':'')+'</span>'+
        '<span class="bi-stat">'+esc(it.statText)+'</span>'+
        '<span class="bi-set">'+(it.locked?'已上锁':RARITIES[it.rarity].name)+'</span></div>';
   });
@@ -8886,7 +8904,7 @@ function genEquipOfRarity(rk,lvl){
   var statText=type==='ring'?('幸运 +'+v.toFixed(0))
     :type==='amulet'?('暴击率 +'+v.toFixed(dec)+'%')
     :(T.stat+' +'+v.toFixed(dec)+'%');
-  return {type:type,rarity:rk,set:setK,word:word,level:lvl,value:v,name:'['+word+']'+T.name,statText:statText,
+  return {type:type,rarity:rk,set:setK,word:word,level:lvl,value:v,name:'['+word+']'+T.name,statText:statText,rank:1,
     score:v*TYPE_WEIGHT[type],locked:false,id:++itemSeq};
 }
 /* 记录新获得/新熔炼的装备 id：只保留最近 2 个 · 更早的自动消除 NEW 标识 */
@@ -9917,7 +9935,7 @@ function renderSingShop(){
   var left=singRestockLeft();
   // 整秒粒度缓存：倒计时每秒才真正重建 DOM
   var invKey='';for(var ik in SING_ITEMS)invKey+=(inv[ik]||0)+','; // v14.9.1：泛化——新物品自动进缓存键
-  var key=pts+'|'+stock.join(',')+'|'+Math.ceil(left/1000)+'|'+singClock(singNextRefreshAt(gameNow()))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+invKey;
+  var key=pts+'|'+stock.join(',')+'|'+Math.ceil(left/1000)+'|'+singClock(singNextRefreshAt(gameNow()))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+(state.zenith?1:0)+'|'+invKey+'|bookMin:'+singBookLowestLevel();
   if(key===renderedSingKey)return;
   renderedSingKey=key;
   var h='<div class="sing-head">✨ <b>奇点商店</b><span class="sing-pts">奇点值 <b class="g">'+pts+'</b> 点</span></div>';
@@ -9937,7 +9955,7 @@ function renderSingShop(){
     h+='<div class="sing-buff">🔁 络绎不绝已解锁 · 矿工团队页可开启「自动填充/升级」'+(state.sing.autoCrew?'（运行中）':'')+'</div>';
   h+='</div>';
   var _nextAt=singNextRefreshAt(gameNow());
-  h+='<div class="sing-sub">🕗 每日 <b>4:00 / 12:00 / 20:00</b>（北京时间）轮刷 '+(state.sing.duo?'2':'1')+' 件 · 下次 <b class="g">'+singClock(_nextAt)+'</b> · 还有 <b>'+fmtDur(left/1000)+'</b></div>';
+  h+='<div class="sing-sub">🕗 每日 <b>4:00 / 12:00 / 20:00</b>（北京时间）轮刷 '+((state.sing.duo?2:1)+(state.zenith?1:0))+' 件 · 下次 <b class="g">'+singClock(_nextAt)+'</b> · 还有 <b>'+fmtDur(left/1000)+'</b></div>';
   var rfCost=(state.sing.shopRefreshN||0)+1; // v13.6.2：刷新花费逐次 +1，固定 8 小时自然刷新后重置为 1
   h+='<div class="sing-actions"><button class="sing-refresh-btn" data-sing-refresh="1"'+(pts>=rfCost?'':' disabled')+' title="花费 '+rfCost+' 奇点值立即刷新货架 · 每刷新一次 +1 点，固定时刻自然刷新后重置；立即刷新不改变下次刷新时刻">🔄 立即刷新货架 · '+rfCost+' 奇点值</button></div>';
   // 物品栏 · 购入的 use 型物品在此点击使用
@@ -9955,9 +9973,9 @@ function renderSingShop(){
   if(stock.length){
     stock.forEach(function(sk){
       var it=SING_ITEMS[sk];if(!it)return; /* V15.7：兼容旧版本页面读到新版商品 */
-      var afford=pts>=it.cost;
+      var itemCost=singItemCost(sk),afford=pts>=itemCost;
       h+='<div class="card sing-stock"><div class="card-icon">'+it.icon+'</div>'+
-         '<div class="card-body"><div class="card-title">'+it.name+' <span class="lv">售价 '+it.cost+' 奇点值</span></div>'+
+         '<div class="card-body"><div class="card-title">'+it.name+' <span class="lv">售价 '+itemCost+' 奇点值</span></div>'+
          '<div class="card-desc">'+it.desc+'</div></div>'+
          '<button class="buy" data-sing-buy="'+sk+'"'+(afford?'':' disabled')+'>'+
          (afford?'🌟 购买':'奇点值不足')+'</button></div>';
@@ -10033,7 +10051,7 @@ function renderEquip(force){
   var compMult=spd*yld*val*gld*derived.critAvg;
   var setH=sets.length?sets.map(function(s){
     var _sg=setGroupOf(s),_sP=PREFIX_SETS[_sg];
-    return '<span class="setbadge'+(s.count>=6?' six':'')+'" title="'+(narrowMode()?'狭义套装：':'前缀即套装：')+_sP.words.join(' / ')+' 同属'+_sP.name+'套装'+(narrowMode()?' · 極中極已按前缀名独立拆分':' · 3 个近义前缀等价')+'">'+setLabelOf(s)+' '+s.count+'/6 · '+RARITIES[s.tier].name+' · '+setEffectText(s)+'</span>';
+    return '<span class="setbadge'+(s.count>=6?' six':'')+'" title="'+_sP.words.join(' / ')+' 均属于'+_sP.name+'套装">'+setLabelOf(s)+' '+s.count+'/6 · '+RARITIES[s.tier].name+' · '+setEffectText(s)+'</span>';
   }).join(''):'<span style="color:var(--dim)">暂无套装——同前缀不同槽位凑 2/4/6 件生效，数值由套装内最低稀有度决定</span>';
   var uq=uniqueEquippedCount();
   if(uq>0)setH+='<span class="setbadge" style="border-color:#ff9f43;color:#ff9f43">无上装备 '+uq+'/7'+(state.won?' · 🏆已获胜':'')+'</span>';
@@ -10048,7 +10066,7 @@ function renderEquip(force){
     var nw=$('snw-'+k);
     var slotSel=(selSlot===k); // v11.1.1：选中态
     if(it){
-      sn.textContent=it.name;
+      sn.textContent=it.name+(Math.max(1,Math.floor(Number(it.rank)||1))>1?' · '+Math.max(1,Math.floor(Number(it.rank)||1))+'阶':'');
       sn.style.color=RARITIES[it.rarity].color;
       ss.textContent=it.statText;
       if(nw)nw.style.display=state.newIds.indexOf(it.id)>=0?'inline-block':'none';
@@ -10088,7 +10106,7 @@ function renderEquip(force){
       bh+='<div class="bagitem bd-'+it.rarity+(it.locked?' locked':'')+(itSel?' sel':'')+'" data-bi="'+i+'" title="'+(itSel?'✅ 再次点击装备到「'+EQUIP_TYPES[it.type].name+'」槽位':'单击选中 · 再次点击装备')+'">'+
         '<button class="lock" data-lock="'+i+'" title="'+(it.locked?'取消上锁':'上锁 · 避免被自动替换/一键出售')+'">'+(it.locked?'🔒':'🔓')+'</button>'+
         (isNew?'<span class="bi-new" title="新获得/新熔炼的装备">NEW</span>':'')+
-        '<span class="bi-name r-'+it.rarity+'">'+esc(it.name)+'</span>'+
+        '<span class="bi-name r-'+it.rarity+'">'+esc(it.name)+(Math.max(1,Math.floor(Number(it.rank)||1))>1?' · '+Math.max(1,Math.floor(Number(it.rank)||1))+'阶':'')+'</span>'+
         '<span class="bi-stat">'+esc(it.statText)+'</span>'+
         '<span class="bi-set">'+R.name+'</span></div>';
     });
@@ -10138,7 +10156,7 @@ function renderEquip(force){
   $('dropFeed').innerHTML=fh;
   renderBagSlot();
 }
-/* v11.1：永久背包格卡片渲染 · 声望 100 万解锁；每次购买价格 ×10；上限 31 格 */
+/* V16.5：永久背包格卡片渲染 · 声望 100 万解锁；每次购买价格 ×10；上限 71 格 */
 function renderBagSlot(){
   var base=state.bagBase||10,btn=$('buy-bagslot');
   if(!btn)return;
@@ -10180,7 +10198,7 @@ var TROPHY_DEFS={
   win   :{name:'胜利'    ,cond:'全身 7 个槽位全部装备无上稀有度装备',got:function(){return !!state.won;}},
   grand :{name:'大获全胜',cond:'一套 6 件同前缀装备全部为无上稀有度',got:function(){return !!state.grandWon;}},
   ki    :{name:'極'      ,cond:'集齐 6 种内在精神',got:function(){return hasUltimate();}},
-  zenith:{name:'極中極'  ,cond:'六颗永耀之石全部完成强化',got:function(){return !!state.zenith;}}
+  zenith:{name:'極中極'  ,cond:'集齐六颗永耀之石',got:function(){return !!state.zenith;}}
 };
 var TROPHY_KEYS=['win','grand','ki','zenith'];
 var TROPHY_NAMES=['胜利','大获全胜','極','極中極'];
@@ -10280,7 +10298,7 @@ function buildStatsHtml(){
     if(state.sing.tomatoUntil>gameNow())
       h+=kv('番茄炒蛋','🍅 不再出现史诗及以下稀有度装备 · 剩余 '+fmtDur((state.sing.tomatoUntil-gameNow())/1000));
     if(state.sing.judas)h+=kv('犹大密室','🚪 已开启 · 矿层上限第 13 层 · 解锁价 '+fmt(SING_DEPTH13_COST)+' 金币');
-    h+=kv('奇点货架',singStocked().length?singStocked().map(function(sk){return SING_ITEMS[sk].icon+' '+SING_ITEMS[sk].name+' · 售价 '+SING_ITEMS[sk].cost+' 点';}).join(' · ')
+    h+=kv('奇点货架',singStocked().length?singStocked().map(function(sk){return SING_ITEMS[sk].icon+' '+SING_ITEMS[sk].name+' · 售价 '+singItemCost(sk)+' 点';}).join(' · ')
       :('已售罄 · 下次 '+singClock(singNextRefreshAt(gameNow()))+' 刷新'));
   }
   // V16.2：矿野生涯记录 · 直接使用游戏已累计字段，不覆盖或重置任何存档数据。
@@ -10512,7 +10530,10 @@ function renderAch(force){
   $('achSummary').innerHTML='已解锁 <b class="g">'+c.n+'</b> / '+ACH_TOTAL+' 项成就 · 其中隐藏 '+c.h+' / '+ACH_HIDDEN_N+'<br>'+
     (state.achFeed.length?'最近解锁：'+state.achFeed.map(function(x){return '🏅 '+esc(x.name);}).join(' · '):'成就达成时会弹出提示——隐藏成就条件未知，解锁后揭示');
   var order=['gold','depth','prestige','luck','drop','equip','streak','bet','miner','smelt','gem','wild','misc','hidden'];
-  var h='';
+  var milestoneCount=Math.floor(c.n/10),claimedMilestones=Math.max(0,Math.floor(Number(state.inviteStepClaimed)||0));
+  var giftReady=Math.max(0,milestoneCount-claimedMilestones),nextNeed=(10-c.n%10)%10;
+  var h='<section class="step-gift-card"><div class="step-gift-head"><div><b>🎁 步进之礼</b><small>累计每达成 10 项成就，可领取 1 张星酌邀约。隐藏成就同样计入。</small></div><span class="step-gift-count">'+milestoneCount+' / '+Math.floor(ACH_TOTAL/10)+' 档</span></div>'+
+    '<div class="step-gift-bottom"><span>已领取 '+claimedMilestones+' 档 · 待领取 '+giftReady+' 张</span>'+(giftReady>0?'<button type="button" data-step-gift-claim>领取 '+giftReady+' 张星酌邀约</button>':'<small>再达成 '+(nextNeed||10)+' 项成就即可领取下一张</small>')+'</div></section>';
   order.forEach(function(cat){
     var list=ACHIEVEMENTS.filter(function(a){return a.cat===cat;});
     if(!list.length)return;
@@ -10538,6 +10559,17 @@ function renderAch(force){
   });
   el.innerHTML=h;
 }
+
+document.addEventListener('click',function(e){
+  var btn=e.target&&e.target.closest?e.target.closest('[data-step-gift-claim]'):null;
+  if(!btn)return;
+  var count=achCounts().n,earned=Math.floor(count/10),claimed=Math.max(0,Math.floor(Number(state.inviteStepClaimed)||0)),due=Math.max(0,earned-claimed);
+  if(!due){renderAch(true);return;}
+  var w=wildState();w.invites=Math.max(0,Math.floor(Number(w.invites)||0))+due;state.inviteStepClaimed=earned;
+  wildLog('🎁 步进之礼：累计成就达到 '+count+' 项，领取 '+due+' 张星酌邀约。','good');
+  toast('🎁 步进之礼已领取','#ffcf5c','获得 '+due+' 张星酌邀约');
+  saveGame(false);renderAch(true);wildUiDirty=true;renderWild();renderTavernShelf();
+});
 
 function toggleAutoSellEquip(rarity){
   if(!['epic','legend'].includes(rarity))return;
@@ -10874,11 +10906,11 @@ function showHelp(){
       topic('👷','矿工团队：招募、合成与等级上限',
         '矿工团队最多 <b>16 名</b>。两名同等级矿工可以合成为一名高一级矿工；新招募矿工通常为当前团队最高等级 <b>−3 级</b>，最低为 Lv.1。初始矿工等级上限为 <b>Lv.15</b>，每次普通转生或飞升都会提高 1 级。团队最高等级越高，商店维度升级的训练维护成本也越高。')+
       topic('🎽','矿洞装备与矿层掉落',
-        '矿洞装备的最高可掉落稀有度由当前矿层决定：<b>第 1 层普通、第 2 层稀有、第 3 层史诗、第 4 层传说、第 5 层至宝、第 6 层起无上</b>。这是该层的品质上限，不代表每件装备都会掉到上限；幸运会影响装备掉落间隔和品质分布。矿工身上的装备提供各自的挖矿属性，同一套装按 <b>2 / 4 / 6 件</b>触发常规套装效果。普通矿洞玩法没有 7 件套档位；只有达到「極中極」后，七个槽位全部穿戴同一狭义前缀的无上装备，才会触发特殊七件效果。')+
+        '矿洞装备的最高可掉落稀有度由当前矿层决定：<b>第 1 层普通、第 2 层稀有、第 3 层史诗、第 4 层传说、第 5 层至宝、第 6 层起无上</b>。这是该层的品质上限，不代表每件装备都会掉到上限；幸运会影响装备掉落间隔和品质分布。矿工身上的装备提供各自的挖矿属性，同一套装的三个近义前缀视为同组，按 <b>2 / 4 / 6 件</b>触发常规套装效果。')+
       topic('🎲','信吗：从第六层开始的装备预言',
         '挖到第 <b>6 层</b>后开放。每次装备掉落后，都会生成一条针对下一件装备的预言，玩家可以押「是」或「否」。猜中获得预言奖励，猜错损失下注金币。连续猜中达到 <b>3 次</b>后，矿石提纯价值开始增加；连续猜错达到 <b>3 次</b>后，挥镐速度开始增加。每继续连胜或连败一次，对应加成还会继续提高。')+
       topic('🏆','普通转生：声望在这里结算',
-        '第 <b>6 层</b>是普通转生入口的重要开放节点。声望按本轮累计赚取的金币换算，只有在确认普通转生时才结算到账；转生确认窗口会显示本次实际获得的声望。普通转生会重置金币、矿石、矿工、矿层进度和商店维度。<br>保留规则：<b>身上穿戴的矿工装备保留</b>；装备背包只保留当前永久固定格数内的物品，初始为 <b>10 格</b>。超过容量的装备按上锁优先、评分其次的顺序保留。声望超过 100 万后可购买永久背包格，永久格数最多扩至 31 格。'),
+        '第 <b>6 层</b>是普通转生入口的重要开放节点。声望按本轮累计赚取的金币换算，只有在确认普通转生时才结算到账；转生确认窗口会显示本次实际获得的声望。普通转生会重置金币、矿石、矿工、矿层进度和商店维度。<br>保留规则：<b>身上穿戴的矿工装备保留</b>；装备背包只保留当前永久固定格数内的物品，初始为 <b>10 格</b>。超过容量的装备按上锁优先、评分其次的顺序保留。声望超过 100 万后可购买永久背包格，永久格数最多扩至 71 格。'),
       '<b>每秒金币收入</b> · 当前矿层 / 已解锁最高层 · 矿工人数与最高等级 · 七项维度等级及门控状态 · 装备品质与套装 2 / 4 / 6 件进度 · 转生确认框中的本轮声望收益',
       '先看瓶颈：产量不足补强化镐子，挥镐慢补挖矿训练，矿石卖价低补矿石提纯，背包频繁满再补扩容背包。暴击与幸运用于提高长期挖矿和装备成长。金币也要留给关键矿层解锁与矿工招募；六项受门控的升级尽量均衡推进。')+
     era('mid','02','中期｜普通转生、声望与奇点商店','一个飞升循环：多轮普通转生，累积声望和矿工成长',
@@ -10888,7 +10920,7 @@ function showHelp(){
       topic('📈','声望带来的全局成长',
         '声望提升基础全局产出倍率与声望幸运，两者按各自曲线成长。参考节点：<b>10 万声望约为全局 ×1.80、声望幸运 +200；100 万约 ×3.01、+500；500 万约 ×4.83、+1,000；1,000 万约 ×6.05、+1,200</b>。声望基础全局倍率最高为 <b>×8</b>，约在 <b>2,265 万声望</b>时达到；顶栏实际倍率还可能叠加永耀之石、奇点商品和限时效果。声望幸运有独立成长曲线，不要把声望封顶值当成这两项成长的共同起点或唯一目标。')+
       topic('🔓','声望解锁的经营功能',
-        '声望<b>超过 100,000</b>：购买并开启自动出售后，矿石背包满仓可立即出售。<br>声望<b>超过 200,000</b>：解锁「所有维度升一级」。<br>声望<b>超过 1,000,000</b>：解锁永久装备背包格购买，每次增加 1 格，永久格数上限为 <b>31 格</b>。')+
+        '声望<b>超过 100,000</b>：购买并开启自动出售后，矿石背包满仓可立即出售。<br>声望<b>超过 200,000</b>：解锁「所有维度升一级」。<br>声望<b>超过 1,000,000</b>：解锁永久装备背包格购买，每次增加 1 格，永久格数上限为 <b>71 格</b>。')+
       topic('🌟','奇点商店与奇点值',
         '当前声望达到 <b>999,999,999</b> 后，商店切换为奇点商店，原有七项维度会自动升至满级。此后普通转生时，超过声望上限的部分会折算为奇点值，用于购买奇点商品；奇点值跨普通转生和飞升保留。奇点商店可提供永久功能、层数解锁和一次性消耗品。')+
       topic('⏳','转生冷却',
@@ -10908,13 +10940,13 @@ function showHelp(){
     era('end','04','大后期｜返璞归真、永耀之石与矿野羁绊','跨越多个返璞归真周期：把宝石收藏转化为永久成长',
       '每次抵达「極」取得永耀之石机会，逐步集齐六色宝石并完成强化；再通过返璞归真开启下一轮，把成长延伸至矿野。',
       topic('💎','永耀之石与永久效果',
-        '六种永耀之石分别提供不同方向的长期效果：<b>红宝石</b>降低矿工购买售价；<b>蓝宝石</b>提高全局倍率；<b>绿宝石</b>缩短转生冷却；<b>黄宝石</b>增加幸运；<b>紫水晶</b>提高信吗金币奖励；<b>黑曜石</b>参与特殊进阶。强化后会进一步提升对应效果。六颗石头集齐并完成全部强化后，可达到更高阶段「極中極」。')+
+        '六种永耀之石分别提供不同方向的长期效果：<b>红宝石</b>降低矿工购买售价；<b>蓝宝石</b>提高全局倍率；<b>绿宝石</b>缩短转生冷却；<b>黄宝石</b>增加幸运；<b>紫水晶</b>提高信吗金币奖励；<b>黑曜石</b>参与特殊进阶。强化后会进一步提升对应效果。集齐六颗永耀之石即达到「極中極」，无需全部强化。')+
       topic('🪄','宝石强化与返璞归真',
-        '强化永耀之石需要消耗对应颜色的高等级宝石：通常需要 <b>Lv.10</b>，黑曜石二次强化需要 <b>Lv.13</b>。强化不可逆，确认前要检查材料。抵达「極」后可以选择返璞归真：金币、矿工、声望、精神、装备和奇点值等本轮进度会重置；永耀之石、强化档、剩余抽奖次数和「極」称号会保留。普通宝石背包和陈列品背包会清空，但有 <b>Lv.10 及以上</b>宝石时，可以选择 1 颗带入下一轮；已经上架的陈列品会留在原展示槽位。已发现和带回的矿野杂物记录、库存及已合成遗物也会跨返璞归真保留。')+
+        '普通来源永耀之石第一次强化消耗对应颜色 <b>1 颗 Lv.10</b> 宝石；通过巨龙取得的 <b>[龙属]永耀之石第一次强化</b>消耗对应颜色 <b>2 颗 Lv.10</b> 宝石。<b>黑曜石第二次强化不区分来源，均消耗 1 颗 Lv.13 宝石。</b>强化不可逆，确认前要检查材料。抵达「極」后可以选择返璞归真：金币、矿工、声望、精神、装备和奇点值等本轮进度会重置；永耀之石、强化档、来源标记、剩余抽奖次数和「極」称号会保留。普通宝石背包和陈列品背包会清空，但有 <b>Lv.10 及以上</b>宝石时，可以选择 1 颗带入下一轮；已经上架的陈列品会留在原展示槽位。已发现和带回的矿野杂物记录、库存及已合成遗物也会跨返璞归真保留。')+
       topic('🌿','宝石与矿野：另一条长期成长线',
         '矿野有独立的探险者六维、装备配置和战斗玩法，矿工身上的矿洞装备不会自动替代探险者的装备。探险中收集六色杂物并合成遗物后，拥有同色永耀之石即可激活对应<b>矿野羁绊</b>；强化永耀之石还能解锁<b>深度羁绊</b>。宝石与矿野的联动还会继续拓展，让宝石在探险者培养、战斗和路线构筑中发挥更强效果。'),
       '<b>六色永耀之石收藏</b> · 各石强化档位 · 宝石等级与碎片储备 · 永耀之石抽奖次数 · 六色遗物合成进度 · 矿野羁绊解锁情况 · 「極」累计次数',
-      '优先完成六色永耀之石的收集与强化，提前留存对应颜色的 Lv.10 / Lv.13 宝石材料。返璞归真前检查是否有可带走的 Lv.10 宝石、未使用的抽奖机会，以及当前矿野遗物和羁绊进度。宝石强化与矿野遗物是两条可以互相放大的成长线。')+
+      '优先完成六色永耀之石的收集与强化，提前留存对应颜色的宝石材料。声望达到上限、解锁奇点商店后，即可购买无持有上限的针线包（售价 1 奇点值），无需等到「極中極」。针线包可把两件同前缀、同装备位置的无上装备合成：N 阶与 M 阶合为 N+M 阶，消耗 N+M−1 个针线包，装备词条数值相加。集齐六色永耀之石达到「極中極」后，奇点商店再永久移除地心引力与灵光乍现。')+
     '<div class="guide-note">不同成长阶段的资源目标会变化。普通转生侧重金币经营与声望积累，飞升侧重无上六件套，大后期则转向永耀之石、宝石强化和矿野羁绊。每次重置前，请以确认窗口展示的当次保留与消耗为准。</div>'+
     '</div>';
   showModal({title:'📘 玩家指南',confirmText:'开始挖矿！',cancelText:'关闭',body:body});
@@ -11171,7 +11203,7 @@ function wildAttemptJunkCraft(id){
  if(notReturned.length){toast('🧩 材料尚未全部带回','#c6b18b','以下材料还没有成功带回记录：'+notReturned.map(function(p){return p.shortName+'（'+WILD_RNAME[p.rarity]+'）';}).join('、'));return false;}
  var missing=rec.parts.filter(function(p){return (Number(w.junkInventory[p.id])||0)<1;});
  if(missing.length){toast('🧩 合成材料不足','#c6b18b','还缺少：'+missing.map(function(p){return p.shortName+'（'+WILD_RNAME[p.rarity]+'）';}).join('、'));return false;}
- rec.parts.forEach(function(p){w.junkInventory[p.id]--;if(w.junkInventory[p.id]<=0)delete w.junkInventory[p.id];});
+ rec.parts.forEach(function(p){w.junkInventory[p.id]--;if(w.junkInventory[p.id]<=0)delete w.junkInventory[p.id];w.junkConsumed[p.id]=(Number(w.junkConsumed[p.id])||0)+1;});
  w.junkRelics[rec.key]=true;
  wildEnsureDisplaySlots(w);
  wildLog('🌟 杂物合成成功：'+rec.finalName+'！六石暗线中的「'+rec.color+'」遗物已完成。','good');
@@ -11188,11 +11220,11 @@ function wildRenderJunkIndex(w){
    var items=WILD_JUNK_DISPLAY_ITEMS[rarity]||[],known=items.filter(function(x){return (Number(w.junkFound[x.id])||0)>0;}).length;
    h+='<div class="wild-ency-title">'+rarityNames[rarity]+'杂物 · '+items.length+' 件 <small style="font-size:10px;color:var(--dim);font-weight:500">已发现 '+known+'/'+items.length+'</small></div><div class="wild-junk-grid">';
    items.forEach(function(item){
-     var found=Number(w.junkFound[item.id])||0,returned=Number(w.junkReturned[item.id])||0,inv=Number(w.junkInventory[item.id])||0;
+     var found=Number(w.junkFound[item.id])||0,returned=Number(w.junkReturned[item.id])||0,inv=Number(w.junkInventory[item.id])||0,consumed=Number(w.junkConsumed[item.id])||0;
      if(!found){h+='<div class="wild-junk-tile unknown" aria-label="尚未发现的'+rarityNames[rarity]+'杂物"><span class="wild-junk-icon">?</span><b>？？？</b></div>';return;}
      var tip=esc(wildJunkTooltip(item)).replace(/\n/g,'&#10;');
      var clickable=item.rarity==='artifact'&&item.recipeKey&&!w.junkRelics[item.recipeKey];
-     h+='<button type="button" class="wild-junk-tile'+(clickable?' craftable':'')+'" data-wild-tip="'+tip+'" '+(clickable?'data-wcmd="craft-junk" data-id="'+item.id+'"':'')+'><span class="wild-junk-icon">'+item.icon+'</span><b class="r-'+wildRarityCssClass(item.rarity)+'">'+esc(item.shortName)+'</b><small>掉落 ×'+found+' · 库存 '+inv+'</small>'+(clickable?'<em>'+(returned>0?'点击尝试合成':'带回后可尝试合成')+'</em>':'')+'</button>';
+     h+='<button type="button" class="wild-junk-tile'+(clickable?' craftable':'')+'" data-wild-tip="'+tip+'" '+(clickable?'data-wcmd="craft-junk" data-id="'+item.id+'"':'')+'><span class="wild-junk-icon">'+item.icon+'</span><b class="r-'+wildRarityCssClass(item.rarity)+'">'+esc(item.shortName)+'</b><small>掉落 ×'+found+' · 库存 '+inv+' · 消耗 '+consumed+'</small>'+(clickable?'<em>'+(returned>0?'点击尝试合成':'带回后可尝试合成')+'</em>':'')+'</button>';
    });
    h+='</div>';
  });
@@ -11245,20 +11277,172 @@ var WILD_HEARTS={
  waterheart:{id:'waterheart',name:'水之仁心',rarity:'unique+',series:'sea',effect:{str:3.5,agi:3.5,int:3.5},gold:.5,homeHeal:1},
  woodheart:{id:'woodheart',name:'木之灵心',rarity:'unique+',series:'forest',effect:{end:3.5,loy:3.5,per:3.5},ore:.5,inviteDiscount:3}
 };
+/* V16.4：眠龙之钟与六色巨龙。基础生命 5000，颜色属性加成 +10。 */
+var WILD_DRAGONS={
+ red:{name:'红龙',stone:'ruby',stat:'str',color:'力量',icon:'🐉',accent:'#e45e55'},
+ blue:{name:'蓝龙',stone:'sapphire',stat:'end',color:'耐久',icon:'🐲',accent:'#65a9df'},
+ green:{name:'绿龙',stone:'emerald',stat:'agi',color:'敏捷',icon:'🐉',accent:'#79bd78'},
+ yellow:{name:'黄龙',stone:'topaz',stat:'int',color:'智力',icon:'🐲',accent:'#e8c25c'},
+ purple:{name:'紫龙',stone:'amethyst',stat:'per',color:'感知',icon:'🐉',accent:'#b28bdc'},
+ black:{name:'黑龙',stone:'obsidian',stat:'loy',color:'忠诚',icon:'🐲',accent:'#9da4b5'}
+};
+var WILD_DRAGON_COLOR_ORDER=['red','blue','green','yellow','purple','black'];
+function wildRollDespairBossSingReward(){var r=Math.random();if(r<.40)return 0;if(r<.80)return 1;if(r<.90)return 2;if(r<.96)return 3;if(r<.99)return 5;return 10;}
+var WILD_DRAGON_ARENA_LINES=[
+ '你击败地图 Boss 时，天空骤然暗下，一双巨大的翅膀遮住了光线。巨龙俯冲而来，将你带入岩壁上浸满探险者鲜血的竞技场。',
+ '地图 Boss 倒下的瞬间，远处传来沉闷的回响。巨大的龙影掠过头顶，你被卷入一座古老的岩壁竞技场。',
+ '最后一击落下，山谷忽然失声。巨龙从云层后展开双翼，抓起你投向被利爪刻满痕迹的石质斗场。',
+ 'Boss 的躯体尚未倒地，天边已传来震耳欲聋的振翼声。沉睡巨龙降临，将你带往一处血迹斑驳的悬崖竞技场。',
+ '钟声在群山间回荡。片刻后，一双遮天巨翼从高处压下，你被巨龙带进岩壁深处那座古老的生死竞技场。'
+];
+var WILD_DRAGON_RULES={baseAttack:100,baseHp:5000,baseInterval:2,baseInt:120,basePer:120,baseLoy:120,colorBonus:10,strengthAttack:2,agilityInterval:.02,enduranceHp:10,minInterval:1,limit:600};
+function wildConvertDragonScalesForOwned(w){
+ w=w||state.wild;if(!w)return [];
+ if(!w.dragonScales||typeof w.dragonScales!=='object')w.dragonScales={};
+ var converted=[];
+ WILD_DRAGON_COLOR_ORDER.forEach(function(color){var cfg=WILD_DRAGONS[color],n=Math.max(0,Math.floor(Number(w.dragonScales[color])||0));if(cfg&&hasStone(cfg.stone)&&n>0){w.dragonScales[color]=0;w.crystals=(Number(w.crystals)||0)+n;w.crystalTotalEarned=(Number(w.crystalTotalEarned)||0)+n;converted.push({color:color,count:n});}});
+ return converted;
+}
+function wildAvailableDragonColors(){return WILD_DRAGON_COLOR_ORDER.filter(function(k){return !hasStone(WILD_DRAGONS[k].stone);});}
+function wildHasDragonBell(){var w=wildState();return !!((w.equippedConsumable&&w.equippedConsumable.type==='dragon_bell')||(w.consumables||[]).some(function(c){return c&&c.type==='dragon_bell'&&Number(c.qty||1)>0;})||(w.trip&&w.trip.dragonBellActive));}
+function wildFormatRemaining(ms){ms=Math.max(0,Math.floor(ms/1000));var h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),ss=ms%60;return h+'小时 '+m+'分 '+ss+'秒';}
+function wildPruneDragonOffering(){var w=wildState(),o=w.dragonOffering;if(o&&Number(o.expiresAt)<=gameNow()){w.dragonOffering=null;wildLog('⌛ 先知留下的供奉清单已超过 24 小时，失去效力。','bad');saveGame(false);wildUiDirty=true;return true;}return false;}
+function wildUpdateOfferingButton(){var b=$('wildOfferingBtn');if(!b)return;wildPruneDragonOffering();var o=wildState().dragonOffering;if(!o){b.style.display='none';return;}b.style.display='inline-flex';b.textContent='🔔 供奉清单 · '+wildFormatRemaining(Number(o.expiresAt)-gameNow());}
+function wildGenerateDragonOfferingCandidate(){
+ var picks=[],counts={},pool=WILD_JUNK_ITEMS;
+ function pickFrom(rarity,n){var group=pool.filter(function(x){return x.rarity===rarity;});for(var i=0;i<n;i++){var available=group.filter(function(x){return (counts[x.id]||0)<3;});if(!available.length)return false;var it=available[Math.floor(Math.random()*available.length)];picks.push(it.id);counts[it.id]=(counts[it.id]||0)+1;}return true;}
+ if(!pickFrom('artifact',5)||!pickFrom('legend',10)||!pickFrom('epic',20))return null;
+ while(picks.length<88){var available=pool.filter(function(x){return (counts[x.id]||0)<3;});if(!available.length)return null;var it=available[Math.floor(Math.random()*available.length)];picks.push(it.id);counts[it.id]=(counts[it.id]||0)+1;}
+ return picks;
+}
+function wildInventoryMeetsOffering(ids){var need={};ids.forEach(function(id){need[id]=(need[id]||0)+1;});var inv=wildState().junkInventory||{};return Object.keys(need).every(function(id){return (Number(inv[id])||0)>=need[id];});}
+function wildGenerateDragonOffering(){var chosen=null;for(var i=0;i<4;i++){var candidate=wildGenerateDragonOfferingCandidate();if(!candidate)continue;chosen=candidate;if(!wildInventoryMeetsOffering(candidate))break;}if(!chosen)return null;return {items:chosen,createdAt:gameNow(),expiresAt:gameNow()+24*60*60*1000};}
+function wildSeriesFullyCollected(series){return WILD_COLLECTIONS.filter(function(c){return c.series===series;}).every(function(c){return wildHasCollection(c.id);});}
+function wildMaybeOfferDragonBell(trip){
+ var w=wildState();wildPruneDragonOffering();
+ if(!trip||trip.diff!=='despair'||trip.dragonBellActive||w.dragonOffering||wildHasDragonBell()||!wildAvailableDragonColors().length)return false;
+ if(!wildSeriesFullyCollected(trip.series)||Math.random()>=.10)return false;
+ var offer=wildGenerateDragonOffering();if(!offer)return false;
+ w.dragonOffering=offer;wildLog('🔮 先知现身，留下了一份限时供奉清单。清单将在 24 小时后失效，可通过矿野顶部的「供奉清单」查看。','good');wildUiDirty=true;saveGame(false);renderWild();return true;
+}
+function wildOfferCounts(){var o=wildState().dragonOffering,counts={};if(o&&Array.isArray(o.items))o.items.forEach(function(id){counts[id]=(counts[id]||0)+1;});return counts;}
+function showWildOffering(){
+ wildPruneDragonOffering();var w=wildState(),o=w.dragonOffering;if(!o){toast('当前没有有效的供奉清单','#a89a86');return;}
+ var counts=wildOfferCounts(),ids=Object.keys(counts).sort(function(a,b){var A=wildJunkItemById(a),B=wildJunkItemById(b);return WILD_JUNK_RARITY_ORDER.indexOf(A&&A.rarity)-WILD_JUNK_RARITY_ORDER.indexOf(B&&B.rarity)||String(A&&A.shortName||'').localeCompare(String(B&&B.shortName||''));});
+ var missing=[],ready=[],haveKinds=0,missingUnits=0;
+ ids.forEach(function(id){var it=wildJunkItemById(id),need=counts[id],have=Number(w.junkInventory[id])||0,ok=have>=need,row='<div class="wild-offer-row"><span>'+esc(it.icon||'🧩')+' <b class="r-'+it.rarity+'">'+esc(it.shortName||it.name)+'</b><small>'+esc(WILD_RNAME[it.rarity]||it.rarity)+'</small></span><strong style="color:'+(ok?'#8bd58a':'#ff8585')+'">'+(ok?'已满足 ×'+need:'还差 '+(need-have)+' 件 · '+have+'/'+need)+'</strong></div>';
+   if(ok){ready.push((it.shortName||it.name)+' ×'+need);haveKinds++;}else{missing.push(row);missingUnits+=need-have;}
+ });
+ var enough=missing.length===0;
+ var body='<div class="wild-offer-modal"><div class="wild-offer-time">⏳ 剩余时间：<b>'+wildFormatRemaining(Number(o.expiresAt)-gameNow())+'</b></div><p>先知留下了 88 件杂物的供奉清单。收集齐全部指定物品后，可完成供奉并获得无上消耗品 <b class="r-unique">眠龙之钟</b>。</p><div class="wild-offer-groups">'+
+   '<section class="wild-offer-group"><div class="wild-offer-group-title">尚未取得或数量不足的物品 · '+missingUnits+' 件待补齐</div>'+(missing.length?'<div class="wild-offer-list">'+missing.join('')+'</div>':'<div class="wild-muted">没有未满足的物品。</div>')+'</section>'+
+   '<section class="wild-offer-group done"><div class="wild-offer-group-title">已满足的清单物品 · '+ready.length+' 种</div><div class="wild-offer-done-list">'+(ready.length?ready.map(esc).join('、'):'暂无已满足项目')+'</div></section></div>'+
+   '<div class="wild-offer-foot">已满足 '+haveKinds+' / '+ids.length+' 种指定物品。'+(enough?'<b style="color:#8bd58a">已满足全部供奉条件</b>':'<b style="color:#ff8585">尚未集齐全部物品</b>')+'</div></div>';
+ showModal({title:'🔮 先知的供奉清单',wide:true,confirmText:'完成供奉',cancelText:'稍后再来',body:body,onConfirm:function(){return wildSubmitDragonOffering();}});
+}
+
+function wildSubmitDragonOffering(){
+ var w=wildState();wildPruneDragonOffering();var o=w.dragonOffering;if(!o)return false;
+ var counts={};o.items.forEach(function(id){counts[id]=(counts[id]||0)+1;});
+ var missing=Object.keys(counts).filter(function(id){return (Number(w.junkInventory[id])||0)<counts[id];});
+ if(missing.length){toast('供奉物品尚未集齐','#ff5c5c','仍缺少 '+missing.length+' 种杂物');return false;}
+ Object.keys(counts).forEach(function(id){w.junkInventory[id]-=counts[id];if(w.junkInventory[id]<=0)delete w.junkInventory[id];w.junkConsumed[id]=(Number(w.junkConsumed[id])||0)+counts[id];});
+ w.dragonOffering=null;wildCarryConsumable({id:'dragon-bell-'+gameNow(),type:'dragon_bell',rarity:'unique',name:'眠龙之钟'},1);
+ wildLog('🔔 供奉完成！先知的馈赠凝聚为无上消耗品「眠龙之钟」。','good');wildUiDirty=true;saveGame(false);renderWild();return true;
+}
+function wildPickDragonColor(){var colors=wildAvailableDragonColors();return colors.length?colors[Math.floor(Math.random()*colors.length)]:null;}
+function wildBuildDragon(color,playerStats){
+ var cfg=WILD_DRAGONS[color];if(!cfg)return null;
+ // 未指定的基础 STR/AGI/END 暂取 0；颜色 +10 与感知吸收产生的属性按玩家对应换算系数生效。
+ var base={str:0,agi:0,int:WILD_DRAGON_RULES.baseInt,end:0,per:WILD_DRAGON_RULES.basePer,loy:WILD_DRAGON_RULES.baseLoy};base[cfg.stat]+=WILD_DRAGON_RULES.colorBonus;
+ var absorption=Math.max(0,(base.per-(Number(playerStats.per)||0))/4),stats=Object.assign({},base);
+ if(absorption>0){stats.str+=absorption;stats.agi+=absorption;stats.end+=absorption;stats.int+=absorption;}
+ var attack=WILD_DRAGON_RULES.baseAttack+stats.str*WILD_DRAGON_RULES.strengthAttack;
+ var interval=Math.max(WILD_DRAGON_RULES.minInterval,WILD_DRAGON_RULES.baseInterval-stats.agi*WILD_DRAGON_RULES.agilityInterval);
+ var maxHp=WILD_DRAGON_RULES.baseHp+stats.end*WILD_DRAGON_RULES.enduranceHp;
+ return {color:color,name:cfg.name,stone:cfg.stone,icon:cfg.icon,accent:cfg.accent,base:base,stats:stats,absorption:absorption,attack:attack,interval:interval,maxHp:maxHp,int:stats.int,per:stats.per,loy:stats.loy,reviveChance:color==='black'?Math.max(0,Math.min(1,(stats.loy-(Number(playerStats.loy)||0))/100)):0};
+}
+function wildRememberDragon(color){var w=wildState(),now=gameNow(),r=w.dragonRecords[color]||(w.dragonRecords[color]={firstSeenAt:now,challenges:0,hits:0,totalDamage:0,bestHit:0,defeated:false});if(w.seenDragons.indexOf(color)<0)w.seenDragons.push(color);if(!r.firstSeenAt)r.firstSeenAt=now;r.challenges=(Number(r.challenges)||0)+1;r.lastChallengeAt=now;wildUiDirty=true;saveGame(false);return r;}
+function wildRollDragonScales(){var r=Math.random();return r<.40?1:r<.80?2:r<.95?3:r<.99?4:5;}
+function wildCraftDragonStone(color){var w=wildState(),cfg=WILD_DRAGONS[color];if(!cfg||hasStone(cfg.stone)||(Number(w.dragonScales[color])||0)<100)return false;w.dragonScales[color]-=100;state.stones=state.stones||{};state.dragonStones=state.dragonStones||{};state.stones[cfg.stone]=true;state.dragonStones[cfg.stone]=true;var converted=wildConvertDragonScalesForOwned(w),n=converted.reduce(function(a,x){return a+x.count;},0);wildLog('🐉 龙鳞甲片凝聚完成，锻造出 '+cfg.name+'守护的[龙属]永耀之石！'+(n?'剩余 '+n+' 片龙鳞已转化为 '+n+' 点智识晶粒。':''),'good');checkZenith();saveGame(false);wildUiDirty=true;renderWild();renderGem();renderStoneBoard();return true;}
+function wildDragonBattle(trip,color){
+ var w=wildState(),ex=w.explorer,cfg=WILD_DRAGONS[color],base=wildStats(true),st={},lv=ex.level,map=WILD_MAPS[trip.map],bothMul=map.bothAtk||1;
+ WILD_KEYS.forEach(function(k){st[k]=base[k];});
+ var dragon=wildBuildDragon(color,st);if(!dragon)return {won:false,dead:false,duration:0};var record=wildRememberDragon(color);
+ var playerMax=wildMaxHp(st,lv),oldMax=Number(ex.maxHp)||playerMax,php=wildHpAfterMaxChange(ex.hp,oldMax,playerMax),pMax=playerMax,pAtk=wildPlayerAttack(st,lv)*bothMul,pInterval=wildPlayerInterval(st,lv),pSuppress=st.int>dragon.int?Math.min(1,(st.int-dragon.int)/100):0;
+ var dhp=dragon.maxHp,dMax=dragon.maxHp,dNext=dragon.interval,pNext=pInterval,t=0,limit=WILD_DRAGON_RULES.limit,pHits=0,dHits=0,revives=0,won=false,dead=false,plates=0,totalDamage=0,bestHit=0;
+ ex.hp=php;ex.maxHp=playerMax;
+ wildLog('🐉 沉睡的'+cfg.name+'被唤醒！守护着对应颜色的永耀之石。战斗开始。','battle-bad');
+ wildLog('📊 '+cfg.name+'：攻击 '+dragon.attack.toFixed(1)+' · 生命 '+dragon.maxHp.toFixed(1)+' · 攻击间隔 '+dragon.interval.toFixed(2)+' 秒 · 智力 '+dragon.int.toFixed(1)+' · 感知 '+dragon.per.toFixed(1)+' · 忠诚 '+dragon.loy.toFixed(1)+'。','battle');
+ if(dragon.absorption>0)wildLog('🌀 感知吸收生效：感知差值的四分之一为 '+dragon.absorption.toFixed(1)+'，已加至力量、敏捷、耐久、智力。','battle-bad');
+ wildLog('⚔️ 玩家压制概率 '+(pSuppress*100).toFixed(1)+'%；巨龙攻击无法被闪避。'+(color==='black'?'黑龙「保卫巢穴」复活概率 '+(dragon.reviveChance*100).toFixed(1)+'%，最多成功复活 3 次。':''),'battle');
+ while(t<limit&&php>0&&dhp>0){
+   var next=Math.min(pNext,dNext);if(next>limit){t=limit;break;}t=next;
+   var playerDue=Math.abs(pNext-next)<1e-8,dragonDue=Math.abs(dNext-next)<1e-8,playerKilledThisTick=false;
+   if(playerDue&&dhp>0){
+     pHits++;var hit=pAtk*(.85+Math.random()*.3),critical=Math.random()<pSuppress;if(critical)hit*=2;var dealt=Math.min(hit,Math.max(0,dhp));dhp-=hit;totalDamage+=dealt;bestHit=Math.max(bestHit,dealt);
+     var scaleDrop=wildRollDragonScales();plates+=scaleDrop;
+     record.hits=(Number(record.hits)||0)+1;record.totalDamage=(Number(record.totalDamage)||0)+dealt;record.bestHit=Math.max(Number(record.bestHit)||0,dealt);record.lastHitAt=gameNow();
+     wildLog('⚔️ 第 '+t.toFixed(1)+' 秒 · '+(ex.name||'探险者')+' 命中'+cfg.name+'，造成 '+dealt.toFixed(1)+' 点伤害'+(critical?'（压制）':'')+'；龙鳞甲片掉落 +'+scaleDrop+'（本场暂计 '+plates+'）。龙剩余生命 '+Math.max(0,dhp).toFixed(1)+' / '+dMax.toFixed(1)+'。','battle-good',t*1000);
+     pNext+=pInterval;
+     if(dhp<=0){
+       if(color==='black'&&revives<3&&Math.random()<dragon.reviveChance){revives++;dhp=dMax*.5;wildLog('🖤 黑龙触发「保卫巢穴」成功，恢复至最大生命值的 50%（'+dhp.toFixed(1)+'），复活 '+revives+'/3 次。','battle-bad',t*1000);}
+       else playerKilledThisTick=true;
+     }
+   }
+   // 同一秒双方均到攻击时刻：即使玩家这一击刚好击败巨龙，巨龙仍完成本次反击；双方同时倒下按玩家失败处理。
+   if(dragonDue&&php>0&&(dhp>0||playerKilledThisTick)){
+     dHits++;var damage=dragon.attack*bothMul*(.85+Math.random()*.3),shield=0;
+     if(trip.shieldHits>0){shield=Number(trip.shieldReduce)||.1;trip.shieldHits--;if(trip.shieldHits===0)wildLog('🛡️ 护盾效果结束。','battle-good',t*1000);}else if(trip.filmHits>0){shield=.1;trip.filmHits--;}
+     var actual=damage*(1-shield);php-=actual;wildLog('🐉 第 '+t.toFixed(1)+' 秒 · '+cfg.name+'击中探险者，造成 '+actual.toFixed(1)+' 点生命损失'+(shield?'（减伤 '+Math.round(shield*100)+'%）':'')+'。巨龙攻击无法闪避。','battle-bad',t*1000);dNext+=dragon.interval;
+     if(php<=0){dead=true;break;}
+   }
+   if(playerKilledThisTick&&php>0){won=true;break;}
+ }
+ ex.hp=Math.max(0,Math.min(pMax,php));ex.maxHp=pMax;trip.dragonBattles=(trip.dragonBattles||0)+1;trip.dragonSuccessfulHits=(trip.dragonSuccessfulHits||0)+pHits;record.lastChallengeAt=gameNow();record.lastDuration=t;record.lastDamage=totalDamage;
+ if(won&&php>0){
+   w.dragonScales[color]=(Number(w.dragonScales[color])||0)+plates;
+   state.stones=state.stones||{};state.dragonStones=state.dragonStones||{};state.stones[dragon.stone]=true;state.dragonStones[dragon.stone]=true;record.defeated=true;record.defeatedAt=gameNow();
+   var converted=wildConvertDragonScalesForOwned(w),convertedN=converted.reduce(function(a,x){return a+x.count;},0);
+   wildLog('🏆 '+cfg.name+'被击败！你获得了它守护的[龙属]永耀之石。'+(plates?'本场 '+plates+' 片龙鳞甲片已随认可转化为智识晶粒。':'')+(convertedN&&convertedN!==plates?'此前积累的龙鳞也一并转化，共获得 '+convertedN+' 点智识晶粒。':'')+(color==='black'?'黑龙成功复活 '+revives+' 次后最终倒下。':''),'good');
+   checkZenith();wildUiDirty=true;saveGame(false);if(typeof renderGem==='function')renderGem();if(typeof renderStoneBoard==='function')renderStoneBoard();return {won:true,dead:false,hits:pHits,revives:revives,plates:plates,duration:t};
+ }
+ // 失败、战斗超时或同秒互相击杀：本场每次成功命中产生的甲片均永久计入进度。
+ w.dragonScales[color]=(Number(w.dragonScales[color])||0)+plates;
+ wildLog('🩸 '+cfg.name+'未被击败。本场成功命中 '+pHits+' 次，累计获得 '+plates+' 片龙鳞甲片；该颜色累计 '+w.dragonScales[color]+'/100。','bad');
+ if(php<=0||dead){wildDeath(trip);return {won:false,dead:true,hits:pHits,plates:plates,revives:revives,duration:t};}
+ wildLog('⏳ 巨龙战斗达到 '+limit+' 秒上限，探险者带着已获得的龙鳞甲片撤离。','event');wildUiDirty=true;saveGame(false);return {won:false,dead:false,hits:pHits,plates:plates,revives:revives,duration:t};
+}
+
+
 var wildUiDirty=true,wildControlDirty=false,wildLogDirty=false,wildLastHomeHeal=0,wildBagSelected=null,wildEquipSelected=null,wildConsumableSelected=null,wildDisplaySelected=null,wildDisplaySlotSelected=null,wildPrayerSelected=[],wildScenePinned=false,wildKitCollapsed=true;
 var wildDexSelection={tab:'collections',series:'sea'};
 function wildState(){
  if(!state.wild||typeof state.wild!=='object')state.wild=defaultState().wild;
  var w=state.wild;
  if(!Array.isArray(w.seenMonsters))w.seenMonsters=[];
+ if(!Array.isArray(w.seenDragons))w.seenDragons=[];
+ if(!w.book||typeof w.book!=='object'||Array.isArray(w.book))w.book={str:0,agi:0,int:0,end:0,loy:0,per:0};
+ ['str','agi','int','end','loy','per'].forEach(function(k){w.book[k]=Math.max(0,Math.floor(Number(w.book[k])||0));});
+ w.crystals=Math.max(0,Number(w.crystals)||0);
+ w.crystalTotalEarned=Math.max(0,Number(w.crystalTotalEarned)||0);
+ w.crystalTotalSpent=Math.max(0,Number(w.crystalTotalSpent)||0);
+ if(!w.dragonRecords||typeof w.dragonRecords!=='object'||Array.isArray(w.dragonRecords))w.dragonRecords={};
+ if(!w.dragonScales||typeof w.dragonScales!=='object'||Array.isArray(w.dragonScales))w.dragonScales={};
+ ['red','blue','green','yellow','purple','black'].forEach(function(k){w.dragonScales[k]=Math.max(0,Math.floor(Number(w.dragonScales[k])||0));});
+ if(w.dragonOffering&&(!Array.isArray(w.dragonOffering.items)||!Number(w.dragonOffering.expiresAt)))w.dragonOffering=null;
  if(!w.junkFound||typeof w.junkFound!=='object'||Array.isArray(w.junkFound))w.junkFound={};
  if(!w.junkInventory||typeof w.junkInventory!=='object'||Array.isArray(w.junkInventory))w.junkInventory={};
  if(!w.junkRelics||typeof w.junkRelics!=='object'||Array.isArray(w.junkRelics))w.junkRelics={};
+ var hadJunkConsumed=!!(w.junkConsumed&&typeof w.junkConsumed==='object'&&!Array.isArray(w.junkConsumed));
+ if(!hadJunkConsumed){w.junkConsumed={};WILD_JUNK_RECIPES.forEach(function(r){if(w.junkRelics[r.key])r.parts.forEach(function(part){w.junkConsumed[part.id]=(Number(w.junkConsumed[part.id])||0)+1;});});}
+ Object.keys(w.junkConsumed).forEach(function(id){w.junkConsumed[id]=Math.max(0,Math.floor(Number(w.junkConsumed[id])||0));});
  var hadJunkReturned=!!(w.junkReturned&&typeof w.junkReturned==='object'&&!Array.isArray(w.junkReturned));
  if(!hadJunkReturned)w.junkReturned={};
  Object.keys(w.junkInventory).forEach(function(id){w.junkReturned[id]=Math.max(Number(w.junkReturned[id])||0,Number(w.junkInventory[id])||0);});
  // 旧 V21 存档没有累计带回计数：用现存库存及已合成配方重建可确定的最低次数。
  WILD_JUNK_RECIPES.forEach(function(r){if(w.junkRelics[r.key])r.parts.forEach(function(part){w.junkReturned[part.id]=Math.max(Number(w.junkReturned[part.id])||0,(Number(w.junkInventory[part.id])||0)+1);});});
+ Object.keys(w.junkReturned).forEach(function(id){var known=Math.max(0,Math.floor(Number(w.junkReturned[id])||0)-Math.floor(Number(w.junkInventory[id])||0));if(known>(Number(w.junkConsumed[id])||0))w.junkConsumed[id]=known;});
  if(w.consumableSortMode!=='type'&&w.consumableSortMode!=='rarity')w.consumableSortMode='type';
  if(!Array.isArray(w.carryPriority))w.carryPriority=['collections','consumables','junk','resources','sing'];
  if(w.carryPriorityMode!=='category'&&w.carryPriorityMode!=='rarity')w.carryPriorityMode='category';
@@ -11268,6 +11452,7 @@ function wildState(){
    if(typeof w.trip.prestigeUses!=='number')w.trip.prestigeUses=0;
  }
  wildEnsureDisplaySlots(w);
+ var _scaleConversions=wildConvertDragonScalesForOwned(w);if(_scaleConversions.length){_scaleConversions.forEach(function(x){if(Array.isArray(w.logs)){w.logs.unshift({t:gameNow(),text:'💠 '+WILD_DRAGONS[x.color].name+'的既有龙鳞甲片 '+x.count+' 片已转化为 '+x.count+' 点智识晶粒。',kind:'good',revealAt:0});if(w.logs.length>500)w.logs.length=500;}});saveGame(false);}
  return w;
 }
 var WILD_BOND_STONES={red:'ruby',green:'emerald',blue:'sapphire',yellow:'topaz',purple:'amethyst',black:'obsidian'};
@@ -11289,14 +11474,14 @@ function wildBondStatus(color){
 function wildStoneBondDescription(stoneKey){
  var byStone={ruby:'red',emerald:'green',sapphire:'blue',topaz:'yellow',amethyst:'purple',obsidian:'black'},color=byStone[stoneKey];if(!color)return '';
  var count=wildOwnedStoneCount(),base={
-  red:'基础步长 -5 秒，最低 30 秒；返程仍按返程倍率计算',
+  red:'正向探索步长缩短 5 秒，最低 30 秒；返程不缩短',
   green:'每趟探险允许普通转生 1 次；飞升和返璞归真仍需返家',
   blue:'探险者六维各增加 '+count+' 点',
   yellow:'探险中奇点商品出现概率 ×2',
   purple:'陈列位上限增加 '+count+' 个',
   black:'暂无基础矿野效果'
  }[color],deep={
-  red:'基础步长 -10 秒，最低 25 秒；返程仍按返程倍率计算',
+  red:'正向探索步长缩短 10 秒，最低 25 秒；返程不缩短',
   green:'探险中普通转生次数不受限制；飞升和返璞归真仍需返家',
   blue:'六维增量提高至 '+(count*1.5)+' 点；探险者等级采用本轮游戏中历史达到过的最高矿工等级',
   yellow:'奇点商品出现概率 ×4',
@@ -11326,7 +11511,7 @@ function wildCollectionIcon(c){
  return icons[id]||'✨';
 }
 function wildConsumableIcon(c){
- var icons={medkit:'🩹',shield:'🛡️',potion:'🧪',amulet:'🧿',revival:'💠'};
+ var icons={medkit:'🩹',shield:'🛡️',potion:'🧪',amulet:'🧿',revival:'💠',dragon_bell:'🔔'};
  return c&&icons[c.type]||'🎒';
 }
 function wildHasCollection(id){var w=wildState(),meta=WILD_COLLECTIONS.find(function(x){return x.id===id;}),heart=meta?(meta.series==='sea'?'waterheart':'woodheart'):null;if(w.homeCollections.indexOf(id)>=0||(w.displaySlots||[]).indexOf(id)>=0||!!(w.trip&&w.trip.lootCollections&&w.trip.lootCollections.some(function(x){return x.id===id;})))return true;return !!(heart&&(w.homeCollections.indexOf(heart)>=0||(w.displaySlots||[]).indexOf(heart)>=0));}
@@ -11374,7 +11559,7 @@ function showWildInfo(){
   '· 矿野之笈有 7 个装备槽。探险装备不使用矿工挖矿词条，同套装按 2 / 4 / 6 / 7 件触发六维加成。<br>'+setTable+
   '· 上表为普通稀有度基础值，最终按套装中最低稀有度乘倍率：普通 ×1、稀有 ×1.2、史诗 ×1.5、传说 ×2.5、至宝 ×4、无上 ×10。<br>'+
   '· 陈列品上架后生效，同系列集齐 7 件自动合成无上+。六种颜色的无上遗物可通过杂物图鉴中的对应暗线合成；拥有对应颜色的永耀之石并获得同色无上遗物后，可解锁矿野羁绊，进一步强化永耀之石可解锁深度羁绊。<br>'+
-  '· 智识晶粒用于山海杂记永久提升任一六维；祈献至宝和无上装备可以获得晶粒。');
+  '· 山海杂记是独立于探险者身份的永久研习记录：即使尚未招募或已经遣散探险者，也可以查看并使用智识晶粒提升六维；只有探险者正在外出时才会暂时锁定操作。每次研习只提升所选的一项六维。祈献至宝和无上装备可以获得晶粒。');
  section('④ 出发前设置与消耗品',
   '· 选择海洋或森林系列与远足、探索、惊险、绝境难度，系统自动匹配地图；等级门槛依次为 Lv.1、Lv.30、Lv.55、Lv.80。<br>'+
   '· 出发前设置返程生命线，范围 5% 至 90%；生命降到血线后开始返程。出发时的六维、装备、产能和陈列品效果会快照锁定。<br>'+
@@ -11396,6 +11581,13 @@ function showWildInfo(){
   '· 六种颜色的羁绊分别对应同色的无上遗物。拥有对应颜色的永耀之石并获得同色无上遗物后，可解锁矿野羁绊；强化对应永耀之石后，可进一步解锁深度羁绊。');
  section('⑨ 下一次探险',
   '· 探险者在家中按感知属性持续恢复生命值。返家后可继续升级山海杂记、调整矿野之笈、上架陈列品、整理消耗品与携带优先级，再次选择地图出发。');
+ section('⑩ 先知、眠龙之钟与远古巨龙',
+  '· 绝境地图击败 Boss 后，若已收集该系列全部陈列品，有机会遇见先知。先知会留下限时 24 小时的 88 件杂物供奉清单；全部供奉后获得无上消耗品「眠龙之钟」。清单详情与倒计时可在矿野顶部的「供奉清单」查看。<br>'+
+  '· 装配眠龙之钟进入绝境探险，钟声会使本次探险遇到的普通怪物与地图 Boss 的攻击力、生命值、智力提高 10%。击败地图 Boss 后，有机会唤醒一条尚未获得对应永耀之石的沉睡巨龙。<br>'+
+  '· 六色巨龙共同基础属性：攻击力 100、生命值 5,000、攻击间隔 2 秒；基础智力、感知、忠诚均为 120。颜色额外属性 +10，分别为红色力量、黄色智力、绿色敏捷、蓝色耐久、紫色感知、黑色忠诚。敏捷每提高 1 点，攻击间隔缩短 0.02 秒，最低 1 秒；耐久每提高 1 点，最大生命增加 10 点。巨龙攻击无法被闪避，但可被探险者压制。<br>'+
+  '· 紫龙感知高于探险者时，会将感知差值的四分之一分别加至力量、敏捷、耐久、智力；黑龙可能触发「保卫巢穴」，成功复活后恢复 50% 最大生命，最多成功 3 次。<br>'+
+  '· 击败巨龙可直接获得其守护的[龙属]永耀之石；未能击败时可积累对应龙鳞甲片，累计 100 片可在远古巨龙图鉴中合成[龙属]永耀之石。若已通过其他途径获得对应永耀之石，既有该色龙鳞会转化为智识晶粒。<br>'+
+  '· 若本次探险没有唤醒巨龙，未消耗的眠龙之钟会随安全返家重新装配；若探险者在路上或巨龙战斗中死亡，眠龙之钟会遗失。进入巨龙战斗后不再检查自动返程血线；战斗最长持续 600 秒，超时按未击败处理并结算本场龙鳞。双方同一时刻互相击杀时，按探险者失败处理。');
  h+='</div>';
  showModal({title:'🌿 矿野玩法说明',confirmText:'知道了',body:h});
 }
@@ -11445,7 +11637,22 @@ function wildJunkPixelIcon(recipe){
 function wildDexSeriesList(){
  var out=[],seen={};Object.keys(WILD_MAPS).forEach(function(id){var m=WILD_MAPS[id],series=m&&m.series;if(series&&!seen[series]){seen[series]=true;out.push(series);}});return out;
 }
-function wildDexSeriesLabel(series){var labels={sea:'🌊 海洋系列',forest:'🌲 森林系列'};return labels[series]||('🗺️ '+series+' 系列');}
+function wildDexSeriesLabel(series){var labels={sea:'🌊 海洋系列',forest:'🌲 森林系列',dragons:'🐉 远古巨龙'};return labels[series]||('🗺️ '+series+' 系列');}
+function wildDexMonsterSeriesButtons(selected){var h='<div class="wild-dex-subtabs">';['sea','forest','dragons'].forEach(function(k){h+='<button type="button" class="wild-dex-subtab'+(selected===k?' active':'')+'" data-wdex-series="'+k+'">'+esc(wildDexSeriesLabel(k))+'</button>';});return h+'</div>';}
+function wildEncyclopediaDragonCard(color){
+ var w=wildState(),d=WILD_DRAGONS[color],seen=w.seenDragons.indexOf(color)>=0,scales=Number(w.dragonScales[color])||0,owned=hasStone(d.stone),revealed=seen||owned,rec=w.dragonRecords[color]||{};
+ if(!revealed)return '<article class="wild-ency-card wild-dragon-card unknown"><div class="wild-ency-name">🐉 ？？？</div><div class="wild-ency-desc">尚未发现 · 敲响眠龙之钟后，或许能遇到它。</div></article>';
+ var skills={red:'力量强化：额外力量 +10。',green:'敏捷强化：额外敏捷 +10；敏捷每提高 1 点，攻击间隔缩短 0.02 秒，最低 1 秒，与探险者的敏捷效果一致。',blue:'耐久强化：额外耐久 +10；耐久每提高 1 点，最大生命增加 10 点。',yellow:'智力强化：额外智力 +10，提高对探险者智力压制的抵抗。',purple:'感知吸收：额外感知 +10；当龙感知高于探险者时，将差值的四分之一分别加至力量、敏捷、耐久、智力。',black:'保卫巢穴：额外忠诚 +10；被击败时按（龙忠诚－探险者忠诚）/100 判定复活，限制在 0% 至 100%，复活后恢复 50% 最大生命，最多成功 3 次。'};
+ var desc='守护对应颜色的永耀之石。巨龙基础攻击力 100、生命值 5,000、攻击间隔 2 秒，基础智力、感知、忠诚均为 120；对应颜色的六维属性额外 +10。巨龙攻击无法被闪避，但仍可被探险者压制。';
+ var progress=owned?'<div class="wild-dragon-progress"><span>永耀之石</span><b>该龙已经认可你 · 已拥有守护之石</b></div>':'<div class="wild-dragon-progress"><span>龙鳞甲片 · 累计进度</span><b>'+scales+'/100</b>'+(scales>=100?'<button type="button" data-wdragon-craft="'+color+'">合成永耀之石</button>':'')+'</div>';
+ var recordHtml='<div class="wild-dragon-record"><span>首次遭遇 <b>'+((rec.firstSeenAt)?fmtLocalTime(rec.firstSeenAt):(seen?'旧版已遭遇':'尚无记录'))+'</b></span><span>挑战次数 <b>'+Math.max(0,Number(rec.challenges)||0)+'</b></span><span>成功命中 <b>'+Math.max(0,Number(rec.hits)||0)+'</b></span><span>累计伤害 <b>'+fmt(Math.max(0,Number(rec.totalDamage)||0))+'</b></span><span>最高单次伤害 <b>'+fmt(Math.max(0,Number(rec.bestHit)||0))+'</b></span><span>击败记录 <b>'+(rec.defeated===true?'已击败':rec.defeated===false?'尚未击败':'旧版无记录')+'</b></span></div>';
+ return '<article class="wild-ency-card wild-dragon-card"><div class="wild-ency-name"><span style="font-size:17px;margin-right:5px">'+d.icon+'</span>'+d.name+' <small>远古巨龙</small></div>'+
+   '<div class="wild-ency-stats"><span>基础生命 <b>5,000</b></span><span>基础攻击 <b>100</b></span><span>攻击间隔 <b>2.00 秒</b></span><span>基础智力 <b>120</b></span><span>基础感知 <b>120</b></span><span>基础忠诚 <b>120</b></span></div>'+
+   '<div class="wild-ency-skill">⚔️ '+esc(skills[color]||'')+'</div><div class="wild-ency-desc">'+esc(desc)+'</div>'+recordHtml+
+   (owned?'<div class="wild-ency-recognized">✦ 该龙已经认可你。它守护的永耀之石已归你所有，今后不会再次遭遇。</div>':'')+progress+'</article>';
+}
+
+
 function wildDexSeriesButtons(selected){
  var series=wildDexSeriesList(),h='<div class="wild-dex-subtabs">';
  series.forEach(function(key){h+='<button type="button" class="wild-dex-subtab'+(selected===key?' active':'')+'" data-wdex-series="'+esc(key)+'">'+esc(wildDexSeriesLabel(key))+'</button>';});
@@ -11453,7 +11660,7 @@ function wildDexSeriesButtons(selected){
 }
 function wildRenderWildDex(){
  var root=$('wildDexRoot');if(!root)return;
- var w=wildState(),tab=wildDexSelection.tab||'collections',seriesKeys=wildDexSeriesList();
+ var w=wildState(),tab=wildDexSelection.tab||'collections',seriesKeys=wildDexSeriesList();if(tab==='monsters')seriesKeys=seriesKeys.concat(['dragons']);
  if(seriesKeys.indexOf(wildDexSelection.series)<0)wildDexSelection.series=seriesKeys[0]||'';
  var series=wildDexSelection.series,seriesLabel=wildDexSeriesLabel(series);
  var tabs=[['collections','🏺','陈列品'],['monsters','🐾','怪物'],['junk','🧩','杂物']],h='<div class="wild-ency">';
@@ -11468,14 +11675,22 @@ function wildRenderWildDex(){
    if(!list.length)h+='<div class="wild-ency-desc">该系列暂未配置陈列品资料。</div>';
    h+='</div>';
  }else if(tab==='monsters'){
-   var seen=Array.isArray(w.seenMonsters)?w.seenMonsters:[],group=WILD_MONSTERS.filter(function(m){return m.series===series;});
-   var known=group.filter(function(m){return seen.indexOf(m.name)>=0;}).length;
-   h+='<div class="wild-ency-intro">🐾 怪物首次遭遇后解锁资料。未知怪物以问号显示；同一物种可能出现在系列中的多张地图。总计已发现 '+WILD_MONSTERS.filter(function(m){return seen.indexOf(m.name)>=0;}).length+'/'+WILD_MONSTERS.length+' 种。</div>';
-   h+=wildDexSeriesButtons(series);
-   h+='<div class="wild-ency-title">'+esc(seriesLabel)+' · 已发现 '+known+'/'+group.length+' 种</div><div class="wild-ency-grid">';
-   group.forEach(function(m){h+=wildEncyclopediaMonsterCard(m,seen.indexOf(m.name)>=0);});
-   if(!group.length)h+='<div class="wild-ency-desc">该系列暂未配置怪物资料。</div>';
-   h+='</div><div class="wild-ency-desc" style="margin-top:10px">怪物数值为图鉴基础数据，实际遭遇时会有一定浮动。</div>';
+   if(series==='dragons'){
+     var seenD=Array.isArray(w.seenDragons)?w.seenDragons:[],knownD=WILD_DRAGON_COLOR_ORDER.filter(function(k){return seenD.indexOf(k)>=0||hasStone(WILD_DRAGONS[k].stone);}).length;
+     h+='<div class="wild-ency-intro">🐉 远古巨龙由眠龙之钟唤醒。击败后可获得对应[龙属]永耀之石；未能击败时可积累龙鳞甲片，累计 100 片可合成对应永耀之石。</div>';
+     h+=wildDexMonsterSeriesButtons(series);
+     h+='<div class="wild-ency-title">远古巨龙 · 已发现或认可 '+knownD+'/6 种</div><div class="wild-ency-grid">';
+     WILD_DRAGON_COLOR_ORDER.forEach(function(k){h+=wildEncyclopediaDragonCard(k);});h+='</div>';
+   }else{
+     var seen=Array.isArray(w.seenMonsters)?w.seenMonsters:[],group=WILD_MONSTERS.filter(function(m){return m.series===series;});
+     var known=group.filter(function(m){return seen.indexOf(m.name)>=0;}).length;
+     h+='<div class="wild-ency-intro">🐾 怪物首次遭遇后解锁资料。未知怪物以问号显示；同一物种可能出现在系列中的多张地图。总计已发现 '+WILD_MONSTERS.filter(function(m){return seen.indexOf(m.name)>=0;}).length+'/'+WILD_MONSTERS.length+' 种。</div>';
+     h+=wildDexMonsterSeriesButtons(series);
+     h+='<div class="wild-ency-title">'+esc(seriesLabel)+' · 已发现 '+known+'/'+group.length+' 种</div><div class="wild-ency-grid">';
+     group.forEach(function(m){h+=wildEncyclopediaMonsterCard(m,seen.indexOf(m.name)>=0);});
+     if(!group.length)h+='<div class="wild-ency-desc">该系列暂未配置怪物资料。</div>';
+     h+='</div><div class="wild-ency-desc" style="margin-top:10px">怪物数值为图鉴基础数据，实际遭遇时会有一定浮动。</div>';
+   }
  }else{
    h+=wildRenderJunkIndex(w);
  }
@@ -11491,6 +11706,7 @@ document.addEventListener('click',function(e){
  if(tab){wildDexSelection.tab=tab.dataset.wdexTab||'collections';wildRenderWildDex();return;}
  var series=e.target&&e.target.closest?e.target.closest('[data-wdex-series]'):null;
  if(series){wildDexSelection.series=series.dataset.wdexSeries||'';wildRenderWildDex();return;}
+ var craft=e.target&&e.target.closest?e.target.closest('[data-wdragon-craft]'):null;if(craft){var color=craft.dataset.wdragonCraft;if(wildCraftDragonStone(color)){toast('💎 已合成 '+WILD_DRAGONS[color].name+' 对应的永耀之石','#ffcf5c');}wildRenderWildDex();return;}
 });
 /* V16.1：生命值上限变动时按规则同步当前生命值。
  * 上限上升：保持当前生命比例；上限下降：当前生命超过新上限时才截断。 */
@@ -11717,6 +11933,7 @@ function wildDeath(trip){
      else{lostItems++;lostNames.push(it.name||'消耗品');}
    }
  });
+ if(trip.dragonBellItem&&!trip.dragonBellConsumed){lostItems++;lostNames.push('眠龙之钟（探险者死亡，遗失）');}
  var active=trip.activeConsumable,revivedByStone=!!(active&&active.type==='revival'),revivedByBlack=!revivedByStone&&wildBondDeep('black')&&w.invites>=2;
  if(active&&active.type!=='revival'){
    if(active.rarity==='artifact'&&Math.random()<p){wildCarryConsumable(active,1);keptItems++;keptNames.push(active.name||'已装配至宝消耗品');}
@@ -11745,10 +11962,10 @@ function wildDeath(trip){
  checkAchievements();wildUiDirty=true;renderEquip(true);saveGame(false);
 }
 function wildReturnStart(reason){var t=wildState().trip;if(!t||t.phase==='return')return;wildFlushPendingBattleLogs();var w=wildState(),baseAt=(typeof wildProcessingAt==='number'&&wildProcessingAt>0)?wildProcessingAt:gameNow();t.phase='return';t.returnLeft=Math.max(1,t.steps);t.pendingFight=null;t.returnReason=reason||'探索结束';t.nextAt=baseAt+wildNextStepMs(t,true);wildLog('↩️ '+t.returnReason+'，开始返程。预计沿原路返回 '+t.returnLeft+' 步。');var _hn=wildAttractionCollectionNames(t);if(_hn.length)wildLog('✨ 本趟新获得的「'+_hn.join('、')+'」似乎散发出一股强大的吸引力，归途的怪物变得格外活跃。','good');wildUiDirty=true;}
-function wildNextStepMs(t,isReturn){var cfg=WILD_DIFF[t.diff],sec=cfg.step[0]+Math.random()*(cfg.step[1]-cfg.step[0]);var map=WILD_MAPS[t.map];sec*=map.step||1;if(t.routeDelay){sec*=1.15;t.routeDelay=false;}if(wildBondActive('red')){var reduction=wildBondDeep('red')?10:5,floor=wildBondDeep('red')?25:30;sec=Math.max(floor,sec-reduction);}if(isReturn)sec*=.5;return Math.max(1000,sec*1000);}
+function wildNextStepMs(t,isReturn){var cfg=WILD_DIFF[t.diff],sec=cfg.step[0]+Math.random()*(cfg.step[1]-cfg.step[0]);var map=WILD_MAPS[t.map];sec*=map.step||1;if(t.routeDelay){sec*=1.15;t.routeDelay=false;}if(!isReturn&&wildBondActive('red')){var reduction=wildBondDeep('red')?10:5,floor=wildBondDeep('red')?25:30;sec=Math.max(floor,sec-reduction);}if(isReturn)sec*=.5;return Math.max(1000,sec*1000);}
 function wildRememberMonster(monster){if(!monster||!monster.name)return false;var w=wildState();if(!Array.isArray(w.seenMonsters))w.seenMonsters=[];if(w.seenMonsters.indexOf(monster.name)>=0)return false;w.seenMonsters.push(monster.name);wildUiDirty=true;saveGame(false);return true;}
 function wildMakeMonster(series,tier){var pool=WILD_MONSTERS.filter(function(m){return m.series===series&&m.tier===tier;});if(!pool.length)return null;var b=pool[Math.floor(Math.random()*pool.length)],fh=.9+Math.random()*.2;var f=function(v){return v*(.9+Math.random()*.2);};return {name:b.name,series:b.series,tier:b.tier,hp:b.hp*fh,maxHp:b.hp*fh,atk:f(b.atk),interval:f(b.interval),int:f(b.int),skill:b.skill,desc:b.desc,skillData:b};}
-function wildChooseMonster(t,boss){var cfg=WILD_DIFF[t.diff],tier;if(boss)tier=cfg.boss;else{var allowed=cfg.commonPool; tier=allowed[Math.floor(Math.random()*allowed.length)];}return wildMakeMonster(t.series,tier);}
+function wildChooseMonster(t,boss){var cfg=WILD_DIFF[t.diff],tier;if(boss)tier=cfg.boss;else{var allowed=cfg.commonPool; tier=allowed[Math.floor(Math.random()*allowed.length)];}var m=wildMakeMonster(t.series,tier);if(m&&t.dragonBellActive){m.atk*=1.1;m.hp*=1.1;m.maxHp*=1.1;m.int*=1.1;m.bellEnhanced=true;}return m;}
 function wildSense(stats,m){var limit={common:10,rare:40,elite:65,ultimate:100}[m.tier]||10;return stats.per>=Math.max(m.int,limit);}
 function wildBattle(trip,m,sensed,isReturn){
  var w=wildState(),ex=w.explorer,base=wildStats(true),st={},endingNegativeEndurance=!!(trip.nextDebuff&&trip.nextDebuff.stat==='end'&&Number(trip.nextDebuff.amount)>0);
@@ -11854,7 +12071,28 @@ function wildBattle(trip,m,sensed,isReturn){
    return {dead:true,duration:battleDur};
  }
  if(won)wildMonsterWinReward(trip,m);
- if(won&&trip.currentIsBoss){trip.bossDefeated=true;wildDropCollection(trip,m.tier);wildReturnStart('击败本次地图最高怪，目标达成');return {won:true,duration:battleDur};}
+ if(won&&trip.currentIsBoss){
+   trip.bossDefeated=true;wildDropCollection(trip,m.tier);
+   if(trip.diff==='despair'&&!trip.despairBossSingRewarded){
+      trip.despairBossSingRewarded=true;state.sing=state.sing||{};
+      var despairSingGain=wildRollDespairBossSingReward();
+      if(despairSingGain>0){
+        state.sing.earned=Math.max(0,Number(state.sing.earned)||0)+despairSingGain;
+        wildLog('🌟 绝境 Boss 奖励：额外获得 '+despairSingGain+' 点奇点值。','good');
+      }else{
+        wildLog('🌟 绝境 Boss 奖励：本次没有额外获得奇点值。','event');
+      }
+      saveGame(false);if(typeof renderShop==='function')renderShop();
+    }
+   if(trip.diff==='despair'){
+     if(trip.dragonBellActive&&!trip.dragonEncounterResolved){
+       trip.dragonEncounterResolved=true;
+       if(Math.random()<.20){var dragonColor=wildPickDragonColor();if(dragonColor){trip.dragonBellConsumed=true;wildLog(WILD_DRAGON_ARENA_LINES[Math.floor(Math.random()*WILD_DRAGON_ARENA_LINES.length)],'battle-bad');wildLog('🔔 钟声彻底唤醒了'+WILD_DRAGONS[dragonColor].name+'！','battle-bad');var dragonResult=wildDragonBattle(trip,dragonColor);if(dragonResult.dead||!wildState().trip)return {dead:!!dragonResult.dead,duration:battleDur+(dragonResult.duration||0)};}}
+       else wildLog('🔔 钟声渐渐远去，本次没有唤醒沉睡巨龙，眠龙之钟仍会随你返家。','event');
+     }else if(!trip.dragonBellActive){wildMaybeOfferDragonBell(trip);}
+   }
+   if(wildState().trip)wildReturnStart('击败本次地图最高怪，目标达成');return {won:true,duration:battleDur};
+ }
  return {won:won,duration:battleDur};
 }
 function wildEvent(trip){var map=WILD_MAPS[trip.map],badMul=map.bad||1;var weights=[60,25,15*badMul],r=Math.random()*(weights[0]+weights[1]+weights[2]);var type=r<weights[0]?'neutral':r<weights[0]+weights[1]?'good':'bad';var pools=WILD_SCENES.global.concat(WILD_SCENES[trip.series]||[]);var scene=pools[Math.floor(Math.random()*pools.length)];var pref=WILD_PREFIX[trip.diff][Math.floor(Math.random()*WILD_PREFIX[trip.diff].length)];var sentence=scene.scene;
@@ -11912,6 +12150,7 @@ function wildFinish(trip){
   if(carried.sing>0)w.stats.singReturns=(w.stats.singReturns||0)+1;
   if(carried.sing>=2)w.stats.multiSingReturns=(w.stats.multiSingReturns||0)+1;
   if(trip.diff==='despair'&&trip.bossDefeated)w.stats.despairBossReturns=(w.stats.despairBossReturns||0)+1;
+  if(trip.dragonBellItem&&!trip.dragonBellConsumed){w.equippedConsumable=JSON.parse(JSON.stringify(trip.dragonBellItem));trip.dragonBellItem=null;wildLog('🔔 本次未唤醒巨龙，眠龙之钟已随探险者安全返家并重新装配。','good');}
   w.trip=null;w.stats.returns++;
   if(w.explorer){
     var ex=w.explorer;ex.returns=(ex.returns||0)+1;
@@ -11929,18 +12168,23 @@ function wildFinish(trip){
 function wildStart(confirmedEmpty){
  var w=wildState(),ex=w.explorer;if(!ex||wildIsAway())return;
  if(!w.equippedConsumable&&!confirmedEmpty){showModal({title:'🎒 不携带任何消耗品吗？',confirmText:'确认出发',cancelText:'返回装配',body:'当前消耗品槽为空。仍然要开始这次探险吗？',onConfirm:function(){wildStart(true);}});return;}
- wildKitCollapsed=true;var map=WILD_MAPS[w.selectedMap],diff=w.selectedDiff,cfg=WILD_DIFF[diff];if(!map||map.diff!==diff){toast('🗺️ 地图与难度不匹配','#ff5c5c');return;}if(ex.level<cfg.level){toast('🔒 探险者等级不足','#ff5c5c','该难度需要 Lv.'+cfg.level);return;}if(diff==='hike'&&w.equippedConsumable&&w.equippedConsumable.rarity==='artifact'){toast('🚫 远足难度无法携带至宝消耗品','#ffb020','请先卸下至宝消耗品，或选择更高难度的地图。');return;}
+ wildKitCollapsed=true;var map=WILD_MAPS[w.selectedMap],diff=w.selectedDiff,cfg=WILD_DIFF[diff];if(!map||map.diff!==diff){toast('🗺️ 地图与难度不匹配','#ff5c5c');return;}if(ex.level<cfg.level){toast('🔒 探险者等级不足','#ff5c5c','该难度需要 Lv.'+cfg.level);return;}
+ var bellEquipped=!!(w.equippedConsumable&&w.equippedConsumable.type==='dragon_bell');
+ if(bellEquipped&&diff!=='despair'){toast('🔔 眠龙之钟只能在绝境难度使用','#ffb020','请切换至绝境地图后出发。');return;}
+ if(bellEquipped&&!wildAvailableDragonColors().length){toast('🐉 六色巨龙均已认可你','#ffb020','你已拥有全部六种永耀之石，无需再敲响眠龙之钟。');return;}
+ if(diff==='hike'&&w.equippedConsumable&&w.equippedConsumable.rarity==='artifact'){toast('🚫 远足难度无法携带至宝消耗品','#ffb020','请先卸下至宝消耗品，或选择更高难度的地图。');return;}
  wildSyncLevel();var preTripHp=ex.hp,preTripMax=Number(ex.maxHp)||wildMaxHp(wildStats(false),ex.level);
- var co=wildCollectionBonus(),temp={str:map.effects.str||0,agi:map.effects.agi||0,int:map.effects.int||0,end:map.effects.end||0,loy:map.effects.loy||0,per:map.effects.per||0},active=w.equippedConsumable||null;
+ var co=wildCollectionBonus(),temp={str:map.effects.str||0,agi:map.effects.agi||0,int:map.effects.int||0,end:map.effects.end||0,loy:map.effects.loy||0,per:map.effects.per||0},active=w.equippedConsumable||null,bellItem=bellEquipped?JSON.parse(JSON.stringify(w.equippedConsumable)):null;
+ if(bellEquipped){w.equippedConsumable=null;active=null;}
  if(active&&active.type==='potion'){temp[active.stat]=(temp[active.stat]||0)+active.amount;w.equippedConsumable=null;active=null;}
- var shieldCfg=active&&active.type==='shield'?{hits:Number(active.shieldHits)||({rare:2,epic:3,legend:4,artifact:5}[active.rarity]||2),reduce:Number(active.shieldReduce)||({rare:.1,epic:.2,legend:.3,artifact:.4}[active.rarity]||.1)}:null;var trip={phase:'forward',startedAt:gameNow(),map:w.selectedMap,series:map.series,diff:diff,steps:0,returnLeft:0,nextAt:gameNow()+wildNextStepMs({diff:diff,map:w.selectedMap},false),consumableRulesVersion:2,bossP:.28,bossDone:false,pendingFight:null,lootCollections:[],lootConsumables:[],lootJunk:[],lootSing:[],lootSeq:0,ore:0,gold:0,oreObtainedAt:0,goldObtainedAt:0,carryDiscardedKeys:{},encounters:0,kills:0,prestigeUses:0,returnLinesUsed:[],snapGoldPerMin:Math.max(0,(derived.goldPerSec||0)*60),snapOrePerMin:Math.max(0,gemOreRate()*60),collection:co,temp:temp,explorerGear:JSON.parse(JSON.stringify(ex.gear||{})),activeConsumable:active,shieldHits:shieldCfg?shieldCfg.hits:0,shieldReduce:shieldCfg?shieldCfg.reduce:0,filmHits:0,routeDelay:false,nextBuff:null,nextDebuff:null,inBattle:false,bossDefeated:false};
+ var shieldCfg=active&&active.type==='shield'?{hits:Number(active.shieldHits)||({rare:2,epic:3,legend:4,artifact:5}[active.rarity]||2),reduce:Number(active.shieldReduce)||({rare:.1,epic:.2,legend:.3,artifact:.4}[active.rarity]||.1)}:null;var trip={phase:'forward',startedAt:gameNow(),map:w.selectedMap,series:map.series,diff:diff,steps:0,returnLeft:0,nextAt:gameNow()+wildNextStepMs({diff:diff,map:w.selectedMap},false),consumableRulesVersion:2,bossP:.28,bossDone:false,pendingFight:null,lootCollections:[],lootConsumables:[],lootJunk:[],lootSing:[],lootSeq:0,ore:0,gold:0,oreObtainedAt:0,goldObtainedAt:0,carryDiscardedKeys:{},encounters:0,kills:0,prestigeUses:0,returnLinesUsed:[],snapGoldPerMin:Math.max(0,(derived.goldPerSec||0)*60),snapOrePerMin:Math.max(0,gemOreRate()*60),collection:co,temp:temp,explorerGear:JSON.parse(JSON.stringify(ex.gear||{})),activeConsumable:active,shieldHits:shieldCfg?shieldCfg.hits:0,shieldReduce:shieldCfg?shieldCfg.reduce:0,filmHits:0,routeDelay:false,nextBuff:null,nextDebuff:null,inBattle:false,bossDefeated:false,dragonBellActive:bellEquipped,dragonBellItem:bellItem,dragonBellConsumed:false,dragonEncounterResolved:false};
  w.trip=trip;w.stats.trips++;ex.trips=(ex.trips||0)+1;trip.snapshotStats=wildStats(true);var max=wildMaxHp(trip.snapshotStats,ex.level),tripHp=wildHpAfterMaxChange(preTripHp,preTripMax,max);ex.maxHp=max;ex.hp=tripHp;trip.maxHp=max;wildLogHpMaxChange('出发时场地与补给效果生效',preTripMax,max,preTripHp,tripHp);
- wildLog('🚩 '+map.name+' · '+cfg.name+' 出发！场地效果「'+map.terrain+'」已生效。'+(active?'消耗品槽已装配 '+active.name+'，触发后消耗。':'')+' 六维、装备、产能与陈列品效果已快照锁定。');wildUiDirty=true;saveGame(false);
+ wildLog('🚩 '+map.name+' · '+cfg.name+' 出发！场地效果「'+map.terrain+'」已生效。'+(bellEquipped?'🔔 眠龙之钟已敲响：有概率敲醒守护永耀之石的沉睡巨龙，钟声使得本次探险中遇到的怪物增强10%。':'')+(active?'消耗品槽已装配 '+active.name+'，触发后消耗。':'')+' 六维、装备、产能与陈列品效果已快照锁定。');wildUiDirty=true;saveGame(false);
 }
 function wildHomeHeal(sec){var w=wildState(),ex=w.explorer;if(!ex)return;wildSyncLevel();if(sec<=0)return;var per=(wildStats(false)||{}).per||0,heal=per/60*sec*(1+wildHomeEffect('homeHeal')),mh=wildMaxHp(wildStats(false),ex.level);ex.maxHp=mh;if(ex.hp<mh){ex.hp=Math.min(mh,ex.hp+heal);}}
 var wildProcessingAt=0,wildCatchupMode=false;
 function wildTick(dt){
- var w=wildState(),now=gameNow();if(!wildIsAway()){wildHomeHeal(dt||0);return;}
+ var w=wildState(),now=gameNow();wildPruneDragonOffering();wildUpdateOfferingButton();if(!wildIsAway()){wildHomeHeal(dt||0);return;}
  var guard=0,t=w.trip,finishedAt=null;wildCatchupMode=!!(t&&now-t.nextAt>2500);
  while(w.trip&&w.trip.nextAt<=now&&guard<1000){
    guard++;t=w.trip;var scheduledAt=t.nextAt;wildProcessingAt=scheduledAt;
@@ -11957,7 +12201,7 @@ function wildTick(dt){
 function wildSelectMap(id){var w=wildState();if(wildIsAway()||!WILD_MAPS[id])return;w.selectedMap=id;w.selectedDiff=WILD_MAPS[id].diff;wildUiDirty=true;}
 function wildSelectSeries(series){var w=wildState();if(wildIsAway())return;var id=Object.keys(WILD_MAPS).find(function(k){return WILD_MAPS[k].series===series&&WILD_MAPS[k].diff===w.selectedDiff;})||Object.keys(WILD_MAPS).find(function(k){return WILD_MAPS[k].series===series;});if(id)wildSelectMap(id);}
 function wildSelectDifficulty(diff){var w=wildState();if(wildIsAway())return;var current=WILD_MAPS[w.selectedMap],id=Object.keys(WILD_MAPS).find(function(k){return WILD_MAPS[k].series===current.series&&WILD_MAPS[k].diff===diff;});if(id)wildSelectMap(id);}
-function wildBookUpgrade(k){var w=wildState();if(!w.explorer||wildIsAway())return;var lv=w.book[k]||0,cost=lv+1;if(w.crystals<cost){toast('💠 智识晶粒不足','#ff5c5c','升级需要 '+cost+' 点');return;}w.crystals-=cost;w.crystalTotalSpent+=cost;w.book[k]=lv+1;wildSyncLevel();wildLog('📚 山海杂记研习「'+WILD_LABEL[k]+'」，永久属性 +1，消耗 '+cost+' 智识晶粒。','good');wildUiDirty=true;saveGame(false);}
+function wildBookUpgrade(k){var w=wildState();if(WILD_KEYS.indexOf(k)<0||wildIsAway())return;var lv=Math.max(0,Math.floor(Number(w.book[k])||0)),cost=lv+1;if(w.crystals<cost){toast('💠 智识晶粒不足','#ff5c5c','升级需要 '+cost+' 点');return;}w.crystals-=cost;w.crystalTotalSpent+=cost;w.book[k]=lv+1;if(w.explorer)wildSyncLevel();wildLog('📚 山海杂记研习「'+WILD_LABEL[k]+'」，该项永久属性 +1，消耗 '+cost+' 智识晶粒。','good');wildUiDirty=true;saveGame(false);}
 function wildPrayer(){
  if(wildIsAway())return;
  var eligible=state.bag.filter(function(it){return !it.locked&&(it.rarity==='unique'||it.rarity==='artifact');});
@@ -12042,6 +12286,7 @@ function wildConsumableEffectText(c){
  if(c.type==='potion')return '出发时自动消耗，本次探险期间 '+(WILD_LABEL[c.stat]||'属性')+' +' + Number(c.amount||0)+'。';
  if(c.type==='amulet')return '抵挡一次致命伤害，立即结束当前战斗并开始返程，同时恢复最大生命值的 15%。';
  if(c.type==='revival')return '探险者死亡时自动消耗，在家中复活；旅途物品仍按保全率逐件判定。';
+ if(c.type==='dragon_bell')return '有概率敲醒守护永耀之石的沉睡巨龙，钟声使得本次探险中遇到的怪物增强10%。仅在绝境探险中生效；击败地图 Boss 后判定一次是否遇到巨龙。';
  return '探险途中自动使用。';
 }
 function wildConsumableTip(c){return c?wildConsumableDisplayName(c)+' · '+(WILD_RNAME[c.rarity]||'消耗品')+'\n'+wildConsumableEffectText(c):'空消耗品槽位';}
@@ -12098,10 +12343,17 @@ function wildRenderCarryPriority(locked){
  var labels={collections:'陈列品',consumables:'消耗品',junk:'杂物',resources:'金币与原石',sing:'奇点商品'},icons={collections:'🏺',consumables:'🧪',junk:'🧩',resources:'🪙',sing:'🌟'},order=wildCarryPriorityOrder(),mode=wildState().carryPriorityMode||'category';
  return '<div class="wild-priority"><div class="wild-priority-head"><b>物品带回优先级</b><span>'+(locked?'外出中锁定':'左侧优先保留 · 拖动排序')+'</span></div><div class="wild-priority-modes"><button type="button" data-wcmd="carry-mode" data-mode="category" class="'+(mode==='category'?'active':'')+'" '+(locked?'disabled':'')+'>物品类别优先</button><button type="button" data-wcmd="carry-mode" data-mode="rarity" class="'+(mode==='rarity'?'active':'')+'" '+(locked?'disabled':'')+'>稀有度优先</button></div><div class="wild-priority-list" id="wildPriorityList">'+order.map(function(k,i){return '<div class="wild-priority-item'+(locked?' locked':'')+'" data-priority-key="'+k+'" draggable="false"><span class="wild-priority-handle">⠿</span><b>'+((i+1)+'.')+'</b><span>'+icons[k]+' '+labels[k]+'</span></div>';}).join('')+'</div><div class="wild-muted">'+(mode==='rarity'?'先保留稀有度更高的物品，同稀有度再按类别排序。':'先按上方类别顺序保留，同一类别内优先保留稀有度更高的物品。')+'金币与原石合并占用 1 格；途中拾取的消耗品和奇点商品均占格；出发前装配的自用消耗品不计入携带容量。'+'</div></div>';
 }
+function wildRenderBookCard(w){
+ w=w||wildState();var locked=wildIsAway(),h='<div class="wild-book-card"><div class="wild-book-heading">山海杂记</div>';
+ h+='<div class="wild-muted" style="margin:2px 0 7px">六维研习是独立的永久成长记录，无需招募探险者也可查看与提升；探险者外出期间暂不可操作。</div>';
+ h+='<div class="wild-crystal-count"><span class="wild-crystal-icon">💠</span><b>智识晶粒 × '+w.crystals+'</b><span class="wild-muted">累计获得 '+w.crystalTotalEarned+' · 消耗 '+w.crystalTotalSpent+'</span></div><div class="wild-book">';
+ WILD_KEYS.forEach(function(k){var lv=Math.max(0,Math.floor(Number(w.book&&w.book[k])||0)),c=lv+1;h+='<button data-wcmd="book" data-key="'+k+'" '+(locked||w.crystals<c?'disabled':'')+'>'+WILD_LABEL[k]+' Lv.'+lv+'<br><small>升至 '+(lv+1)+' 级 · '+c+' 晶粒</small></button>';});
+ h+='</div><button class="wild-btn" style="width:100%;margin-top:8px" data-wcmd="prayer" '+(locked?'disabled':'')+'>🙏 智识晶粒祈献</button></div>';return h;
+}
 function wildRenderProfile(){
  var el=$('wildProfile');if(!el)return;var w=wildState(),ex=w.explorer;
  if(!ex){
-   wildSetPanelHTML(el,'<div class="wild-title">🧭 探险者档案</div><div class="wild-recruit"><div class="big">🍻</div><b>招募一位探险者</b><p class="wild-muted">使用星酌邀约招募当前矿工团队最高等级的探险者。招募时可设置一次性代号，最多 5 个字，确认后无法修改。</p><div class="wild-statgrid"><div class="wild-stat">星酌邀约库存<b>'+w.invites+' 张</b></div><div class="wild-stat">当前最高等级<b>Lv.'+minerData().maxLv+'</b></div></div><button class="wild-btn primary" style="width:100%" data-wcmd="hire" '+(w.invites<=0?'disabled':'')+'>🍻 使用星酌邀约</button></div><div class="wild-section-label">累计记录</div><div class="wild-statgrid"><div class="wild-stat">探险次数<b>'+w.stats.trips+'</b></div><div class="wild-stat">成功返程<b>'+w.stats.returns+'</b></div><div class="wild-stat">战斗场次<b>'+w.stats.battles+'</b></div><div class="wild-stat">击败怪物<b>'+(w.stats.kills||0)+'</b></div><div class="wild-stat">身亡次数<b>'+w.stats.deaths+'</b></div></div>'+wildRenderHomeCollections(w,false)+wildRenderConsumables(w,false)+wildRenderCarryPriority(false));return;
+   wildSetPanelHTML(el,'<div class="wild-title">🧭 探险者档案</div><div class="wild-recruit"><div class="big">🍻</div><b>招募一位探险者</b><p class="wild-muted">使用星酌邀约招募当前矿工团队最高等级的探险者。招募时可设置一次性代号，最多 5 个字，确认后无法修改。</p><div class="wild-statgrid"><div class="wild-stat">星酌邀约库存<b>'+w.invites+' 张</b></div><div class="wild-stat">当前最高等级<b>Lv.'+minerData().maxLv+'</b></div></div><button class="wild-btn primary" style="width:100%" data-wcmd="hire" '+(w.invites<=0?'disabled':'')+'>🍻 使用星酌邀约</button></div><div class="wild-section-label">累计记录</div><div class="wild-statgrid"><div class="wild-stat">探险次数<b>'+w.stats.trips+'</b></div><div class="wild-stat">成功返程<b>'+w.stats.returns+'</b></div><div class="wild-stat">战斗场次<b>'+w.stats.battles+'</b></div><div class="wild-stat">击败怪物<b>'+(w.stats.kills||0)+'</b></div><div class="wild-stat">身亡次数<b>'+w.stats.deaths+'</b></div></div>'+wildRenderBookCard(w)+wildRenderHomeCollections(w,false)+wildRenderConsumables(w,false)+wildRenderCarryPriority(false));return;
  }
  var stats=wildStats(true),base=wildStats(false),temp={};WILD_KEYS.forEach(function(k){temp[k]=stats[k]-base[k];});
  var max=wildMaxHp(stats,ex.level),hp=Math.max(0,Math.min(max,ex.hp)),cap=3+Math.floor(Math.max(0,stats.loy)/25);
@@ -12116,7 +12368,7 @@ function wildRenderProfile(){
  h+='<div class="wild-section-label">成长系数（每级获得属性）</div><div class="wild-muted">'+WILD_KEYS.map(function(k){return WILD_LABEL[k]+' '+ex.growth[k].toFixed(2);}).join(' · ')+'</div>';
  var junkInvN=Object.keys(w.junkInventory||{}).reduce(function(a,k){return a+(Number(w.junkInventory[k])||0);},0);h+='<div class="wild-muted">杂物库存：'+junkInvN+' 件 · 已合成无上遗物：'+WILD_JUNK_RECIPES.filter(function(r){return !!w.junkRelics[r.key];}).length+'/6（可在矿野图鉴查看与合成）</div>';
  h+=wildRenderCarryPriority(wildIsAway());
- h+='<div class="wild-book-card"><div class="wild-book-heading">山海杂记</div><div class="wild-crystal-count"><span class="wild-crystal-icon">💠</span><b>智识晶粒 × '+w.crystals+'</b><span class="wild-muted">累计获得 '+w.crystalTotalEarned+' · 消耗 '+w.crystalTotalSpent+'</span></div><div class="wild-book">';WILD_KEYS.forEach(function(k){var lv=w.book[k]||0,c=lv+1;h+='<button data-wcmd="book" data-key="'+k+'" '+(wildIsAway()||w.crystals<c?'disabled':'')+'>'+WILD_LABEL[k]+' Lv.'+lv+'<br><small>升至 '+(lv+1)+' 级 · '+c+' 晶粒</small></button>';});h+='</div><button class="wild-btn" style="width:100%;margin-top:8px" data-wcmd="prayer" '+(wildIsAway()?'disabled':'')+'>🙏 智识晶粒祈献</button></div>';
+ h+=wildRenderBookCard(w);
  h+=wildRenderHomeCollections(w,wildIsAway())+wildRenderConsumables(w,wildIsAway());
  if(!trip)h+='<div class="wild-dismiss-wrap"><button class="wild-dismiss-btn" type="button" data-wcmd="dismiss-explorer">遣散探险者</button></div>';
  wildSetPanelHTML(el,h);
@@ -12242,7 +12494,9 @@ function wildRenderControl(){
      '<button class="wild-btn '+(map.series==='sea'?'primary':'')+'" data-wcmd="series" data-series="sea">🌊 海洋</button>'+
      '<button class="wild-btn '+(map.series==='forest'?'primary':'')+'" data-wcmd="series" data-series="forest">🌲 森林</button></div><span class="wild-map-divider"></span><div class="wild-map-choice wild-map-difficulty">';
    Object.keys(WILD_DIFF).forEach(function(d){h+='<button class="wild-btn '+(d===w.selectedDiff?'primary':'')+'" data-wcmd="diff" data-diff="'+d+'"><span>'+WILD_DIFF[d].name+'</span><small>Lv.'+WILD_DIFF[d].level+'+</small></button>';});
-   h+='</div></div><div class="wild-tripstatus wild-map-preview"><div class="wild-map-preview-name"><span class="wild-map-preview-icon">'+map.icon+'</span><b>'+esc(map.name)+'</b></div><div class="wild-map-preview-effect"><span>场地效果</span><b title="'+esc(effectParts.join(' · '))+'">'+esc(effectParts.join(' · '))+'</b></div><div class="wild-map-preview-cap"><span>最高可掉落</span><b>'+WILD_RNAME[cfg.cap]+'</b></div></div>';
+   h+='</div></div>';
+   if(state.zenith)h+='<button type="button" class="wild-btn wild-tower-entry" data-wcmd="tower">🗼 野径重塔 <small>極中極专属 · 后续版本开放</small></button>';
+   h+='<div class="wild-tripstatus wild-map-preview"><div class="wild-map-preview-name"><span class="wild-map-preview-icon">'+map.icon+'</span><b>'+esc(map.name)+'</b></div><div class="wild-map-preview-effect"><span>场地效果</span><b title="'+esc(effectParts.join(' · '))+'">'+esc(effectParts.join(' · '))+'</b></div><div class="wild-map-preview-cap"><span>最高可掉落</span><b>'+WILD_RNAME[cfg.cap]+'</b></div></div>';
    h+='<div class="wild-return-setting"><div class="wild-section-label"><span>返程最低生命比例</span><span class="wild-return-hint">节点结束时检查</span></div><div class="wild-return-row"><input class="wild-return-range" type="range" min="5" max="90" step="1" value="'+returnHp+'" id="wildReturnHpRange" data-winput="returnhp-range" aria-label="返程最低生命比例滑动条"><label class="wild-return-number"><input type="number" min="5" max="90" step="1" value="'+returnHp+'" id="wildReturnHpNumber" data-winput="returnhp-number" aria-label="返程最低生命比例百分比"><span>%</span></label></div><div class="wild-muted wild-return-note">战斗后医疗包若将生命恢复至血线以上，探险会继续。</div></div>';
    h+='<button class="wild-btn primary" style="width:100%;margin-top:9px;padding:11px" data-wcmd="start" '+(!w.explorer||w.explorer.level<cfg.level?'disabled':'')+'>🚩 出发探险</button>';
  }else{
@@ -12308,7 +12562,7 @@ function renderWild(){
  var shouldPin=on&&window.innerWidth>980;if(shouldPin&&!wildScenePinned&&scene){var baseH=Math.ceil(scene.getBoundingClientRect().height);if(baseH>0)scene.style.height=baseH+'px';wildScenePinned=true;}else if(!shouldPin&&wildScenePinned&&scene){scene.style.height='';wildScenePinned=false;}
  if(away)wildKitCollapsed=true;var layout=wild&&wild.querySelector('.wild-layout');if(layout){layout.classList.toggle('is-away',away);layout.classList.toggle('kit-collapsed',wildKitCollapsed||away);layout.classList.toggle('kit-expanded',!wildKitCollapsed&&!away);}
  if(scene)scene.classList.toggle('wild-mode',on);if(mine)mine.style.display=on?'none':'';if(wild)wild.style.display=on?'':'none';if(dt)dt.style.display=on?'none':'';if(ds)ds.style.display=on?'none':'';
- var tools=$('wildHeadTools');if(tools)tools.style.display=on?'flex':'none'; // 矿野说明与图鉴仅在矿野视图显示
+ var tools=$('wildHeadTools');if(tools)tools.style.display=on?'flex':'none';wildUpdateOfferingButton(); // V16.3：供奉清单倒计时
  document.querySelectorAll('.scene-toggle button').forEach(function(b){b.classList.toggle('active',b.dataset.mode===(on?'wild':'mine'));});if(!on)return;
  if(wildUiDirty){wildRenderProfile();wildRenderKit();wildRenderControl();wildUiDirty=false;wildControlDirty=false;wildLogDirty=false;}else if(wildControlDirty){wildRenderControl();wildControlDirty=false;wildLogDirty=false;}else if(wildLogDirty){wildRenderLog();wildLogDirty=false;}
  wildUpdateLiveUI(w);wildSchedulePendingLogReveal();
@@ -12388,7 +12642,7 @@ function initWildUI(){
   var displayId=String(b.dataset.id);wildDisplaySlotSelected=null;
   if(wildDisplaySelected!==displayId){wildDisplaySelected=displayId;wildUiDirty=true;toast('已选中陈列品，再次点击同一件即可装配','#a89a86');}
   else{wildEnsureDisplaySlots(w);var slot=w.displaySlots.indexOf(null);if(slot>=0){wildDisplay(displayId,slot);wildDisplaySelected=null;wildDisplaySlotSelected=null;}else toast('陈列位已满','#a89a86','先选中一个已上架的陈列位，点击两次取下后再装配');}
- }else if(cmd==='carry-mode'){if(!wildIsAway()){w.carryPriorityMode=b.dataset.mode==='rarity'?'rarity':'category';wildUiDirty=true;saveGame(false);}}else if(cmd==='craft-junk'){wildAttemptJunkCraft(b.dataset.id);}else if(cmd==='toggle-wild-lock'){var item=state.bag.find(function(it){return String(it.id)===String(b.dataset.id);});if(item&&!wildIsAway()){item.locked=!item.locked;equipDirty=true;wildUiDirty=true;saveGame(false);}}else if(cmd==='start')wildStart();else if(cmd==='series'){wildSelectSeries(b.dataset.series);}else if(cmd==='diff'){wildSelectDifficulty(b.dataset.diff);}if(wildUiDirty||wildControlDirty||wildLogDirty)renderWild();});
+ }else if(cmd==='carry-mode'){if(!wildIsAway()){w.carryPriorityMode=b.dataset.mode==='rarity'?'rarity':'category';wildUiDirty=true;saveGame(false);}}else if(cmd==='craft-junk'){wildAttemptJunkCraft(b.dataset.id);}else if(cmd==='toggle-wild-lock'){var item=state.bag.find(function(it){return String(it.id)===String(b.dataset.id);});if(item&&!wildIsAway()){item.locked=!item.locked;equipDirty=true;wildUiDirty=true;saveGame(false);}}else if(cmd==='start')wildStart();else if(cmd==='series'){wildSelectSeries(b.dataset.series);}else if(cmd==='diff'){wildSelectDifficulty(b.dataset.diff);}else if(cmd==='tower'){if(state.zenith)toast('🗼 野径重塔','此入口已开放展示，爬塔玩法将在后续版本实装。');}if(wildUiDirty||wildControlDirty||wildLogDirty)renderWild();});
  document.addEventListener('input',function(e){
    var el=e.target,kind=el&&el.dataset?el.dataset.winput:'';
    if(kind==='returnhp-range'){
