@@ -6074,7 +6074,7 @@ function _rememberClear(){ try{localStorage.removeItem('minerRememberLogin');}ca
  *       → 并行/串行拉取 自动存档 / 保底存档 / 本地缓冲
  *       → 展示三选项 + 进度摘要 → 玩家确认后才载入并 resumeGame
  * 超时（SAVE_LOAD_TIMEOUT）→ 关闭遮罩、提示原因、退回登录界面。
- * 口径：本地同步仅在「本地在线时长比云档多 ≥10 分钟 且 保存时间更晚」时可用。
+ * 口径：展示云端主档、有效保底档、本地完整缓冲；默认推荐在线时长最长者，最终由玩家确认。
  * 开新档：两次确认；且开始后 NEWGAME_CLOUD_GRACE 内不覆盖云端主档。
  * ================================================================== */
 var SAVE_LOAD_TIMEOUT=70000;        // ms · V15.2.6：覆盖 3×10s 抢锁+5s 校时+10s 保底+10s 拉档
@@ -6103,22 +6103,8 @@ function _svcClose(){
   if(_svc.idleTimer){clearTimeout(_svc.idleTimer);_svc.idleTimer=null;}
 }
 function _svcArmIdle(){
-  if(_svc.idleTimer)clearTimeout(_svc.idleTimer);
-  _svc.idleTimer=setTimeout(function(){
-    _svc.idleTimer=null;
-    if(!_svc.open||!_svc.cands)return;
-    var k=_svcDefault(_svc.cands);
-    if(k){
-      _svc.selected=k;
-      svcApplySelected();
-      toast('⏱️ 长时间未选择','#ffcf5c','已自动载入默认存档 · 可随时重新登录切换');
-    }else{
-      _svcClose();
-      _as.pulling=false;
-      _abortLogin(); try{ _netBlockLogin(); }catch(e){}
-      toast('⚠️ 没有可载入的存档','#ff5c5c','已退回登录界面 · 请重新登录或开新档');
-    }
-  },SVC_IDLE_TIMEOUT);
+  /* V16.5：存档选择必须由玩家明确确认；长时间停留不自动载入任何存档。 */
+  if(_svc.idleTimer){clearTimeout(_svc.idleTimer);_svc.idleTimer=null;}
 }
 function _svcClearTimer(){ if(_svc.timer){clearTimeout(_svc.timer);_svc.timer=null;} }
 function _svcArmTimer(){
@@ -6167,7 +6153,7 @@ function _svcCard(kind,title,tag,st,ts,extra,offReason){
   if(st){
     /* V15.7.2：显示档内自带 lastSeen（玩家上次真实保存时刻）。云端 updated_at 会被
      * session_claim / 登录回写刷成「本次登录时刻」，不能直接当存档时间展示。
-     * 参数 ts 原值不动——本地同步门槛 `_svcTs(_l.savedAt)<=c.auto.ts` 仍用它比较。 */
+     * 参数 ts 保留原始保存时间；本地缓冲也作为独立恢复来源展示，由玩家自行判断。 */
     var _showTs=(st&&typeof st.lastSeen==='number'&&isFinite(st.lastSeen)&&st.lastSeen>0)?st.lastSeen:ts;
     meta='保存时间 <b>'+esc(fmtLocalTime(_showTs))+'</b>'+(extra?'<br>'+extra:'')+'<br>'+_svcSummary(st);
     if(offReason)meta+='<div class="svc-why">⚠️ '+esc(offReason)+'</div>';
@@ -6180,10 +6166,16 @@ function _svcCard(kind,title,tag,st,ts,extra,offReason){
     '<div class="svc-meta">'+meta+'</div></div></div>';
 }
 function _svcDefault(c){
-  if(c.auto&&!c.auto.off)return 'auto';
-  if(c.bak&&!c.bak.off)return 'bak';
-  if(c.local&&!c.local.off)return 'local';
-  return '';
+  /* 默认高亮累计在线时长最长的有效完整存档，但只作推荐，不自动载入。 */
+  var order=['auto','bak','local'],best='',bestTime=-1;
+  order.forEach(function(k){
+    var x=c&&c[k];
+    if(x&&!x.off&&x.st){
+      var pt=Math.max(0,Number(x.st.playtime)||0);
+      if(!best||pt>bestTime){best=k;bestTime=pt;}
+    }
+  });
+  return best;
 }
 function _svcRenderChoices(){
   var c=_svc.cands;
@@ -6191,16 +6183,16 @@ function _svcRenderChoices(){
   var box=_svcBox();
   var cur=_svc.selected?c[_svc.selected]:null;
   var loadOff=(!cur||cur.off)?' disabled':'';
-  var title=(cur&&!cur.off)?('载入「'+({auto:'自动保存存档',bak:'保底存档',local:'本地存档同步'}[_svc.selected]||'')+'」'):'请选择一个存档';
+  var title=(cur&&!cur.off)?('确认载入「'+({auto:'自动保存存档',bak:'保底存档',local:'本地存档'}[_svc.selected]||'')+'」'):'请选择一个存档';
   box.innerHTML=
     '<h3>💾 选择要载入的存档</h3>'+
     '<div class="svc-sub">登录成功 · 请确认要载入的进度。载入完成前游戏不会开始。</div>'+
-    _svcCard('auto','自动保存存档','默认',c.auto.st,c.auto.ts,c.auto.extra,c.auto.off)+
-    _svcCard('bak','保底存档','回滚',c.bak.st,c.bak.ts,c.bak.extra,c.bak.off)+
-    _svcCard('local','本地存档同步','仅本地更长',c.local.st,c.local.ts,c.local.extra,c.local.off)+
+    _svcCard('auto','自动保存存档',_svcDefault(c)==='auto'?'推荐':'云端',c.auto.st,c.auto.ts,c.auto.extra,c.auto.off)+
+    _svcCard('bak','保底存档',_svcDefault(c)==='bak'?'推荐':'回滚',c.bak.st,c.bak.ts,c.bak.extra,c.bak.off)+
+    _svcCard('local','本地存档',_svcDefault(c)==='local'?'推荐':'本机恢复',c.local.st,c.local.ts,c.local.extra,c.local.off)+
     '<div class="svc-actions"><button id="svcLoadBtn"'+loadOff+'>'+esc(title)+'</button></div>'+
     '<div class="svc-new">不想沿用旧进度？<button id="svcNewBtn">开新档 ▸</button></div>'+
-    '<div class="svc-foot">自动存档每 30 秒同步 · 保底存档每 30 分钟一份 · 载入后自动继续</div>';
+    '<div class="svc-foot">默认高亮累计在线时长最长的有效存档 · 请确认后载入 · 不同存档之间不会合并</div>';
   _svcEl().classList.add('show');
   _svc.open=true;
   var opts=box.querySelectorAll('.svc-opt');
@@ -6237,6 +6229,15 @@ function svcApplySelected(){
   var c=_svc.cands&&_svc.cands[k];
   if(!c||c.off)return;
   var ask=_svc.askName;
+  var chosenTime=Math.max(0,Number(c.st&&c.st.playtime)||0),maxTime=chosenTime;
+  ['auto','bak','local'].forEach(function(key){
+    var item=_svc.cands&&_svc.cands[key];
+    if(item&&!item.off&&item.st)maxTime=Math.max(maxTime,Math.max(0,Number(item.st.playtime)||0));
+  });
+  if(chosenTime<maxTime){
+    var msg='你选择的存档累计在线时长为 '+_svcDur(chosenTime)+'，低于其他可用存档（最长 '+_svcDur(maxTime)+'）。\n载入后可能丢失其他存档中的游戏进度。\n\n仍要载入这份完整存档吗？';
+    if(!window.confirm(msg))return;
+  }
   /* V15.3：只记录"在选档页停留了多久"，不再把整段真实离线时长清零。
    * 旧版这里置 true，cloudApplySave 里直接 state.lastSeen=gameNow()，
    * 结果存档保存时刻到现在的几个小时全被吞掉，金币/矿石/装备一件都不发。 */
@@ -6253,7 +6254,7 @@ function svcApplySelected(){
     toast('💾 已载入保底存档','#7ed321','正在把这份进度同步回云端主档');
   }else if(k==='local'){
     _asApplyLocalBuf(c.local,function(){ if(ask)ask(); });
-    toast('💾 已载入本地存档','#7ed321','本地进度显著更久 · 正在上传到云端');
+    toast('💾 已载入本地存档','#7ed321','正在将这份完整存档恢复并同步到云端');
   }
   _maybeDailySnapshot(); // v15.1：每日首登兜底快照（每人每天最多 1 次，pg_cron 之外的第二保险）
 }
@@ -6320,66 +6321,50 @@ function _svcApplyNew(){
     ?('服务器旧档 '+Math.round(NEWGAME_CLOUD_GRACE/60000)+' 分钟内不会被覆盖')
     :'新进度将立即开始自动同步到云端');
 }
-/* 组装三个候选存档并展示选择界面 */
+/* 组装三个候选存档并展示选择界面。所有有效来源均交由玩家选择，不自动裁决。 */
 function svcShowChoices(r,localBuf,askName){
-  if(!_svc.loading)return; // 已超时/被踢出/已关闭 → 不再弹选择界面
+  if(!_svc.loading)return;
   _svcClearTimer();
   _svc.loading=false;
-  // V16.5：单一主存档原则。比较云端主档、两份保底档、本地缓冲的累计在线时长；最长者整档胜出。时长相同依次优先云端、保底、本地。
-  var candidates=[],_best=null;
-  if(r&&r.ok&&r.decoded)candidates.push({kind:'auto',st:r.decoded,updatedAt:r.updatedAt||null,playtime:Math.max(0,Number(r.decoded.playtime)||0),priority:0});
-  (_bak.slots||[]).slice().sort(function(a,b){return (a.slot||99)-(b.slot||99);}).forEach(function(slot){if(!slot||!slot.data)return;try{var decoded=saveDecode(slot.data);if(decoded)candidates.push({kind:'bak',st:decoded,updatedAt:slot.updatedAt||null,slot:slot.slot,playtime:Math.max(0,Number(decoded.playtime)||0),priority:1+(slot.slot===1?0:0.1)});}catch(e){}});
-  if(localBuf&&localBuf.decoded)candidates.push({kind:'local',st:localBuf.decoded,local:localBuf,updatedAt:localBuf.savedAt||null,playtime:Math.max(0,Number(localBuf.decoded.playtime)||0),priority:2});
-  candidates.forEach(function(x){if(!_best||x.playtime>_best.playtime||(x.playtime===_best.playtime&&x.priority<_best.priority))_best=x;});
-  if(_best){
-    _svc.cands={auto:null,bak:null,local:null};
-    _svc.cands[_best.kind]={kind:_best.kind,st:_best.st,updatedAt:_best.updatedAt,local:_best.local||null,slot:_best.slot,ts:_best.updatedAt?_svcTs(_best.updatedAt):0,off:'',why:''};
-    _svc.localBuf=localBuf||null;_svc.askName=askName;_svc.selected=_best.kind;_svc.openedAt=Date.now();_svc.clampAway=0;
-    var _srcName={auto:'云端主存档',bak:'保底存档',local:'本机缓冲'}[_best.kind]||'主存档';
-    toast('💾 已按累计在线时长选择主存档','#7ed321',_srcName+' · 在线 '+_svcDur(_best.playtime)+'；未合并任何字段。');
-    svcApplySelected();return;
-  }
   var c={};
-  // ① 自动保存存档（cloud_saves 主档）
+
+  // ① 云端自动存档
   if(r&&r.ok&&r.decoded){
     c.auto={kind:'auto',st:r.decoded,ts:_svcTs(r.updatedAt),updatedAt:r.updatedAt,off:'',why:''};
   }else{
     var _why=(r&&r.err==='empty')?'云端暂无自动保存存档（首次登录或已被清空）':('自动存档读取失败：'+((r&&r.err)||'未知错误'));
     c.auto={kind:'auto',st:null,off:_why,why:_why};
   }
-  // ② 保底存档（优先 slot1 当前份，缺失时用 slot2 上一份）
+
+  // ② 云端保底存档：优先使用较新的有效槽；若槽1损坏则尝试槽2。
   var _b1=null,_b2=null;
   for(var i=0;i<_bak.slots.length;i++){
     if(_bak.slots[i].slot===1)_b1=_bak.slots[i];
     else if(_bak.slots[i].slot===2)_b2=_bak.slots[i];
   }
-  var _bs=_b1||_b2; var _bst=null;
-  if(_bs){ try{ _bst=saveDecode(_bs.data); }catch(e){ _bst=null; } }
+  var _bs=null,_bst=null;
+  [_b1,_b2].forEach(function(slot){
+    if(_bst||!slot||!slot.data)return;
+    try{ var decoded=saveDecode(slot.data); if(decoded){_bs=slot;_bst=decoded;} }catch(e){}
+  });
   if(_bst){
     c.bak={kind:'bak',st:_bst,ts:_svcTs(_bs.updatedAt),updatedAt:_bs.updatedAt,slot:_bs.slot,off:'',why:'',
-      extra:(_bs.slot===1?'当前保底份':'上一份可回滚')+(_b1&&_b2?' · 上一份 '+esc(fmtLocalTime(_b2.updatedAt)):'')};
+      extra:(_bs.slot===1?'保底存档1':'保底存档2')+(_b1&&_b2?' · 两份保底中较新的有效版本':'')};
   }else{
-    var _bwhy=_bs?'保底存档解码失败':'云端暂无保底存档';
+    var _bwhy=(_b1||_b2)?'保底存档均无法解码':'云端暂无保底存档';
     c.bak={kind:'bak',st:null,off:_bwhy,why:_bwhy};
   }
-  // ③ 本地存档同步（仅本地在线时长显著更长 + 保存时间更晚时可用）
+
+  // ③ 本地缓冲：只要完整解码成功就允许玩家选择，不用在线时长或时间戳剥夺恢复权。
   var _l=(localBuf&&localBuf.decoded)?localBuf:null;
-  var _localOk=!!_l,_lwhy='';
-  if(!_l){ _lwhy='本机没有可用的本地缓冲存档'; }
-  else if(c.auto.st){
-    var _adv=(_l.decoded.playtime||0)-(c.auto.st.playtime||0);
-    if(_adv<LOCAL_SYNC_MIN_ADVANTAGE){
-      _localOk=false;
-      _lwhy='本地在线时长仅比云档多 '+_svcDur(Math.max(0,_adv))+'，需超过 '+_svcDur(LOCAL_SYNC_MIN_ADVANTAGE)+' 才允许同步';
-    }else if(_svcTs(_l.savedAt)<=c.auto.ts){
-      _localOk=false;
-      _lwhy='本地缓冲保存时间不晚于云存档，无可同步的新进度';
-    }
-  }
-  c.local={kind:'local',st:_l?_l.decoded:null,ts:_l?_svcTs(_l.savedAt):0,local:_l,off:_localOk?'':_lwhy,why:_lwhy};
-  _svc.cands=c; _svc.localBuf=localBuf||null; _svc.askName=askName;
-  /* 云端是否存在"行"：空档=没有可保护内容；解码失败/版本过旧=有旧档但读不出，
-   * 开新档时必须给它同样的保护期，避免确认后第一秒就把服务器旧档覆盖掉。 */
+  c.local={kind:'local',st:_l?_l.decoded:null,ts:_l?_svcTs(_l.savedAt):0,local:_l,
+    off:_l?'':'本机没有可用的本地缓冲存档',
+    why:_l?'':'本机没有可用的本地缓冲存档',
+    extra:_l?'本机独立保存的完整进度，可用于恢复本地进度':''};
+
+  _svc.cands=c;
+  _svc.localBuf=localBuf||null;
+  _svc.askName=askName;
   _svc.hadCloud=!!(r&&(r.ok||r.row));
   _svc.openedAt=Date.now();
   _svc.clampAway=0;
