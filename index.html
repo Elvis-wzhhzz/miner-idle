@@ -518,6 +518,9 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 .ach-bar{height:4px;background:#151009;border-radius:2px;overflow:hidden;margin-top:3px}
 .ach-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a22,var(--gold))}
 .footer-note{text-align:center;font-size:12px;color:#6e6355;margin-top:16px}
+.footer-feedback{appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:0 2px;cursor:pointer;text-decoration:none;opacity:.9}
+.footer-feedback:hover{color:#a99a84;text-decoration:underline;opacity:1}
+.footer-feedback:focus-visible{outline:1px dotted #8a795f;outline-offset:3px;border-radius:2px}
 /* v12.3：云存档相关 */
 .cloud-banner{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:5px 9px;border-radius:8px;cursor:pointer}
 .cloud-banner.on{background:rgba(224,64,251,.1);border:1px solid rgba(224,64,251,.35);color:#e040fb}
@@ -2172,7 +2175,7 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 </div>
 </aside>
 </main>
-<div class="footer-note">矿工传说 · <span id="footVer">v16.6</span> · 距离关服至少还有 <b id="footDown">—</b> · WZHHZZ出品</div>
+<div class="footer-note">矿工传说 · <span id="footVer">v16.6</span> · 距离关服至少还有 <b id="footDown">—</b> · WZHHZZ出品 · <button type="button" class="footer-feedback" id="btnFeedback">意见反馈</button></div>
 </div>
 <div id="toasts"></div>
 <div id="overlay"><div class="modal" id="modalBox"></div></div>
@@ -7339,27 +7342,27 @@ async function bakPullSlots(){
  *         拉档写锁 · _as.pulling/ 旧版存档停写 · saveBlocked/ 未登录一律不推
  *         ——拉档期间 state 是 defaultState，此时强推会把玩家榜单数据清零
  * 高亮：lb_board 每行带 user_id，与 cloudUser.id 比对即知哪行是自己。 */
-/* V15.5：六个生涯维度（全部跨返璞归真、永不下榜） */
+/* V16.6：六个生涯维度（全部跨返璞归真、永不下榜） */
 var LB_KINDS=[
-  {k:'playtime',icon:'⏰',name:'累计在线时长'},
   {k:'gold'    ,icon:'💰',name:'生涯累计金币'},
   {k:'minerlv' ,icon:'⛏️',name:'矿工最高等级'},
-  {k:'unique'  ,icon:'👑',name:'挖矿无上'},
-  {k:'spirit'  ,icon:'✨',name:'極'},
-  {k:'stone'   ,icon:'💎',name:'永耀之石'}
+  {k:'playtime',icon:'⏰',name:'累计在线时长'},
+  {k:'unique'  ,icon:'👑',name:'无上装备掉落'},
+  {k:'stone'   ,icon:'💎',name:'永耀之石'},
+  {k:'tower'   ,icon:'🗼',name:'野径重塔'}
 ];
 var LB_PUSH_THROTTLE=300000;   // 上报节流：5 分钟
 var LB_FAIL_RETRY=60000;       // 上报失败后 1 分钟内不重试
-var LB_AUTO_REFRESH=1800000;   // V15.5：弹框 30 分钟倒计时——节流在玩家端，云端直读实时
+var LB_AUTO_REFRESH=1800000;   // 弹框 30 分钟倒计时——节流在玩家端，云端直读实时
 var LB_TOP=5;                  // 每个榜单展示前 5 名
-var _lb={open:false,tab:'playtime',timer:null,cache:null,cacheAt:0,fetching:false,
-         lastPushAt:0,lastSig:'',failUntil:0,nextAt:0};
+var _lb={open:false,tab:'gold',timer:null,cache:null,cacheAt:0,fetching:false,
+         lastPushAt:0,lastSig:'',failUntil:0,nextAt:0,towerUnavailable:false,towerError:''};
 /* 当前榜单数值 · 与 lb_push 参数一一对应。
  * unique   = 累计获得的无上装备件数（掉落+发放，dropsByRarity.unique 单调不减，
  *            出售不减少——v13.6 起由"当前持有"改为"累计获得"）；
  * playtime = 累计在线时长 · 秒；
  * spiritAt= 集齐 6 种内在精神 · 極那一刻的在线时长 · 秒，0=未到極——
- *            精神榜同分 · 都是極时按达成时长由短至长排，先到者更强。 */
+ *            旧版精神榜兼容字段，仅供旧 lb_push 继续写入；V16.6 前端不再展示。 */
 function lbStats(){
   /* V15.5 六维度口径：
    * playtime 全游戏累计在线时长；gold 生涯累计金币；minerLv 历史矿工最高等级；
@@ -7373,18 +7376,21 @@ function lbStats(){
   });
   var _stones=0;for(var _k in (state.stones||{}))if(state.stones[_k])_stones++;
   var _best=state.spiritFullAt||0;
+  var _wt=state.wild&&state.wild.tower?state.wild.tower:{};
   var s={name:state.user||'',gold:state.totalGold||0,
           minerLv:state.maxMinerLvEver||0,
+          /* 以下精神字段继续传给旧 lb_push，确保兼容现有数据库函数；前端不再展示精神榜 */
           spirit:(_best>0?6:spiritCount()),
           unique:state.uniqueDropped||0,
           playtime:state.playtime||0,spiritAt:_best,
-          stoneCount:_stones,stoneEnhColors:_sc,stoneEnh2:_s2};
+          stoneCount:_stones,stoneEnhColors:_sc,stoneEnh2:_s2,
+          towerBestFloor:Math.max(0,Math.floor(Number(_wt.bestFloor)||0))};
   /* 老档兜底：旧存档已到極但没记最快用时 → 按当前累计时长记一次 */
   if(s.spirit>=6&&!s.spiritAt){state.spiritFullAt=s.playtime||1;s.spiritAt=state.spiritFullAt;}
   return s;
 }
 function lbSig(s){return s.name+'|'+s.gold+'|'+s.minerLv+'|'+s.spirit+'|'+s.unique+'|'+
-  s.playtime+'|'+s.spiritAt+'|'+s.stoneCount+'|'+s.stoneEnhColors+'|'+s.stoneEnh2;}
+  s.playtime+'|'+s.spiritAt+'|'+s.stoneCount+'|'+s.stoneEnhColors+'|'+s.stoneEnh2+'|'+s.towerBestFloor;}
 /* 上报排行榜数值。force=true 无视节流/去重 · 转生/飞升/改名用。
  * 由 cloudPush 成功路径驱动 · v13.6 三轮：上传即上榜。
  * 返回值仅用于测试观测；正常玩法不依赖其结果——失败不弹 toast 不打扰游玩，
@@ -7407,7 +7413,18 @@ async function lbPush(force){
       p_stone_count:s.stoneCount,p_stone_enh_colors:s.stoneEnhColors,p_stone_enh2:s.stoneEnh2
     }),AUTOSAVE_PUSH_TIMEOUT,'排行榜上报');
     if(error){_lb.failUntil=Date.now()+LB_FAIL_RETRY;
-      console.warn('[排行榜] 上报失败：',(error&&(error.message||error))||error);return false;}
+      console.warn('[排行榜] 基础数据上报失败：',(error&&(error.message||error))||error);return false;}
+    /* V16.6：重塔层数使用独立 RPC 和独立字段，保留旧 lb_push 的参数与旧榜数据。 */
+    var towerRes=await withTimeout(supabaseClient.rpc('lb_tower_push',{
+      p_best_floor:s.towerBestFloor
+    }),AUTOSAVE_PUSH_TIMEOUT,'重塔排行榜上报');
+    if(towerRes&&towerRes.error){
+      _lb.towerUnavailable=true;_lb.towerError=(towerRes.error.message||'数据库尚未升级');
+      _lb.failUntil=Date.now()+LB_FAIL_RETRY;
+      console.warn('[排行榜] 重塔层数上报失败：',_lb.towerError);
+      return false;
+    }
+    _lb.towerUnavailable=false;_lb.towerError='';
     _lb.lastPushAt=Date.now();_lb.lastSig=sig;
     return true;
   }catch(e){_lb.failUntil=Date.now()+LB_FAIL_RETRY;
@@ -7419,11 +7436,11 @@ function _lbResetPushState(){_lb.lastSig='';_lb.lastPushAt=0;_lb.failUntil=0;}
 function lbKindMeta(k){for(var i=0;i<LB_KINDS.length;i++)if(LB_KINDS[i].k===k)return LB_KINDS[i];return LB_KINDS[0];}
 function lbValText(kind,v){
   v=Number(v)||0;
-  if(kind==='spirit')return v+' / 6'+(v>=6?'<span class="lb-ultimate">極</span>':'');
   if(kind==='minerlv')return 'Lv.'+fmt(v);
   if(kind==='unique')return fmt(v)+' 件';
   if(kind==='playtime')return fmtTime(v);
   if(kind==='stone')return fmt(v)+' 颗';
+  if(kind==='tower')return '第 '+fmt(v)+' 层';
   return fmt(v);
 }
 function lbRenderTabs(){
@@ -7439,20 +7456,22 @@ function lbRenderList(){
   var rows=(_lb.cache&&_lb.cache[_lb.tab])||[];
   var myId=cloudUser&&cloudUser.id;
   var h='';
-  for(var i=0;i<rows.length;i++){
-    var r=rows[i],self=!!(myId&&r.user_id===myId);
-    /* 精神榜副文：到極者显示达成时长 · tie-break 依据，榜单按它由短至长排 */
-    var sub=(_lb.tab==='spirit'&&r.extra)?'<span class="lb-sub">🎯 '+fmtTime(r.extra)+' 达成</span>':'';
-    /* V15.5：永耀之石榜按 [序号][玩家名][数量][已强化数量] 展示 */
-    var val=(_lb.tab==='stone')
-      ? (fmt(r.value)+' 颗 · 已强化 '+fmt(r.enh||0)+(r.enh2>0?' · 二段 '+fmt(r.enh2):''))
-      : lbValText(_lb.tab,r.value);
-    h+='<div class="lb-row'+(self?' lb-self':'')+'">'+
-       '<span class="lb-rk rk'+r.rk+'">'+r.rk+'</span>'+
-       '<span class="lb-nm">'+esc(r.miner_name||'???矿工')+(self?'<span class="lb-selftag">我</span>':'')+'</span>'+
-       '<span class="lb-val">'+val+sub+'</span></div>';
+  if(_lb.tab==='tower'&&_lb.towerUnavailable){
+    h='<div class="lb-err">野径重塔排行榜尚未完成云端数据库升级。请管理员先执行随 V16.6 提供的排行榜迁移 SQL。<br><small>'+esc(_lb.towerError||'缺少 lb_tower_board / lb_tower_push 接口')+'</small></div>';
+  }else{
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i],self=!!(myId&&r.user_id===myId);
+      /* V15.5：永耀之石榜按 [序号][玩家名][数量][已强化数量] 展示 */
+      var val=(_lb.tab==='stone')
+        ? (fmt(r.value)+' 颗 · 已强化 '+fmt(r.enh||0)+(r.enh2>0?' · 二段 '+fmt(r.enh2):''))
+        : lbValText(_lb.tab,r.value);
+      h+='<div class="lb-row'+(self?' lb-self':'')+'">'+
+         '<span class="lb-rk rk'+r.rk+'">'+r.rk+'</span>'+
+         '<span class="lb-nm">'+esc(r.miner_name||'???矿工')+(self?'<span class="lb-selftag">我</span>':'')+'</span>'+
+         '<span class="lb-val">'+val+'</span></div>';
+    }
+    if(!rows.length)h='<div class="lb-empty">榜单还是空的——成为第一位上榜的矿工吧！</div>';
   }
-  if(!rows.length)h='<div class="lb-empty">榜单还是空的——成为第一位上榜的矿工吧！</div>';
   box.innerHTML=h;
   var mt=$('lbMetaTime');
   if(mt)mt.textContent=_lb.cacheAt?('更新于 '+fmtLocalTime(_lb.cacheAt)):'加载中...';
@@ -7486,8 +7505,23 @@ async function lbFetch(){
   try{
     var {data,error}=await withTimeout(supabaseClient.rpc('lb_board',{p_limit:LB_TOP}),AUTOSAVE_PUSH_TIMEOUT,'排行榜');
     if(error){lbRenderErr('加载失败：'+(error.message||'未知错误'));return;}
-    _lb.cache=data;_lb.cacheAt=Date.now();
-    _lb.nextAt=Date.now()+LB_AUTO_REFRESH; // 拉到的就是实时数据；15 分钟内不再拉
+    var merged=(data&&typeof data==='object')?Object.assign({},data):{};
+    /* 不再向玩家展示旧 spirit/「極」榜。旧表和旧 RPC 保留，避免破坏已有数据。 */
+    delete merged.spirit;
+    try{
+      var towerRes=await withTimeout(supabaseClient.rpc('lb_tower_board',{p_limit:LB_TOP}),AUTOSAVE_PUSH_TIMEOUT,'野径重塔排行榜');
+      if(towerRes&&towerRes.error)throw towerRes.error;
+      var towerRows=towerRes?towerRes.data:[];
+      if(typeof towerRows==='string'){try{towerRows=JSON.parse(towerRows);}catch(_e){towerRows=[];}}
+      merged.tower=Array.isArray(towerRows)?towerRows:[];
+      _lb.towerUnavailable=false;_lb.towerError='';
+    }catch(te){
+      _lb.towerUnavailable=true;_lb.towerError=(te&&(te.message||te.details))||'缺少野径重塔排行榜数据库接口';
+      merged.tower=[];
+      console.warn('[排行榜] 重塔榜读取失败：',_lb.towerError);
+    }
+    _lb.cache=merged;_lb.cacheAt=Date.now();
+    _lb.nextAt=Date.now()+LB_AUTO_REFRESH;
     lbRenderList();
   }catch(e){lbRenderErr('加载失败：'+(e&&e.message||'网络超时'));}
   finally{_lb.fetching=false;}
@@ -7508,25 +7542,29 @@ function _lbCloseTimer(){
 }
 function showLeaderboard(){
   if(!cloudEnabled()||!cloudUser){toast('☁️ 未登录云端，无法查看排行榜','#ff5c5c');return;}
-  _lb.open=true;_lb.tab='playtime';_lbCloseTimer();
+  _lb.open=true;_lb.tab='gold';_lbCloseTimer();
   var h='<div id="lbTabs" class="lb-tabs"></div>'+
     '<div class="lb-meta"><span id="lbMetaTime">加载中...</span>'+
     '<span id="lbCd">⏱ 距下次更新 --:--</span></div>'+
     '<div id="lbList" class="lb-list"><div class="lb-empty">加载中...</div></div>';
-  // 标题注明展示口径：无上=累计获得；精神榜同分按达成时长排
+  // V16.6：展示顺序按玩家指定；旧「極」榜从界面移除，改为野径重塔生涯最佳层数。
   showModal({title:'🏆 全服排行榜 · 每榜前 '+LB_TOP+' 名',
     body:h+'<div style="font-size:11px;color:var(--dim);margin-top:10px;line-height:1.7">'+
-      '⏰ 累计在线时长 · 💰 生涯累计金币 · ⛏️ 历史矿工最高等级 · 👑 累计挖矿掉落的无上件数（兑换码与熔炼不计）<br>'+
-      '✨ 極 = 抵达極的最短时间；未抵达者按已获得的内在精神数排序 · 曾抵極的记录跨返璞归真保留<br>'+
-      '💎 永耀之石 = 取得数量，数量相同先比已强化颜色数、再比二段强化 · 跨返璞归真保留<br>'+
-      '全部为全游戏生涯记录，返璞归真不会下榜 · 每 30 分钟更新一次</div>',
+      '💰 生涯累计金币 · ⛏️ 历史矿工最高等级 · ⏰ 累计在线时长<br>'+
+      '👑 无上装备掉落 = 累计挖矿掉落件数，兑换码与熔炼不计 · 💎 永耀之石 = 取得数量，数量相同先比已强化颜色数、再比二段强化<br>'+
+      '🗼 野径重塔 = 生涯最高完整通过层数 · 全部为全游戏生涯记录，返璞归真不会下榜 · 每 30 分钟更新一次</div>',
     confirmText:'关闭',cancelText:''},function(){_lbClose();});
   /* v13.3 同款防御：强制登录框霸体时 showModal 被抑制，面板不存在——
    * 此时视为没打开，清掉定时器，绝不在空气上渲染。 */
   if(!$('lbTabs')){_lb.open=false;_lbCloseTimer();return;}
   lbRenderTabs();lbBindModal();
-  if(_lb.cache&&Date.now()-_lb.cacheAt<LB_AUTO_REFRESH)lbRenderList(); // 15 分钟内的缓存直接用
-  else lbFetch();
+  var _lbHasFreshCache=!!(_lb.cache&&Date.now()-_lb.cacheAt<LB_AUTO_REFRESH);
+  if(_lbHasFreshCache)lbRenderList();
+  /* 打开排行榜时顺便做一次受 5 分钟节流保护的增量上报，确保旧玩家的重塔历史层数进入新榜。 */
+  lbPush(false).then(function(pushed){
+    if(!_lb.open)return;
+    if(pushed||!_lbHasFreshCache)lbFetch();
+  });
   /* v13.6 三轮：1 秒 ticker——刷新倒计时文字；归零才拉一次 · 云端实时数据。
    * 倒计时期间零请求 · 读负载 ≤1 次/人/15 分钟；读失败退避 1 分钟 · lbRenderErr。
    * nextAt 是模块级的：关掉弹窗重开，倒计时继续走，不会重复拉取。 */
@@ -8105,6 +8143,15 @@ function bindAbout(){
     if(e&&e.stopPropagation)e.stopPropagation();
     panel.classList.remove('open'); // 先收起关于面板，再弹榜
     showLeaderboard();
+  };
+  var fb=$('btnFeedback');if(fb)fb.onclick=function(e){
+    if(e&&e.stopPropagation)e.stopPropagation();
+    showModal({title:'意见反馈',confirmText:'知道了',cancelText:'',body:
+      '<div style="font-size:13px;line-height:1.9;color:var(--text)">'+
+      '<p style="margin:0 0 12px">感谢您对本游戏的支持，如您有任何意见或建议，欢迎搜索微信号 <b style="color:var(--gold)">WZHHZZ</b>。</p>'+
+      '<div style="border-top:1px dashed var(--line);padding-top:12px">也欢迎打赏：<br>'+
+      '<code style="display:block;margin-top:6px;padding:9px 10px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);font-size:11.5px;line-height:1.6;word-break:break-all;user-select:text">0x4e42fced991569096d884df6d5194ea5463b6f6e</code>'+
+      '<span style="display:block;margin-top:5px;color:var(--dim);font-size:11px">（USDC/USDT ETH链）</span></div></div>'});
   };
   btn.onclick=function(e){
     if(e&&e.stopPropagation)e.stopPropagation();
