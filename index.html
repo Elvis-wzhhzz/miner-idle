@@ -8486,9 +8486,10 @@ function useRedeemCode(){
   if(!box)return;
   var code=(box.value||'').trim();
   if(!code){if(msg)msg.innerHTML='<span style="color:#ff5c5c">⚠️ 请输入兑换码</span>';return;}
-  // V15.3 ① 官方玩家码：MC1 前缀，走服务端验签
-  if(_redeemNorm(code).indexOf('MC1')===0){ redeemOfficial(code,box,msg); return; }
-  // V15.3 ② 开发验证码：先弹密码框，通过后由 _execRedeem 执行
+  // 官方码兼容入口：MC1 为历史签名载荷码，MC2 为新随机登记码；统一走 redeem_code RPC。
+  var normalized=_redeemNorm(code);
+  if(normalized.indexOf('MC1')===0||normalized.indexOf('MC2')===0){ redeemOfficial(code,box,msg); return; }
+  // 开发验证码保留原有路径：先弹密码框，通过后由 _execRedeem 执行。
   if(_isCheatCode(code)){ _askCheatPwd(code,box,msg); return; }
   if(msg)msg.innerHTML='<span style="color:#ff5c5c">❌ 兑换码无效</span>';
 }
@@ -8544,6 +8545,8 @@ function applyRedeemBenefit(ben){
   var uni=Math.max(0,Math.min(255,Math.floor(+ben.unique||0)));
   /* V16：星酌邀约（服务端 V2 载荷保留字节 [26]）· 旧码该字段为 0，行为不变 */
   var inv=Math.max(0,Math.min(255,Math.floor(+ben.invite||0)));
+  /* V16.6 V3：瞬光珀载荷位于 [27..28]，由服务端作为 ben.momentAmber 返回；旧码默认为0。 */
+  var amber=Math.max(0,Math.min(65535,Math.floor(+ben.momentAmber||0)));
   if(gold>0){ state.gold+=gold;state.totalGold+=gold;state.runGold+=gold;parts.push('金币 +'+fmt(gold)); }
   if(ore>0){ state.ore+=ore;state.totalOre+=ore;parts.push('矿石 +'+fmt(ore)); }
   if(gemOre>0){ var _g=gemState();_g.ore=(_g.ore||0)+gemOre;_g.oreTotal=(_g.oreTotal||0)+gemOre;parts.push('矿渣原石 +'+fmt(gemOre)); }
@@ -8551,6 +8554,7 @@ function applyRedeemBenefit(ben){
   for(i=0;i<art;i++){ var a=grantRarityItem('artifact');parts.push('至宝「'+a.it.name+'」'); }
   for(i=0;i<uni;i++){ var u=grantRarityItem('unique');parts.push('无上「'+u.it.name+'」'); }
   if(inv>0){ var _w=wildState();_w.invites=(Number(_w.invites)||0)+inv;parts.push('星酌邀约 ×'+inv); }
+  if(amber>0){ state.momentAmber=(Number(state.momentAmber)||0)+amber;parts.push('瞬光珀 ×'+amber); }
   try{ gemHeadKey='';gemBagKey=''; }catch(e){}
   try{ gemCrushExit(); }catch(e){}   /* V15.7.3：切页退出敲碎模式 */
   if(!parts.length)parts.push('空福利');
