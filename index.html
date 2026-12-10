@@ -1843,7 +1843,7 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 .tower-reward-tier.locked small,.tower-reward-tier.locked em{color:#827865;}
 .tower-reward-footnote{margin-top:10px;padding:8px 10px;border-left:2px solid #b9904a;background:rgba(214,168,75,.07);color:#bba987;font-size:10px;line-height:1.55;}
 @media(max-width:600px){.amber-action-card{min-height:125px}.tower-reward-hero strong{font-size:17px}.tower-reward-numbers b{font-size:13px}}
-
+</style>
 <style id="boneMarketStyles">
 .bone-market{color:var(--text);font-size:12px;line-height:1.65;max-height:min(72vh,780px);overflow:auto;padding:2px 1px 8px;}
 .bone-tabs{display:flex;gap:7px;position:sticky;top:0;z-index:4;padding:5px 0 9px;background:var(--panel);}
@@ -2027,8 +2027,6 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 .bone-recent-event .bone-trade-icon{width:20px;height:20px;}
 .bone-recent-bargain{padding:5px 0;border-bottom:1px dashed rgba(190,158,105,.18);}
 .bone-recent-bargain>small{display:block;color:var(--gold);font-size:9px;margin-bottom:3px;}
-
-</style>
 
 </style>
 <!-- v12.3 Supabase SDK · 云端存档——UMD bundle 直接内联，不依赖外网 CDN。
@@ -2806,10 +2804,10 @@ function setBtn(btn,main,sub){
     }
     btn._bm=m;btn._bs=s;
   }
-  if(m){if(m.textContent!==main)m.textContent=main;}
-  else if(btn.innerHTML!==main+(sub?' '+sub:''))btn.innerHTML=main+(sub?'<small>'+sub+'</small>':''); // 极端兜底 · 理论上不再触发
+  if(m){var _mh=escWithNumSup(main);if(m.innerHTML!==_mh)m.innerHTML=_mh;}
+  else if(btn.innerHTML!==escWithNumSup(main)+(sub?' <small>'+escWithNumSup(sub)+'</small>':''))btn.innerHTML=escWithNumSup(main)+(sub?'<small>'+escWithNumSup(sub)+'</small>':''); // 极端兜底 · 理论上不再触发
   if(sub!==undefined&&s){
-    if(s.textContent!==sub)s.textContent=sub;
+    var _sh=escWithNumSup(sub);if(s.innerHTML!==_sh)s.innerHTML=_sh;
     var _d=sub?'':'none';          // 空副文本不再占位 · 旧版留空节点撑高按钮
     if(s.style.display!==_d)s.style.display=_d;
   }
@@ -4538,7 +4536,7 @@ function gapLocked(id){
 /* ================= 状态 ================= */
 function defaultState(){
   return {
-    v:SAVE_V,ver:GAME_VER,_timeBaseV:1,marketSeq:0,marketFreshStartSeq:0, // V16.7：市场资产版本号与新档结算边界
+    v:SAVE_V,ver:GAME_VER,_timeBaseV:1,marketSeq:0,marketFreshStartSeq:0,marketTradeCooldownUntil:0, // V16.8：市集重置冷却必须进入顶层白名单
     gold:50,ore:0,momentAmber:0,
     totalOre:0,totalGold:0,runGold:0,
     depth:1,maxDepth:1,
@@ -5035,9 +5033,12 @@ function betPrice(reward,p,side){
 /* 新版金币预言：生成时保存基准比例、偏离度 H 和实际比例 s；等待期间只随当前余额刷新注金。 */
 function configureGoldProphecy(proph){
   if(!proph||!proph.reward||proph.reward.type!=='gold')return proph;
-  var H=(Math.max(0,Number(state.gold)||0))/(Math.max(Number(derived&&derived.goldPerSec)||0,1)*3600);
+  // 单局注金以预言生成瞬间的金币余额为固定基数，等待期间不随余额变化。
+  var baseGold=Math.max(0,Number(state.gold)||0);
+  var H=baseGold/(Math.max(Number(derived&&derived.goldPerSec)||0,1)*3600);
   var s0=rand(0.20,0.45);
   var K=1+0.7*Math.max(0,Math.log10(H/5));
+  proph.goldStakeBaseGold=baseGold;
   proph.goldStakeH=H;
   proph.goldStakeBaseRatio=s0;
   proph.goldStakeRatio=Math.min(0.95,s0*K);
@@ -5046,14 +5047,23 @@ function configureGoldProphecy(proph){
 }
 function isDynamicGoldProphecy(proph){return !!(proph&&proph.reward&&proph.reward.type==='gold'&&Number.isFinite(Number(proph.goldStakeRatio))&&Number(proph.goldStakeRatio)>0);}
 function goldPropStake(proph,balance){
-  var gold=Math.max(0,Number(balance===undefined?state.gold:balance)||0),ratio=Number(proph&&proph.goldStakeRatio);
+  var saved=Number(proph&&proph.goldStakeBaseGold);
+  if(!Number.isFinite(saved)&&proph){
+    // 兼容更新前已经生成、仍在等待下注的旧金币预言：首次读取时锁定一次基数。
+    saved=Math.max(0,Number(balance===undefined?state.gold:balance)||0);
+    proph.goldStakeBaseGold=saved;
+  }
+  var gold=Number.isFinite(saved)?Math.max(0,saved):Math.max(0,Number(balance===undefined?state.gold:balance)||0);
+  var ratio=Number(proph&&proph.goldStakeRatio);
   if(!(ratio>0))return Math.max(1,Math.floor(gold*0.5));
   return Math.max(1,Math.floor(gold*ratio));
 }
 function goldPropWinAmt(stake,p,side){
   var chance=side==='yes'?Number(p):1-Number(p);
   if(!(chance>0))return Math.max(1,Math.floor(Number(stake)||1));
-  return Math.max(1,Math.floor(Number(stake)/chance));
+  var raw=(Number(stake)||1)/chance;
+  var tolerance=Math.min(1e-6,raw*1e-12);
+  return Math.max(1,Math.floor(raw+tolerance));
 }
 /* 预言生成核心 · 不含奖励/锁/落库——普通预言与串关预言共用：
  * 部位 / 套装 / 稀有度三类，约半数为"xx或xx"双选项 · 概率取两者之和。
@@ -8241,7 +8251,7 @@ function showKiPoemModal(){
  * 关键：playtime 全程单调累计，是整份主存档的唯一裁决依据。云端、保底档、本机缓冲只比较时长，
  * 较长者完整胜出；不同存档之间禁止合并任何字段，返璞归真不会改变累计在线时长。 */
 function doKiReset(keepIdx){
-  if(typeof wildIsAway==='function'&&(wildIsAway()||(typeof wildTowerIsComa==='function'&&wildTowerIsComa()))){toast('💫 探险者仍在昏迷休养或正在探险','#ffb020','恢复满血并结束探险后才能返璞归真。');return;}
+  if(typeof wildIsAway==='function'&&(wildIsAway()||(typeof wildTowerIsComa==='function'&&wildTowerIsComa()))){toast('💫 探险者仍在昏迷休养或正在探险','#ffb020','恢复满血并结束探险后才能返璞归真。');return false;}
   var _o=state;
   var _invitePendingAtReset=0,_inviteTotalAtReset=0;
   var keepGem=null,keepAuto=!!(_o.gem&&_o.gem.auto);
@@ -8872,7 +8882,7 @@ function normalizeStateAfterMigration(s){
   /* P1-4：旧档里的截止时间戳是"本机时钟"口径，按服务器偏移平移一次；
    * _timeBaseV 防止重复平移。新档 defaultState 已带 _timeBaseV:1。 */
   if(_serverOffset&&s._timeBaseV===undefined){
-    ['lastSeen','prestigeCdUntil'].forEach(function(k){
+    ['lastSeen','prestigeCdUntil','marketTradeCooldownUntil'].forEach(function(k){
       if(typeof s[k]==='number'&&s[k]>0)s[k]+=_serverOffset;
     });
     if(s.sing&&typeof s.sing==='object')['rollAt','marsUntil','tomatoUntil'].forEach(function(k){
@@ -10170,7 +10180,7 @@ function crewCells(){
 function renderCrew(){
   var md=derived.miners;
   $('crewSlots').textContent=md.total+' / '+MINER_SLOTS+' 格';
-  $('crewPower').textContent='产出效率 ×'+md.power.toFixed(md.power<10?2:1)+' · 最高 Lv.'+md.maxLv+' / 上限 Lv.'+minerLevelCap();
+  $('crewPower').textContent='产出效率 ×'+(md.power>=1e8?fmtText(md.power):md.power.toFixed(md.power<10?2:1))+' · 最高 Lv.'+md.maxLv+' / 上限 Lv.'+minerLevelCap();
   var cells=crewCells();
   var key=cells.map(function(c){return c.lv+':'+c.id;}).join(',')+'|'+crewSel;
   var rebuild=key!==renderedCrewKey;
@@ -10325,7 +10335,7 @@ function spawnFloat(text,color,isCrit){
   var st=$('stage');
   var d=document.createElement('div');
   d.className='float'+(isCrit?' crit':'');
-  d.textContent=text;
+  d.innerHTML=escWithNumSup(text);
   d.style.left=rand(20,80)+'%';
   d.style.bottom=rand(60,110)+'px';
   if(color)d.style.color=color;
@@ -10400,7 +10410,7 @@ function renderShop(){
       :u.id==='crit'?('当前暴击率 '+fmtPct(derived.critChance*100)+' · 训练 +'+(3*lv)+'%')
       :u.id==='critdmg'?('当前暴击伤害 ×'+derived.critMult.toFixed(2))
       :('当前幸运：'+fmt(derived.luck));
-    e.desc.textContent=u.desc+' · '+cur+'';
+    e.desc.innerHTML=escWithNumSup(u.desc+' · '+cur);
     var maxed=upMaxed(u,lv);
     var preOK=!u.prereq||u.prereq(lv+1);
     var gapOK=!gapLocked(u.id);
@@ -10761,7 +10771,7 @@ function renderEquip(force){
     fh+='<div class="feed-item bd-'+f.rarity+'"><span class="fi-icon">'+f.icon+'</span>'+
         '<span><span class="fi-name r-'+f.rarity+'">'+esc(f.name)+'</span><br>'+
         '<span class="fi-stat">'+esc(f.statText)+'</span></span>'+
-        '<span class="fi-tag">'+esc(f.tag)+'</span></div>';
+        '<span class="fi-tag">'+escWithNumSup(f.tag)+'</span></div>';
   });
   $('dropFeed').innerHTML=fh;
   renderBagSlot();
@@ -10797,7 +10807,7 @@ function renderBagSlot(){
   var tip='购买 +1 永久背包格 · 当前 '+base+' → '+(base+1)+' 格 · 总背包 '+equipBagSize()+' 格\n下次价格 = 本次 ×10\n普通转生时背包保留容量同步 +1';
   if(state.gold<c){
     setBtn(btn,'',fmt(c));btn.disabled=true;
-    tip+='\n金币不足 · 还需 '+fmt(c-state.gold)+'';
+    tip+='\n金币不足 · 还需 '+fmtText(c-state.gold)+'';
   }else{
     setBtn(btn,'',fmt(c));btn.disabled=false;
   }
@@ -11081,16 +11091,16 @@ function renderBet(force){
         return _mk(t,n);
       }).join('或');
       var res;
-      if(x.shield)res='🛡️ 连胜盾生效 · '+(x.side==='yes'?'是':'否')+'「'+label+'」赌错被抵消'+(x.parlay?'串关资格保留':' · 注金 '+esc(fmtText(x.price||0))+' 已返还');
+      if(x.shield)res='🛡️ 连胜盾生效 · '+(x.side==='yes'?'是':'否')+'「'+label+'」赌错被抵消'+(x.parlay?'串关资格保留':' · 注金 '+fmt(x.price||0)+' 已返还');
       else if(x.win===null)res='➖ 未参赌 · 预言「'+label+'」'+(x.truth?'应验':'落空');
-      else res=(x.win?'✅ 押中':'❌ 押错')+' · '+(x.side==='yes'?'是':'否')+'「'+label+'」→ '+(x.win?esc(x.reward):'损失 '+esc(fmtText(x.price)));
+      else res=(x.win?'✅ 押中':'❌ 押错')+' · '+(x.side==='yes'?'是':'否')+'「'+label+'」→ '+(x.win?escWithNumSup(x.reward):'损失 '+fmt(x.price));
       if(x.parlay)res='🔥 '+res;
       /* V15.2.6：不再对整串 esc —— 会把上面固定的彩色 span 打成字面文本 */
       h+='<div class="hrow"><span>'+res+'</span></div>';
     });
     h+='</div>';
   }
-  h+='<div class="bet-mood" style="border-style:dashed">💡 每次爆装后必出预言，猜中奖励三选一 · 金币 / 矿工 / 维度 +1。金币局按当前金币余额的一定比例统一注金，是/否两侧使用同一注金，奖金分别按对应胜率倒算；余额相对挂机产出越高，注金比例越高，最高为 95%。矿工 / 维度奖励仍按矿工售价 / 升级成本定价。金币奖励进入背包时，累计金币与本轮声望基数按扣除本注后的净收益记录。连对 3 次心情愉悦，连错 3 次暴怒；换层赌局作废、退还 80% 注金（扣 20% 手续费）；转生/飞升赌局作废，注金不退。<br>🔥 <b>串关</b>：猜中金币局后，基础奖金转入奖池——选"是"以奖池为注押下一件装备，赌错血本无归；选"否"或超时未决断则自动落袋。最多连续进行 6 轮，第 6 轮猜中后自动落袋。紫水晶加成只在最终落袋时结算，不改变下注金额。第 3 轮起每题奖励 +10%。预言上方的细条是下注窗口：从右向左缩减，缩完挖出下一件装备。</div>';
+  h+='<div class="bet-mood" style="border-style:dashed">💡 每次爆装后必出预言，猜中奖励三选一 · 金币 / 矿工 / 维度 +1。金币局在生成预言时，以当时金币余额为基数，按对应比例锁定本局注金；等待下注期间注金与两侧奖金均保持不变，是/否两侧使用同一注金，奖金分别按对应胜率倒算；生成时余额相对挂机产出越高，注金比例越高，最高为 95%。矿工 / 维度奖励仍按矿工售价 / 升级成本定价。金币奖励进入背包时，累计金币与本轮声望基数按扣除本注后的净收益记录。连对 3 次心情愉悦，连错 3 次暴怒；换层赌局作废、退还 80% 注金（扣 20% 手续费）；转生/飞升赌局作废，注金不退。<br>🔥 <b>串关</b>：猜中金币局后，基础奖金转入奖池——选"是"以奖池为注押下一件装备，赌错血本无归；选"否"或超时未决断则自动落袋。串关可持续进行，猜中后可继续加注或主动落袋。紫水晶加成只在最终落袋时结算，不改变下注金额。第 3 轮起每题奖励 +10%。预言上方的细条是下注窗口：从右向左缩减，缩完挖出下一件装备。</div>';
   el.innerHTML=h;
 }
 /* v11.2：下注窗口倒计时条数据——总时长取自未决状态诞生时的爆装冷却
@@ -11101,8 +11111,7 @@ function betWindow(){
   var total=betWinTotal>0?betWinTotal:Math.max(state.dropCd,PARLAY_BAR_MIN);
   return [total,state.dropCd>0?state.dropCd:0];
 }
-/* 价格实时刷新 · 不重建 DOM，避免点击丢失：注金 = 收益×概率；金币不足的方向置灰；
- * v11.2：顺带刷新下注窗口倒计时条宽度 · 串关按钮金额为静态倒算值，无需刷新 */
+/* 静态单局注金：只刷新下注窗口倒计时；本局注金和奖金在预言生成时锁定，不随余额变化。 */
 function updateBetLive(){
   var bar=$('betWinBar');
   if(bar){
@@ -11767,7 +11776,8 @@ var WILD_SINGULARITY_DROP=[
  {key:'clone',name:'克隆药水',cost:1},{key:'inspire',name:'灵光乍现',cost:1},{key:'mars',name:'火星四溅',cost:1},
  {key:'tomato',name:'番茄炒蛋',cost:5},{key:'shield',name:'必须信',cost:2},{key:'supreme',name:'至高无上',cost:9},
  {key:'cdReset',name:'立马转生',cost:2},{key:'craftsman',name:'大国工匠',cost:3},{key:'dye',name:'天然色料',cost:1},
- {key:'double',name:'倍倍加',cost:1},{key:'amulet',name:'护身符',cost:8},{key:'revival',name:'复生石',cost:6},{key:'satellite',name:'卫星电话',cost:1}
+ {key:'double',name:'倍倍加',cost:1},{key:'amulet',name:'护身符',cost:8},{key:'revival',name:'复生石',cost:6},{key:'satellite',name:'卫星电话',cost:1},
+ {key:'needle',name:'针线包',cost:1},{key:'wisdomScroll',name:'灵言札录',cost:1,dynamicCost:true}
 ];
 var WILD_JUNK_RECIPES=[{"key":"red","color":"红色","stone":"ruby","stoneLabel":"永耀红宝石","finalName":"烈焰喷涂跑车","icon":"🏎️","description":"一辆把每次红灯都当作发车信号的烈焰跑车。","parts":[{"id":"junk_red_01","rarity":"normal","shortName":"轮胎","name":"一组被三位前车主轮流用来练漂移、只剩半圈胎纹的旧轮胎","icon":"🛞"},{"id":"junk_red_02","rarity":"rare","shortName":"钢板","name":"一块背面印着美国总统签名、正面却写着“此面朝上”的流线型钢板","icon":"🧱"},{"id":"junk_red_03","rarity":"epic","shortName":"真皮座椅","name":"一套前任车主每次堵车都会亲笔写情书的酒红色真皮座椅","icon":"💺"},{"id":"junk_red_04","rarity":"legend","shortName":"V8发动机","name":"一台每次启动都会先播天气预报、再咆哮的V8发动机","icon":"⚙️"},{"id":"junk_red_05","rarity":"artifact","shortName":"红色喷漆","name":"一罐摇起来会发出铃铛声音、据说喷一次能跑出火焰尾迹的红色喷漆","icon":"🧯"}]},{"key":"green","color":"绿色","stone":"emerald","stoneLabel":"永耀绿宝石","finalName":"永续温室移动城堡","icon":"🏰","description":"一座能自己迁徙、永远有春天的温室城堡。","parts":[{"id":"junk_green_01","rarity":"normal","shortName":"温室种子","name":"一包被园丁误认成早餐麦片、据说永远不会睡醒的温室种子","icon":"🌱"},{"id":"junk_green_02","rarity":"rare","shortName":"弧形玻璃","name":"一块下雨时会把雨滴排成彩虹、擦拭后还会唱歌的弧形温室玻璃","icon":"🪟"},{"id":"junk_green_03","rarity":"epic","shortName":"营养土","name":"一袋每晚都会讲睡前故事、听完能让盆栽长高一厘米的营养土","icon":"🪴"},{"id":"junk_green_04","rarity":"legend","shortName":"灌溉核心","name":"一枚能在主人睡着时自动给所有植物道晚安的自循环灌溉核心","icon":"💧"},{"id":"junk_green_05","rarity":"artifact","shortName":"翡翠能源芯片","name":"一枚刻着古老叶脉、在黑暗中会缓慢呼吸的绿色永续能源芯片","icon":"🟢"}]},{"key":"blue","color":"蓝色","stone":"sapphire","stoneLabel":"永耀蓝宝石","finalName":"深海蓝鲸级私人潜航器","icon":"🚤","description":"一艘能听懂鲸歌、可潜入最深海沟的私人潜航器。","parts":[{"id":"junk_blue_01","rarity":"normal","shortName":"潜航舱门","name":"一扇被海水泡得吱呀作响、关门时总会夹住船长帽子的潜航舱门","icon":"🚪"},{"id":"junk_blue_02","rarity":"rare","shortName":"钛合金外壳","name":"一片被海鸥当作镜子、表面刻着“深海禁止自拍”的钛合金外壳","icon":"🛡️"},{"id":"junk_blue_03","rarity":"epic","shortName":"声呐阵列","name":"一套用传说中的海怪胡须缠绕、能听见鱼群打嗝的声呐阵列","icon":"📡"},{"id":"junk_blue_04","rarity":"legend","shortName":"核动力泵","name":"一台会在每次启动前预测海沟梦话、运行时发出鲸鸣的核动力泵","icon":"🔋"},{"id":"junk_blue_05","rarity":"artifact","shortName":"冰川蓝涂层","name":"一罐从万年冰川梦境中提炼、涂上后能让潜航器隐入海雾的冰川蓝涂层","icon":"🧊"}]},{"key":"yellow","color":"黄色","stone":"topaz","stoneLabel":"永耀黄宝石","finalName":"日轮黄金永动机","icon":"☀️","description":"一台只要阳光照到就会继续转动的黄金机械。","parts":[{"id":"junk_yellow_01","rarity":"normal","shortName":"沙漏齿轮","name":"一枚被时间管理员退回、因为总想把最后一秒再转一圈的沙漏齿轮","icon":"⌛"},{"id":"junk_yellow_02","rarity":"rare","shortName":"黄铜飞轮","name":"一只无论放在哪里都会偷偷转向正午方向的黄铜飞轮","icon":"🟡"},{"id":"junk_yellow_03","rarity":"epic","shortName":"永动润滑油","name":"一瓶标签写着“永动机勿拆”、开盖后会自己滚回架子的润滑油","icon":"🛢️"},{"id":"junk_yellow_04","rarity":"legend","shortName":"光热核心","name":"一枚会把路过的发条全部吸进去、随后吐出暖洋洋阳光的光热转换核心","icon":"🔆"},{"id":"junk_yellow_05","rarity":"artifact","shortName":"太阳金漆","name":"一管涂上后会在午夜发热、瓶口始终朝向太阳的太阳金漆","icon":"🌞"}]},{"key":"purple","color":"紫色","stone":"amethyst","stoneLabel":"永耀紫水晶","finalName":"紫雾全息梦境剧场","icon":"🎭","description":"一座能将观众梦境变成舞台的紫雾剧场。","parts":[{"id":"junk_purple_01","rarity":"normal","shortName":"旧电影票","name":"一张观众散场后仍会自动播放下一场梦境的旧电影票","icon":"🎟️"},{"id":"junk_purple_02","rarity":"rare","shortName":"棱镜幕布","name":"一幅只投影不存在演员、每次落幕都会鼓掌的棱镜幕布","icon":"🎞️"},{"id":"junk_purple_03","rarity":"epic","shortName":"紫水晶音轨","name":"一卷封存着数百名观众梦呓、播放时会让人忘记自己坐在哪里的紫水晶音轨","icon":"🎼"},{"id":"junk_purple_04","rarity":"legend","shortName":"全息主机","name":"一台会给每段梦境分配座位、还坚持检票的全息主机","icon":"🖥️"},{"id":"junk_purple_05","rarity":"artifact","shortName":"梦境核心","name":"一枚每到午夜就微微发烫、能把想象变成舞台灯光的紫色梦境核心","icon":"🔮"}]},{"key":"black","color":"黑色","stone":"obsidian","stoneLabel":"永耀黑曜石","finalName":"无声宇宙时空观测站","icon":"🛰️","description":"一座能够观察时间边界、却从不发出声音的观测站。","parts":[{"id":"junk_black_01","rarity":"normal","shortName":"月球螺丝","name":"一枚被月球维修队以“尺寸不合适”为由退回的月球螺丝","icon":"🔩"},{"id":"junk_black_02","rarity":"rare","shortName":"隔热钢板","name":"一块印着明日天气预报、背面却标注昨日日期的隔热钢板","icon":"🛠️"},{"id":"junk_black_03","rarity":"epic","shortName":"沉默黑匣子","name":"一个里面装着整整三秒钟沉默、打开时连回声都会请假的黑匣子","icon":"📦"},{"id":"junk_black_04","rarity":"legend","shortName":"引力透镜","name":"一枚能看见昨天、偶尔把明天折叠成纸飞机的引力透镜","icon":"🪞"},{"id":"junk_black_05","rarity":"artifact","shortName":"时空核心","name":"一枚吸收光线后会轻声说出星体名字、从不重复的黑曜时空核心","icon":"⚫"}]}];
 var WILD_JUNK_FILLERS={"normal":[["纸杯","一个曾被矿洞门卫授予“年度最佳空杯奖”的纸杯","🥤"],["橡果","一颗坚称自己是整片森林董事长的橡果","🌰"],["鱼骨","一根被海鸥写上辞职信、从此不再属于任何鱼的鱼骨","🐟"],["断钥匙","一把能打开所有抽屉、唯独打不开自己命运的断钥匙","🗝️"],["瓶盖","一枚自称封印过海怪、实际只封过汽水瓶的瓶盖","🧢"],["船票","一张目的地写着“随缘”、有效期比船还长的旧船票","🎫"],["筷子","一根被另一根筷子单方面拉黑的孤独筷子","🥢"],["螺丝","一颗坚信自己曾经固定过月亮的松动螺丝","🔩"],["纽扣","一枚离开大衣后仍坚持每天六点起床的纽扣","🔘"],["树枝","一根自称能指挥鸟群、实际连蚂蚁都不听的树枝","🪵"],["海螺","一只总在播放昨天潮汐天气预报的海螺","🐚"],["旧手套","一只只愿意和左手交朋友的旧手套","🧤"],["橡皮","一块把自己擦到只剩“存在感”的橡皮","🧽"],["蜡烛","一根坚持要在太阳底下值夜班的蜡烛","🕯️"],["茶包","一包声称泡出来能预言未来、实际只会变淡的茶包","🍵"],["弹珠","一颗每次滚动都想起自己错过奥运会的弹珠","🔮"],["邮票","一张贴在信封上却拒绝前往任何地址的邮票","✉️"],["尺子","一把刻度从“差不多”开始、到“随便吧”结束的尺子","📏"],["磁铁","一块只能吸引坏运气、对铁钉毫无兴趣的磁铁","🧲"],["羽毛","一根总说自己来自凤凰、却找不到亲子鉴定的羽毛","🪶"],["鞋带","一根打结后自称获得了人生方向的鞋带","👟"],["粉笔","半截写下“此处有宝藏”后就再也写不出字的粉笔","🖍️"],["骰子","一颗每次都想掷出第七面的六面骰子","🎲"],["木勺","一把被汤勺协会开除、原因是太会讲冷笑话的木勺","🥄"],["烟花棒","一根点燃后只愿意发出一声叹息的烟花棒","🎇"],["口香糖","一片被嚼到失去梦想、却仍坚持保持弹性的口香糖","🍬"],["塑料鸭","一只拒绝下水、坚持申请飞行执照的塑料鸭","🦆"],["发条","一根拧紧后会播放起床铃、但永远不起床的发条","🌀"],["碎镜片","一小片坚信自己能照见完整人生的碎镜片","🪞"],["糖纸","一张包过传说糖果、现在只剩包装自尊的糖纸","🍭"],["空电池","一节电量为零却仍显示百分之百信心的空电池","🔋"],["地图角","一角指向宝藏、但地图其余部分已离职的地图角","🗺️"],["泡泡糖","一片吹出的泡泡比本人更有社交能力的泡泡糖","🫧"],["旧铃铛","一只只在没人听见时才认真响的旧铃铛","🔔"],["饼干屑","一粒被饼干家族除名、仍坚持寻找组织的饼干屑","🍪"],["标签","一张写着“重要物品”的标签，却找不到它要贴的东西","🏷️"],["别针","一枚每天都想给自己别个奖章的别针","📎"],["纸皇冠","一顶被蚂蚁国王退货、理由是尺寸太有野心的纸皇冠","👑"],["断耳机","一只只播放左声道回忆的断耳机","🎧"],["沙漏盖","一个能把沙漏盖住、却无法让时间暂停的沙漏盖","⌛"],["迷你风扇","一台风力只够吹动自己说明书的迷你风扇","🪭"],["不锈钢叉","一把坚持用三根叉齿参加四人聚餐的不锈钢叉","🍴"],["过期徽章","一枚获奖年份比颁奖典礼还早的过期徽章","🏅"],["空墨盒","一只在签名会上用完墨水后仍坚持排队的空墨盒","🖋️"]],"rare":[["指南针","一枚只在迷路时指向最近甜品店的指南针","🧭"],["望远镜","一架看遍星河却始终对焦不到自己眼前的望远镜","🔭"],["潜水镜","一副能看见海底昨天、看不清今日余额的潜水镜","🤿"],["铜制怀表","一只每逢周一都会慢三小时、周五准时下班的铜制怀表","⌚"],["古董留声机","一台只播放观众鼓掌声、从不播放唱片的古董留声机","📻"],["海盗罗盘","一枚把所有方向都标成“船长说了算”的海盗罗盘","🧭"],["树脂琥珀","一块封存着一只正在打哈欠的史前蚊子的树脂琥珀","🟠"],["银质餐叉","一把据说参加过海底国宴、回来后拒绝碰沙拉的银质餐叉","🍴"],["水晶烟灰缸","一只从未有人抽烟、却每天都在收集叹息的水晶烟灰缸","💎"],["旅行打字机","一台打出来的每封信都寄给十年后的自己的旅行打字机","⌨️"],["老式照相机","一台只能拍出拍摄者童年滤镜的老式照相机","📷"],["黄铜门牌","一块刻着“下一站奇迹”、却挂在厕所门上的黄铜门牌","🚪"],["观星地图","一张标记了十二个不存在星座、还附赠停车路线的观星地图","🌌"],["潜艇茶壶","一把每次倒水都会模拟潜艇下潜声的潜艇茶壶","🫖"],["鲸歌唱片","一张需要在水下播放、才能听见鲸鱼跑调的鲸歌唱片","💿"],["古树年轮片","一片能读出树木心情、却只显示“今天不想上班”的年轮片","🌳"],["月光灯罩","一只只在阴天发亮、晴天坚持休假的月光灯罩","🌙"],["失落奖杯","一座颁给“最会把事情搞复杂”的失落奖杯","🏆"],["海底邮筒","一个只接收贝壳、拒收信件的海底邮筒","📮"],["风暴玻璃球","一颗天气永远停在周末、外面却总在下雨的风暴玻璃球","🔮"],["雕花木盒","一个每次打开都会播放开箱掌声的雕花木盒","🪵"],["旧式打孔器","一台给空气打孔、并认真出具检验报告的旧式打孔器","🕳️"],["珊瑚胸针","一枚被海底贵族遗失、至今仍在等舞伴的珊瑚胸针","🪸"],["云纹瓷盘","一只盛过一片云、洗完后仍拒绝盛饭的云纹瓷盘","🍽️"]],"epic":[["机械怀炉","一只会在寒冷时讲热血故事、讲到一半就过热的机械怀炉","🔥"],["深海留声机","一台能播放千米海沟回声、但每次都把结尾剪掉的深海留声机","📀"],["星尘沙漏","一只装着流星尾巴、翻转后会让人忘记刚才要做什么的星尘沙漏","⌛"],["会梦见火山的石像","一尊每天晚上都会梦见自己喷发、早上却满脸无辜的石像","🗿"],["鲸骨提琴","一把拉响后整片海域都会安静三秒的鲸骨提琴","🎻"],["永不干涸墨水","一瓶写完情书后仍会自己补充、但只写得出“你好”的墨水","🖋️"],["古树心脏标本","一枚仍在缓慢跳动、坚持申请退休的古树心脏标本","💚"],["雷暴收音机","一台只在雷雨天收到外星人点歌请求的收音机","📻"],["时间旅行雨伞","一把打开后能躲过昨天的雨、却躲不过今天账单的雨伞","☂️"],["隐形船锚","一只沉入海底后连自己都找不到的隐形船锚","⚓"],["梦境放映机","一台会把观众午睡内容剪成史诗大片的梦境放映机","🎥"],["极光织布机","一台用北极光织围巾、每织一圈就打一个喷嚏的织布机","🧶"],["陨石咖啡磨","一台磨出来的咖啡会短暂发出宇宙背景音乐的陨石咖啡磨","☕"],["迷雾记忆瓶","一只装着陌生人童年记忆、打开后会闻到海风的迷雾记忆瓶","🧪"]],"legend":[["会预言的怀表","一只只会准确预言“你很快会看时间”的皇家怀表","⌚"],["龙息暖炉","一座曾为巨龙热过午餐、至今仍拒绝熄火的龙息暖炉","🐉"],["第七码头船钟","一口只在不存在的第七码头准时敲响的深海船钟","🛎️"],["彗星织机","一台用彗星尾迹编织围巾、每次落梭都会改变星图的织机","☄️"]]};
@@ -11780,7 +11790,26 @@ function wildJunkLayoutHash(id){var h=2166136261,s=String(id||'');for(var i=0;i<
 // 固定的伪随机位置：每种稀有度独立洗牌，重开图鉴或读取存档都不会改变位置，也不暴露配方顺序。
 var WILD_JUNK_DISPLAY_ITEMS={};WILD_JUNK_RARITY_ORDER.forEach(function(r){WILD_JUNK_DISPLAY_ITEMS[r]=WILD_JUNK_ITEMS.filter(function(x){return x.rarity===r;}).slice().sort(function(a,b){return wildJunkLayoutHash(a.id)-wildJunkLayoutHash(b.id)||a.id.localeCompare(b.id);});});
 var WILD_JUNK_RELIC_LOOKUP={};WILD_JUNK_RECIPES.forEach(function(r){WILD_JUNK_RELIC_LOOKUP[r.key]=r;});
-function wildPickSingularityDrop(trip){var total=0,weights=WILD_SINGULARITY_DROP.map(function(x){var w=1/Math.max(1,x.cost);total+=w;return w;}),r=Math.random()*total;for(var i=0;i<WILD_SINGULARITY_DROP.length;i++){r-=weights[i];if(r<=0){var x=WILD_SINGULARITY_DROP[i];trip.lootSing.push({key:x.key,name:x.name,rarity:(x.key==='amulet'||x.key==='revival')?'artifact':'normal',obtainedAt:++trip.lootSeq});wildState().stats.loot++;wildLog('🌟 发现奇点商品：'+x.name+'。','good');wildLogCarryDiscardChanges(trip);return x;}}}
+function wildSingularityDropCost(item){
+ var key=item&&item.key;
+ // 灵言札录售价随六项研习最低等级实时变化，抽取权重使用本次掉落判定瞬间的价格。
+ if(key==='wisdomScroll')return Math.max(1,Number(singItemCost('wisdomScroll'))||1);
+ if(key==='needle')return Math.max(1,Number(singItemCost('needle'))||1);
+ return Math.max(1,Number(item&&item.cost)||1);
+}
+function wildPickSingularityDrop(trip){
+ var total=0,weights=WILD_SINGULARITY_DROP.map(function(x){var cost=wildSingularityDropCost(x),w=1/cost;total+=w;return w;}),r=Math.random()*total;
+ for(var i=0;i<WILD_SINGULARITY_DROP.length;i++){
+   r-=weights[i];
+   if(r<=0){
+     var x=WILD_SINGULARITY_DROP[i],dropCost=wildSingularityDropCost(x);
+     trip.lootSing.push({key:x.key,name:x.name,rarity:(x.key==='amulet'||x.key==='revival')?'artifact':'normal',costAtDrop:dropCost,obtainedAt:++trip.lootSeq});
+     wildState().stats.loot++;
+     wildLog('🌟 发现奇点商品：'+x.name+'（当时售价 '+fmt(dropCost)+' 奇点值，按实时价格参与掉落权重）。','good');
+     wildLogCarryDiscardChanges(trip);return x;
+   }
+ }
+}
 function wildJunkItemById(id){return WILD_JUNK_ITEMS.find(function(x){return x.id===id;})||null;}
 function wildJunkTooltip(item){
  if(!item)return '';
@@ -13159,7 +13188,7 @@ function wildCarryMarkup(t){
  function item(text,key,tip){
    var cls='wild-carry-item'+(dropped[key]?' discarded':'');
    var title=tip?' data-wild-tip="'+esc(tip).replace(/\n/g,'&#10;')+'"':'';
-   return '<span class="'+cls+'"'+title+'>'+esc(text)+'</span>';
+   return '<span class="'+cls+'"'+title+'>'+escWithNumSup(text)+'</span>';
  }
  function empty(){return '<span class="wild-carry-empty">无</span>';}
  var col=(t.lootCollections||[]).map(function(c,i){var meta=WILD_COLLECTIONS.find(function(x){return x.id===c.id;})||WILD_HEARTS[c.id]||c;return item(c.name||meta.name||'陈列品','collection:'+(c.id||i)+':'+(c.obtainedAt||i),wildCollectionTip(meta));}).join('、')||empty();
@@ -13167,8 +13196,8 @@ function wildCarryMarkup(t){
  var sing=(t.lootSing||[]).map(function(x,i){return item(x.name||'奇点商品','sing:'+(x.key||i)+':'+(x.obtainedAt||i),'');}).join('、')||empty();
  var junk=(t.lootJunk||[]).map(function(x,i){var meta=wildJunkItemById(x.id)||x;return item(meta.shortName||x.shortName||'杂物','junk:'+(x.id||i)+':'+(x.obtainedAt||i),wildJunkTooltip(meta));}).join('、')||empty();
  var resDropped=!!dropped['resource:bundle'];
- var gold=item(fmt(t.gold),'resource:bundle','本趟累计金币');
- var ore=item(fmt(t.ore),'resource:bundle','本趟累计原石');
+ var gold=item(fmtText(t.gold),'resource:bundle','本趟累计金币');
+ var ore=item(fmtText(t.ore),'resource:bundle','本趟累计原石');
  return '<span class="wild-carry-group"><span class="wild-carry-label">陈列品</span> '+col+'</span><span class="wild-carry-sep">·</span><span class="wild-carry-group"><span class="wild-carry-label">消耗品</span> '+con+'</span><span class="wild-carry-sep">·</span><span class="wild-carry-group"><span class="wild-carry-label">奇点商品</span> '+sing+'</span><span class="wild-carry-sep">·</span><span class="wild-carry-group"><span class="wild-carry-label">杂物</span> '+junk+'</span><span class="wild-carry-sep">·</span><span class="wild-carry-group"><span class="wild-carry-label">原石</span> '+ore+'</span><span class="wild-carry-sep">·</span><span class="wild-carry-group"><span class="wild-carry-label">金币</span> '+gold+'</span>';
 }
 function wildActiveCollectionEffectsHTML(w){
@@ -13268,7 +13297,7 @@ function wildLogKey(x){return [Number(x&&x.t)||0,x&&x.kind||'',x&&x.text||'',Num
 var wildJunkLogPattern=null,wildJunkLogByName=null;
 function wildLogRichText(text,tone){
  text=String(text||'');
- var formatPlain=function(v){var z=esc(v);return tone?z.replace(/([+\-]?\d+(?:\.\d+)?%?)/g,'<b class="wild-log-number '+tone+'">$1</b>'):z;};
+ var formatPlain=function(v){var z=esc(v),supTokens=[];z=z.replace(/&lt;sup class=&quot;num-exp&quot;&gt;(\d+)&lt;\/sup&gt;/g,function(_,digits){var token='§NUMSUP'+String.fromCharCode(65+Math.floor(supTokens.length/26)%26)+String.fromCharCode(65+supTokens.length%26)+'§';supTokens.push({token:token,digits:digits});return token;});if(tone)z=z.replace(/([+\-]?\d+(?:\.\d+)?%?)/g,'<b class="wild-log-number '+tone+'">$1</b>');supTokens.forEach(function(x){z=z.replace(x.token,'<sup class="num-exp">'+x.digits+'</sup>');});return z;};
  if(!wildJunkLogPattern){
    wildJunkLogByName={};
    (WILD_JUNK_ITEMS||[]).forEach(function(item){if(item&&item.name)wildJunkLogByName[item.name]=item;});
@@ -13703,6 +13732,7 @@ async function marketLoadOlderMessages(){
 function marketEsc(s){return esc(String(s==null?'':s));}
 function marketName(){return Array.from(String(state.user||'矿工').trim()).slice(0,5).join('')||'矿工';}
 function marketCount(v){var n=Number(v)||0;return Math.max(0,Math.floor(n));}
+function marketQtyText(v){var n=marketCount(v);return n>=1e8?fmtText(n):String(n);}
 function marketGoldUnitOptionsHtml(){
   var h='<option value="1">个</option>';
   for(var power=1;power<=30;power++){
@@ -13944,7 +13974,7 @@ function marketSlotHtml(side,arr){
     var x=arr[i],rarity=x&&((x.data&&x.data.rarity)||x.rarity||(/rarity:unique/.test(String(x.id))?'unique':/rarity:artifact/.test(String(x.id))?'artifact':''));
     var rc=rarity==='unique'?' rarity-unique':rarity==='artifact'?' rarity-artifact':'';
     var tip=x?((rarity==='unique'?'无上':rarity==='artifact'?'至宝':'')+(x.detail?' · '+x.detail:'')):'';
-    h+='<div class="bone-slot-wrap"><button type="button" class="bone-slot'+(x?' filled':'')+rc+'" '+(x?'data-bone-tip="'+marketEsc(tip||x.label)+'"':'')+' data-market-pick="'+side+'" data-index="'+i+'">'+(x?'<span class="bone-slot-icon">'+marketEsc(x.icon||'🎁')+'</span><b>'+marketEsc(x.label)+'</b><small>×'+marketCount(x.qty)+'</small>':'<span class="bone-plus">＋</span><small>空槽位</small>')+'</button>'+(x?'<button type="button" class="bone-slot-clear" data-market-clear="'+side+'" data-index="'+i+'" title="清空此格" aria-label="清空此格">×</button>':'')+'</div>';
+    h+='<div class="bone-slot-wrap"><button type="button" class="bone-slot'+(x?' filled':'')+rc+'" '+(x?'data-bone-tip="'+marketEsc(tip||x.label)+'"':'')+' data-market-pick="'+side+'" data-index="'+i+'">'+(x?'<span class="bone-slot-icon">'+marketEsc(x.icon||'🎁')+'</span><b>'+marketEsc(x.label)+'</b><small>×'+marketQtyText(x.qty)+'</small>':'<span class="bone-plus">＋</span><small>空槽位</small>')+'</button>'+(x?'<button type="button" class="bone-slot-clear" data-market-clear="'+side+'" data-index="'+i+'" title="清空此格" aria-label="清空此格">×</button>':'')+'</div>';
   }
   return '<div class="bone-slot-grid">'+h+'</div>';
 }function marketOpenPicker(side,index){
@@ -13994,7 +14024,7 @@ function marketSlotHtml(side,arr){
     h+='<div class="bone-filter-grid bone-gem-filters">'+selectField('第二步 · 颜色','boneMarketGemColor',colorOptions,color,false)+selectField('第三步 · 等级','boneMarketGemLevel',levelOptions,level,!color)+selectField('第四步 · 最低光泽度（可不选）','boneMarketGemLuster',lusterOptions,luster,!color||!level)+'</div>';
     if(isOffer){
       var candidates=marketGemOfferCandidates({color:color,level:level,luster:luster},p.side,p.index);
-      var candidateOptions=candidates.map(function(x,i){return optionHtml(String(i),x.label+' · 光泽度 '+marketCount(x.data.lu)+' · 可用 '+x.available,0);}).join('');
+      var candidateOptions=candidates.map(function(x,i){return optionHtml(String(i),x.label+' · 光泽度 '+marketCount(x.data.lu)+' · 可用 '+marketQtyText(x.available),0);}).join('');
       h+='<div class="bone-picker-row"><label class="bone-filter-field bone-candidate-field"><span>选择具体宝石</span><select id="boneMarketGemCandidate" '+(!candidates.length?'disabled':'')+'>'+(candidateOptions||'<option value="">当前没有符合条件的宝石</option>')+'</select></label></div>';
       h+='<div class="bone-filter-hint">选定颜色和等级后，可按光泽度缩小范围；最后选择一颗实际持有的宝石。</div>';
       h+='<div class="bone-picker-row"><button type="button" class="bone-primary" data-market-add-special="gem" '+(!candidates.length?'disabled':'')+'>加入格子</button><button type="button" class="bone-quiet" data-market-picker-close>取消</button></div>';
@@ -14030,7 +14060,7 @@ function marketSlotHtml(side,arr){
   var selectedIndex=old?items.findIndex(function(x){return x.id===old.id&&x.kind===old.kind&&(!x.data||!old.data||String(x.data.id)===String(old.data.id));}):0;
   if(p.selectedIndex!=null&&p.selectedIndex>=0&&p.selectedIndex<items.length)selectedIndex=p.selectedIndex;
   if(selectedIndex<0)selectedIndex=0;
-  var itemOptions=items.map(function(x,i){return optionHtml(String(i),x.icon+' '+x.label+(isOffer?' · 可用 '+x.available:'')+(x.detail?' · '+x.detail:''),selectedIndex);}).join('');
+  var itemOptions=items.map(function(x,i){return optionHtml(String(i),x.icon+' '+x.label+(isOffer?' · 可用 '+marketQtyText(x.available):'')+(x.detail?' · '+x.detail:''),selectedIndex);}).join('');
   var selectedItem=items.length?items[selectedIndex]:null,max=selectedItem&&isOffer?Math.max(1,selectedItem.available):'1e300';
   h+='<div class="bone-picker-row"><label class="bone-filter-field bone-candidate-field"><span>第二步 · 选择具体物品</span><select id="boneMarketItem" '+(!items.length?'disabled':'')+'>'+(itemOptions||'<option value="">当前类别没有可选物品</option>')+'</select></label></div>'+
     (selectedItem&&selectedItem.kind==='currency'&&selectedItem.id==='gold'?'<div class="bone-gold-amount"><label class="bone-filter-field"><span>金币系数</span><input id="boneMarketQty" type="number" min="0.0000000001" step="any" value="1" inputmode="decimal"></label><label class="bone-filter-field"><span>数量单位</span><select id="boneMarketGoldUnit">'+marketGoldUnitOptionsHtml()+'</select></label><small id="boneMarketGoldPreview">实际数量：1</small></div>':'<div class="bone-picker-row"><label class="bone-filter-field bone-qty-field"><span>数量</span><input id="boneMarketQty" type="number" min="1" max="'+max+'" value="1"></label></div>')+
@@ -14052,7 +14082,7 @@ function marketSlotHtml(side,arr){
     if(d.effectText)lines.push('效果：'+d.effectText);
     var tip=lines.join('\n')||((x.label||x.id)+' · 点击查看物品信息');
     var cls=rarity==='unique'?' rarity-unique':rarity==='artifact'?' rarity-artifact':rarity==='legend'?' rarity-legend':rarity==='epic'?' rarity-epic':rarity==='rare'?' rarity-rare':rarity==='normal'?' rarity-normal':'';
-    return '<div class="bone-trade-item'+cls+'" tabindex="0" data-bone-tip="'+marketEsc(tip)+'"><span class="bone-trade-icon">'+marketEsc(x.icon||'🎁')+'</span><span class="bone-trade-copy"><b>'+marketEsc(x.label||x.id)+'</b><small>×'+marketCount(x.qty||1)+(rarityName?' · '+rarityName:'')+'</small></span></div>';
+    return '<div class="bone-trade-item'+cls+'" tabindex="0" data-bone-tip="'+marketEsc(tip)+'"><span class="bone-trade-icon">'+marketEsc(x.icon||'🎁')+'</span><span class="bone-trade-copy"><b>'+marketEsc(x.label||x.id)+'</b><small>×'+marketQtyText(x.qty||1)+(rarityName?' · '+rarityName:'')+'</small></span></div>';
   }).join('')||'<div class="bone-muted">无物品</div>';
 }
 function marketTime(t){var d=new Date(t);return isNaN(d.getTime())?'':d.toLocaleString('zh-CN',{hour12:false});}
@@ -14092,7 +14122,7 @@ function marketMyListingsHtml(){
 }
 function marketRequestCheckHtml(items){
   var plan=marketBuildPlan(items||[],state),rows=plan.checks||[];
-  return rows.map(function(t){return '<div class="bone-request-check"><span>'+(t.ok?'✅':'⚠️')+'</span><b>'+marketEsc(t.item.label||t.item.id)+'</b><small>'+marketEsc(String(t.have))+' / '+marketEsc(String(t.need))+'</small></div>';}).join('')||'<div class="bone-muted">无需求条目</div>';
+  return rows.map(function(t){return '<div class="bone-request-check"><span>'+(t.ok?'✅':'⚠️')+'</span><b>'+marketEsc(t.item.label||t.item.id)+'</b><small>'+marketEsc(marketQtyText(t.have))+' / '+marketEsc(marketQtyText(t.need))+'</small></div>';}).join('')||'<div class="bone-muted">无需求条目</div>';
 }
 function marketListingCard(x){
   var can=marketCanFulfill(x.request||[]),isDetail=boneMarket.detail===x.id,eligible=marketPrestigeEligible();
