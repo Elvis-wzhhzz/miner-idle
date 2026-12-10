@@ -13504,7 +13504,7 @@ var boneMarket={
   open:false,tab:'prepare',lastRefreshAt:null,timer:null,countdownTimer:null,cache:null,
   listingPage:0,listingPages:[],messagePage:0,messagePages:[],
   offerSlots:[],requestSlots:[],picker:null,detail:null,bargainFor:null,bargainSlots:[],fulfillmentDraft:null,
-  loading:false,posting:false,actionBusy:false
+  loading:false,posting:false,actionBusy:false,refreshPending:false,messageLoading:false
 };
 var MARKET_REFRESH_MS=45000, MARKET_LIST_PAGE_SIZE=30, MARKET_MESSAGE_PAGE_SIZE=50;
 var MARKET_SING_ITEMS=[
@@ -13571,9 +13571,10 @@ function marketScheduleRefresh(){
   var remain=Math.max(0,MARKET_REFRESH_MS-(Date.now()-boneMarket.lastRefreshAt));
   boneMarket.timer=setTimeout(function(){marketRefreshSnapshot();},remain);
 }
-async function marketRefreshSnapshot(silent){
-  if(!boneMarket.open||boneMarket.loading)return;
-  if(Date.now()-boneMarket.lastRefreshAt<MARKET_REFRESH_MS){marketScheduleRefresh();return;}
+async function marketRefreshSnapshot(silent,force){
+  if(!boneMarket.open)return;
+  if(boneMarket.loading){if(force)boneMarket.refreshPending=true;return;}
+  if(!force&&Date.now()-boneMarket.lastRefreshAt<MARKET_REFRESH_MS){marketScheduleRefresh();return;}
   boneMarket.loading=true;boneMarket.lastRefreshAt=Date.now();
   try{
     var r=await marketRpc('market_snapshot',{});
@@ -13588,7 +13589,9 @@ async function marketRefreshSnapshot(silent){
   }catch(e){
     if(!silent)toast('🏛️ 市集读取失败','#ffcf5c',String(e.message||e));
   }finally{
-    boneMarket.loading=false;marketScheduleRefresh();
+    boneMarket.loading=false;
+    if(boneMarket.refreshPending&&boneMarket.open){boneMarket.refreshPending=false;marketRefreshSnapshot(true,true);}
+    else marketScheduleRefresh();
   }
 }
 async function marketLoadOlderListings(){
@@ -13605,10 +13608,13 @@ async function marketLoadOlderListings(){
   }catch(e){toast('读取更早交易失败','#ffcf5c',String(e.message||e));}
 }
 function marketLoadNewerListings(){if(boneMarket.listingPage>0){boneMarket.listingPage--;marketRender();}}
+async function marketLoadNewerMessages(){await marketRefreshForce();}
 async function marketLoadOlderMessages(){
+  if(boneMarket.messageLoading)return;
   var page=boneMarket.messagePage,current=(boneMarket.messagePages[page]||[]);
   if(current.length<MARKET_MESSAGE_PAGE_SIZE)return;
   var last=current[current.length-1];if(!last)return;
+  boneMarket.messageLoading=true;
   try{
     var r=await marketRpc('market_message_page',{p_before_at:last.created_at,p_before_id:last.id});
     if(r.error)throw r.error;
@@ -13617,6 +13623,7 @@ async function marketLoadOlderMessages(){
     boneMarket.messagePages=boneMarket.messagePages.slice(0,page+1);boneMarket.messagePages.push(rows);
     boneMarket.messagePage=page+1;marketRender();
   }catch(e){toast('读取更早留言失败','#ffcf5c',String(e.message||e));}
+  finally{boneMarket.messageLoading=false;}
 }
 function marketEsc(s){return esc(String(s==null?'':s));}
 function marketName(){return Array.from(String(state.user||'矿工').trim()).slice(0,5).join('')||'矿工';}
@@ -13639,7 +13646,7 @@ function marketGearPartName(type){return (EQUIP_TYPES[type]&&EQUIP_TYPES[type].n
 function marketJunkRarityName(rarity){return WILD_RNAME[rarity]||rarity||'未知稀有度';}
 function marketGemColorName(color){return (GEM_COLORS[color]&&GEM_COLORS[color].name)||color||'宝石';}
 function marketGemOfferCandidates(filters,side,index){
-  var f=filters||{},all=marketGetCatalog(true).filter(function(x){return x.kind==='gem'&&x.data&&x.data.c===f.color&&String(marketCount(x.data.lv))===String(f.level)&&(!f.luster||String(marketCount(x.data.lu))===String(f.luster));});
+  var f=filters||{},all=marketGetCatalog(true).filter(function(x){return x.kind==='gem'&&x.data&&x.data.c===f.color&&String(marketCount(x.data.lv))===String(f.level)&&(f.luster===''||f.luster==null||Number(x.data.lu)>=Number(f.luster));});
   var slots=side==='bargain'?boneMarket.bargainSlots:boneMarket.offerSlots,used={};
   if(side!=='request')(slots||[]).forEach(function(x,i){if(i!==index&&x&&x.kind==='gem')used[x.id]=(used[x.id]||0)+marketCount(x.qty||1);});
   var unique={},out=[];
@@ -13702,7 +13709,7 @@ function marketInventoryCount(s,entry){
   if(entry.kind==='junk')return Number(w.junkInventory&&w.junkInventory[entry.id])||0;
   if(entry.kind==='consumable')return (w.consumables||[]).reduce(function(a,c){return a+(c&&c.type===entry.id?(Number(c.qty)||1):0);},0);
   if(entry.kind==='gear')return (s.bag||[]).filter(function(x){return !x.locked&&marketGearMatches(x,entry);}).length;
-  if(entry.kind==='gem')return (s.gem&&s.gem.gems||[]).filter(function(g){return marketGemMatches(g,entry);}).length;
+  if(entry.kind==='gem')return (s.gem&&s.gem.gems||[]).filter(function(g){return marketGemKey(g)===entry.id;}).length;
   return 0;
 }function marketAssignMatching(requests,inventory,matchFn){
   var expanded=[];
@@ -13962,7 +13969,6 @@ function marketPrepareHtml(){
     h+='<div class="bone-editor-grid"><section class="bone-card"><div class="bone-section-head bone-green">OFFER · 我提供</div>'+marketSlotHtml('offer',boneMarket.offerSlots)+'</section>'+
       '<section class="bone-card"><div class="bone-section-head bone-gold">REQUEST · 我需要</div>'+marketSlotHtml('request',boneMarket.requestSlots)+'</section></div>'+
       '<div class="bone-actions"><button class="bone-primary" data-market-publish '+(marketPrestigeEligible()?'':'disabled title="声望达到500万后才能发布交易"')+'>确认并发布交易</button><span class="bone-muted">每位玩家最多2条有效交易 · 声望门槛500万</span></div>';
-    if(mine.length){h+='<section class="bone-card"><div class="bone-section-head">📦 我的有效交易 ('+mine.length+'/2)</div>'+mine.map(function(x){return '<div class="bone-listing-self"><div class="bone-listing-content"><div class="bone-trade-columns"><div class="bone-trade-side"><small>提供 OFFER</small>'+marketItemsSummary(x.offer)+'</div><div class="bone-trade-side"><small>需要 REQUEST</small>'+marketItemsSummary(x.request)+'</div></div><small class="bone-listing-time">'+marketTime(x.created_at)+'</small></div><button class="bone-quiet" data-market-cancel="'+x.id+'">撤下</button></div>';}).join('')+'</section>';}
   var deliveries=snap.deliveries||[];if(deliveries.length){h+='<section class="bone-card"><div class="bone-section-head">🎁 待领取交易物品 ('+deliveries.length+'笔)</div><p class="bone-muted">交易物品已安全存放在服务器，领取后加入你的游戏库存。</p><button class="bone-primary" data-market-claim-deliveries>领取全部物品</button></section>';}
     var tradeEvents=(snap.events||[]).slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,30);
     if(tradeEvents.length){h+='<section class="bone-card"><div class="bone-section-head">📜 最近交易记录</div>'+tradeEvents.map(function(ev){var done=ev.kind==='completed',rejected=ev.kind==='rejected';return '<div class="bone-bargain"><div><b>'+(done?(ev.bargain?'🤝 还价成交':'✅ 交易完成'):rejected?'⛔ 已拒绝还价':'↩️ 物品已退回')+' · '+marketEsc(ev.counterparty||'矿工')+'</b><small>'+marketTime(ev.created_at)+'</small>'+(ev.bargainOffer?'<small>对方还价内容</small>'+marketItemsSummary(ev.bargainOffer):'')+'<div class="bone-trade-columns"><div><small>我付出</small>'+marketItemsSummary(ev.gave||[])+'</div><div><small>我获得</small>'+marketItemsSummary(ev.received||[])+'</div></div></div></div>';}).join('')+'</section>';}
@@ -13972,6 +13978,12 @@ function marketPrepareHtml(){
   var inbox=Array.isArray(state.marketInbox)?state.marketInbox:[];
   if(inbox.length)h+='<section class="bone-card"><div class="bone-section-head">🎒 待放入装备背包 ('+inbox.length+')</div>'+inbox.map(function(x){return '<div>'+marketEsc(x.data&&x.data.name||'装备')+'</div>';}).join('')+'<button type="button" class="bone-primary" data-market-inbox-claim '+(state.bag.length>=equipBagSize()?'disabled':'')+'>放入背包</button></section>';
   h+='</div>';return h;
+}
+function marketMyListingsHtml(){
+  var mine=marketCurrentSnapshot().myListings||[];
+  var h='<div class="bone-panel"><section class="bone-card"><div class="bone-section-head">📦 我的有效交易 <small>'+mine.length+' / 2 条</small></div>';
+  h+=mine.length?mine.map(function(x){return '<div class="bone-listing-self"><div class="bone-listing-content"><div class="bone-trade-columns"><div class="bone-trade-side"><small>提供 OFFER</small>'+marketItemsSummary(x.offer)+'</div><div class="bone-trade-side"><small>需要 REQUEST</small>'+marketItemsSummary(x.request)+'</div></div><small class="bone-listing-time">发布时间：'+marketTime(x.created_at)+'</small></div><button type="button" class="bone-quiet" data-market-cancel="'+x.id+'">撤下</button></div>';}).join(''):'<div class="bone-empty">你目前没有有效挂单。发布后的交易会显示在这里。</div>';
+  h+='</section></div>';return h;
 }
 function marketRequestCheckHtml(items){
   var plan=marketBuildPlan(items||[],state),rows=plan.checks||[];
@@ -13997,14 +14009,15 @@ function marketMessagesHtml(){
   return '<div class="bone-panel"><div class="bone-section-head">💬 公共留言板 <small>每页50条 · 每条最多140字 · 每10秒可发送一次</small></div>'+
     '<div class="bone-message-compose"><textarea id="boneMarketMessage" maxlength="280" placeholder="写下你的留言……"></textarea><div><span id="boneMarketCharCount">0 / 140</span><button class="bone-primary" data-market-post-message>发送留言</button></div></div>'+
     (rows.length?rows.map(function(x){return '<article class="bone-message"><div><b>'+marketEsc(x.miner_name)+'</b><time>'+marketTime(x.created_at)+'</time></div><p>'+marketEsc(x.body)+'</p></article>';}).join(''):'<div class="bone-empty">还没有留言，来写第一条吧</div>')+
-    '<div class="bone-pager"><button class="bone-quiet" data-market-msg-prev '+(boneMarket.messagePage<=0?'disabled':'')+'>更新的留言</button><span>第 '+(boneMarket.messagePage+1)+' 页</span><button class="bone-quiet" data-market-msg-next '+(rows.length<50?'disabled':'')+'>更早的留言</button></div></div>';
+    '<div class="bone-pager"><button class="bone-quiet" data-market-msg-prev>刷新最新</button><span>第 '+(boneMarket.messagePage+1)+' 页</span><button class="bone-quiet" data-market-msg-next '+(rows.length<50?'disabled':'')+'>更早的留言</button></div></div>';
 }
 function marketRender(){
   var root=$('boneMarketRoot');if(!root||!boneMarket.open)return;
-  var tabs=[['prepare','🧰 准备区域'],['market','🏛️ 市集区域'],['messages','💬 留言板']];
+  var myCount=(marketCurrentSnapshot().myListings||[]).length;
+  var tabs=[['prepare','🧰 准备区域'],['market','🏛️ 市集区域'],['mine','📦 我的交易'+(myCount?' ('+myCount+')':'')],['messages','💬 留言板']];
   var h='<div class="bone-market"><div class="bone-market-topline"><span class="bone-market-caption">矿野交易 · 安全托管</span><span class="bone-refresh-compact" title="列表每45秒自动刷新"><i class="bone-refresh-dot"></i>'+(boneMarket.actionBusy?'提交中':boneMarket.loading?'同步中':'刷新 '+marketRefreshCountdown()+'s')+'</span></div>'+(marketTradeIsLocked()?'<div class="bone-reset-lock" id="boneResetTradeLock">⏳ 重置保护期：剩余 <b>'+marketTradeCooldownLabel()+'</b><br><small>当前允许浏览市集、查看详情及留言，交易操作暂不可用。</small></div>':'')+(!marketPrestigeEligible()?'<div class="bone-prestige-lock">🔒 市集交易门槛：声望达到 <b>5,000,000</b><br><small>当前声望 '+marketPrestigeValue().toLocaleString('zh-CN')+'。你仍可浏览挂单、查看全服成交记录和留言。</small></div>':'')+'<div class="bone-tabs">'+tabs.map(function(t){return '<button type="button" data-market-tab="'+t[0]+'" class="'+(boneMarket.tab===t[0]?'active':'')+'">'+t[1]+'</button>';}).join('')+'</div>';
   if(boneMarket.picker)h+=marketPickerHtml();
-  h+=boneMarket.tab==='prepare'?marketPrepareHtml():boneMarket.tab==='market'?marketListingsHtml():marketMessagesHtml();
+  h+=boneMarket.tab==='prepare'?marketPrepareHtml():boneMarket.tab==='market'?marketListingsHtml():boneMarket.tab==='mine'?marketMyListingsHtml():marketMessagesHtml();
   h+=marketFulfillmentHtml();h+='</div>';root.innerHTML=h;
   var msg=$('boneMarketMessage'),counter=$('boneMarketCharCount');if(msg&&counter)msg.addEventListener('input',function(){var chars=Array.from(msg.value);if(chars.length>140){msg.value=chars.slice(0,140).join('');chars=Array.from(msg.value);}counter.textContent=chars.length+' / 140';});
   if(marketTradeIsLocked()){root.querySelectorAll('[data-market-pick],[data-market-clear],[data-market-add-slot],[data-market-add-special],[data-market-publish],[data-market-cancel],[data-market-accept],[data-market-haggle],[data-market-send-bargain],[data-market-bargain-yes],[data-market-bargain-no],[data-market-bargain-withdraw],[data-market-claim-deliveries],[data-market-inbox-claim],[data-market-fulfillment-confirm]').forEach(function(el){el.disabled=true;el.title='重置保护期内暂不可进行交易操作';});}
@@ -14092,7 +14105,8 @@ async function marketPublish(){
 async function marketRefreshForce(){
   if(!boneMarket.open)return;
   boneMarket.lastRefreshAt=0;
-  await marketRefreshSnapshot(true);
+  if(boneMarket.loading){boneMarket.refreshPending=true;return;}
+  await marketRefreshSnapshot(true,true);
 }
 async function marketCancel(id){
   try{var r=await marketRpc('market_cancel',{p_listing_id:id,p_device:DEVICE_ID});if(r.error)throw r.error;toast('已撤下交易，物品进入待领取','#8fd19e');await marketRefreshForce();}
@@ -14211,7 +14225,10 @@ function marketHandleClick(e){
     if(b.dataset.marketAddSpecial==='gear'){
       if(p.side!=='request'||!f.rarity){toast('请先选择装备稀有度','#ffcf5c');return;}
       var rarityName=f.rarity==='unique'?'无上':'至宝',partName=f.type?marketGearPartName(f.type):'不限部位',prefixName=f.prefix||'不限前缀';
-      var gearEntry={kind:'gear',id:'rarity:'+f.rarity,label:rarityName+' · '+partName+' · '+prefixName,icon:f.rarity==='unique'?'👑':'💎',qty:1,stackable:false,data:{rarity:f.rarity,type:f.type||null,prefix:f.prefix||null},detail:'要求：'+rarityName+'｜'+partName+'｜'+prefixName};
+      // 未选择的部位/前缀必须从 JSON 中省略，不能序列化为 null。
+      // 服务器按字段是否存在判断筛选条件，显式 null 会被视为非法条件。
+      var gearRequestData={rarity:f.rarity};if(f.type)gearRequestData.type=f.type;if(f.prefix)gearRequestData.prefix=f.prefix;
+      var gearEntry={kind:'gear',id:'rarity:'+f.rarity,label:rarityName+' · '+partName+' · '+prefixName,icon:f.rarity==='unique'?'👑':'💎',qty:1,stackable:false,data:gearRequestData,detail:'要求：'+rarityName+'｜'+partName+'｜'+prefixName};
       marketSetSlot(p.side,p.index,gearEntry,1);return;
     }
     if(b.dataset.marketAddSpecial==='gem'){
@@ -14258,7 +14275,7 @@ function marketHandleClick(e){
   if(b.dataset.marketBargainWithdraw){var withdrawId=b.dataset.marketBargainWithdraw;marketRunAction(function(){return marketBargainWithdraw(withdrawId);});return;}
   if(b.hasAttribute('data-market-prev')){marketLoadNewerListings();return;}
   if(b.hasAttribute('data-market-next')){marketLoadOlderListings();return;}
-  if(b.hasAttribute('data-market-msg-prev')){if(boneMarket.messagePage>0){boneMarket.messagePage--;marketRender();}return;}
+  if(b.hasAttribute('data-market-msg-prev')){marketRunAction(marketLoadNewerMessages);return;}
   if(b.hasAttribute('data-market-msg-next')){marketLoadOlderMessages();return;}
   if(b.hasAttribute('data-market-post-message')){marketRunAction(marketPostMessage);return;}
   if(b.hasAttribute('data-market-inbox-claim')){marketRunAction(marketClaimInbox);return;}
