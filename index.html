@@ -3056,7 +3056,7 @@ var SING_TOMATO_MIN_DEPTH=6;    // v13.5：番茄炒蛋 · 传说+保底第六�
 var SING_DOUBLE_CAP=12;         // 持有 12 瓶倍倍加后商店不再刷新该物品
 var SING_DEPTH13_COST=2.37e33;  // 第 13 层 · 犹大密室解锁价
 var SING_ITEMS={
-  clone  :{name:'克隆药水',icon:'🧪',cost:2  ,kind:'use',desc:'复制当前最高等级矿工；Lv.90及以下消耗1瓶，Lv.91–100消耗2瓶，Lv.101–110消耗3瓶，Lv.111及以上消耗4瓶'},
+  clone  :{name:'克隆药水',icon:'🧪',cost:2  ,kind:'use',desc:'复制当前最高等级矿工；Lv.90及以下消耗1瓶，Lv.91–100消耗2瓶，Lv.101–110消耗3瓶，之后每+10级额外+1瓶（Lv.111–120消耗4瓶，Lv.121–130消耗5瓶，以此类推）'},
   double :{name:'倍倍加'  ,icon:'✌️',cost:1  ,kind:'use',desc:'将当前拥有的金币翻倍'},
   gravity:{name:'地心引力',icon:'🌍',cost:3  ,kind:'use',desc:'使用后立即进入下一层矿'},
   inspire:{name:'灵光乍现',icon:'💡',cost:1  ,kind:'use',desc:'使用后有 0.1% 概率直接参透一项未获得的内在精神；另有独立 1% 概率获得 1 个瞬光珀'},
@@ -3182,24 +3182,36 @@ function singRollShop(){
 }
 /* v13.6.2：货架自然刷新 · 固定 8 小时到期——无论货架当前是什么情况 · 空/有货/刚手动刷过
  * 都照刷：重 roll 物品、递增的刷新花费重置回 1 点，并开启下一轮 8 小时倒计时 */
+function singRefreshInfo(){
+  var obs2=oldStoneTier('obsidian')>=2;
+  var capped=obs2&&minerLevelCap()>120;
+  var freeUsed=(state.sing&&state.sing.shopFreeUsed)||0;
+  var free=obs2&&(!capped||freeUsed<6);
+  var freeLeft=capped?Math.max(0,6-freeUsed):(obs2?Infinity:0);
+  var cost=free?0:((state.sing&&state.sing.shopRefreshN)||0)+1;
+  return {obs2:obs2,capped:capped,free:free,freeUsed:freeUsed,freeLeft:freeLeft,cost:cost};
+}
 function singNaturalRestock(){
   singRollShop();
   state.sing.shopRefreshN=0;
+  state.sing.shopFreeUsed=0;
   state.sing.rollAt=singNextRefreshAt(gameNow()); // 固定刷新点
   if(typeof wildRollTavern==='function')wildRollTavern(state.sing.rollAt); // 酒馆仅跟随自然刷新，不受奇点手动刷新影响
 }
-/* v13.6.2：立即刷新——花费逐次递增的奇点值 · 第 1 次 1 点、第 2 次 2 点……，
- * 货架自然刷新 · 固定 8 小时到期时花费重置回 1 点。8 小时刷新为固定周期：手动刷新只换货架，不重置倒计时。 */
 function singRefresh(){
   if(!singMode())return;
-  var free=oldStoneTier('obsidian')>=2; // v14.9.2 黑曜二阶：刷新免费
-  var cost=free?0:(state.sing.shopRefreshN||0)+1;
+  var rf=singRefreshInfo(),free=rf.free,cost=rf.cost;
   if(!free&&singPoints()<cost){toast('🌟 奇点值不足','#ff5c5c','立即刷新需要 '+cost+' 点 · 当前 '+singPoints()+' 点');return;}
   state.sing.spent+=cost;
-  state.sing.shopRefreshN=cost;
+  if(free){
+    if(rf.capped)state.sing.shopFreeUsed=rf.freeUsed+1;
+  }else{
+    state.sing.shopRefreshN=cost;
+  }
   singRollShop();
   beep(520,0.07,'triangle',0.045);setTimeout(function(){beep(780,0.1,'triangle',0.045);},80);
-  toast('🔄 奇点商店已刷新','#e040fb',free?'已强化黑曜石：本次刷新免费':'花费 '+cost+' 奇点值 · 下次 '+(cost+1)+' 点');
+  var sub=free?(rf.capped?('已强化黑曜石 Ⅱ：本次免费（本周期还剩 '+Math.max(0,rf.freeLeft-1)+' 次免费）'):'已强化黑曜石 Ⅱ：本次刷新免费'):('花费 '+cost+' 奇点值 · 下次 '+(cost+1)+' 点');
+  toast('🔄 奇点商店已刷新','#e040fb',sub);
   renderShop();saveGame(false);
 }
 /* 购买货架物品：perm 型立即生效 · 犹大密室/奇之又奇，use 型进物品栏 · 至高无上/必须信/番茄炒蛋等 */
@@ -3268,7 +3280,7 @@ function grantSupreme(){
   toast('👑 至高无上：'+r.it.name,'#ff9f43',r.it.statText+' · '+r.tag);
 }
 /* 克隆当前最高等级矿工所需克隆药水数量。 */
-function clonePotionCost(level){level=Math.max(1,Math.floor(Number(level)||1));return level>=111?4:level>=101?3:level>=91?2:1;}
+function clonePotionCost(level){level=Math.max(1,Math.floor(Number(level)||1));if(level<=90)return 1;return 2+Math.floor((level-91)/10);}
 /* V16.4 针线包：同前缀、同装备位置的无上装备合成；词条加算。 */
 var needleForgeFirstRef=null;
 function needleRank(it){return Math.max(1,Math.floor(Number(it&&it.rank)||1));}
@@ -3566,7 +3578,7 @@ var STONE_ENH_DESC={
   amethyst:'强化后「信吗」金币奖励落袋加成由 +10% 提升至 <b>+20%</b>；串关只在最终落袋时加成，下注金额不变；连对/连错触发的心情加成每层由 10% 提升至 <b>20%</b>',
   obsidian:'黑曜石宝石等级上限解锁至 <b>13 级</b>'
 };
-var STONE_ENH_DESC2={obsidian:'奇点商店刷新免费，飞升不消耗声望'};
+var STONE_ENH_DESC2={obsidian:'矿工上限 ≤120 级时奇点商店刷新免费，高于 120 级时每周期前 6 次刷新免费；飞升不消耗声望；全局倍率在所有加算完成后 ×2'};
 var STONE_RUBY_PRICE=0.9;      // 红宝石：矿工购买售价 ×0.9
 var STONE_RUBY_PRICE_E=0.5;    // v14.9.2 强化：售价 ×0.5
 var STONE_LUCK_BONUS=250;      // 黄宝石：基础幸运值 +250
@@ -4597,7 +4609,7 @@ function defaultState(){
     // v13.6 二轮：shopRefreshN=手动刷新次数 · 下次刷新花费=次数+1，货架自然刷新时归零
     // v14.9.1：craftNoDrop=大国工匠就位 · 下次合成不降光泽度；thanos=灭霸已购买 · 全局倍率+六色最低最高级
     sing:{spent:0,earned:0,escrowed:0,marketCredit:0,lastGain:0,shop:[],judas:false,marsUntil:0,rollAt:0,
-      shieldActive:false,tomatoUntil:0,duo:false,shopRefreshN:0,craftNoDrop:false,thanos:false,
+      shieldActive:false,tomatoUntil:0,duo:false,shopRefreshN:0,shopFreeUsed:0,craftNoDrop:false,thanos:false,
       endless:false,autoCrew:false,zenithShelfV165:false, // V16.5：極中極额外货架首次补足标记；V15.7 络绎不绝买断标记 / 自动填充开关（放 sing 内，避免旧页面顶层白名单删掉）
       inv:{clone:0,double:0,gravity:0,inspire:0,mars:0,supreme:0,shield:0,tomato:0,cdReset:0,rename:0,craftsman:0,dye:0,satellite:0,needle:0,wisdomScroll:0}}, // V14：cdReset=立马转生 / rename=改名卡；v14.9.1：craftsman=大国工匠 / dye=天然色料
     // v10.2：成就系统
@@ -5790,7 +5802,9 @@ function checkVictory(){
 function calcDerived(){
   var u=state.up,b=equipBonus();
   var sb=setBonuses();
-  var pm=prestigeMult(); // 声望与其他全局倍率来源的合计
+  var pmBase=prestigeMultBase();
+  var obs2Mult=oldStoneTier('obsidian')>=2?2:1;
+  var pm=pmBase*obs2Mult;
   var md=minerData();
   var upPick=u.pick,upSpeed=u.speed,upBag=u.bag,upValue=u.value,upLuck=u.luck,upCrit=u.crit,upCritdmg=u.critdmg;
   var perfect7=perfectSevenInfo();
@@ -5799,8 +5813,9 @@ function calcDerived(){
     sapphire:hasStone('sapphire')?(stoneTier('b')>=1?9:1):0,
     lottery:(stoneCount()>=stonesTotal()?Math.max(0,Number(state.stoneDraws)||0):0),
     thanos:(state.sing&&state.sing.thanos)?thanosBonus():0,
-    perfect7:perfect7?perfect7.rankSum:0};
-  var globalMult=pm+(perfect7?perfect7.rankSum:0); // 完美7额外增加七件装备等阶之和的全局倍率；基础无上七件即 +7。
+    perfect7:perfect7?perfect7.rankSum:0,
+    obs2Mult:obs2Mult};
+  var globalMult=(pmBase+(perfect7?perfect7.rankSum:0))*obs2Mult;
   // v9：全局倍率在"挖矿→金币"链条中只计算 1 次 · 作用于产量乘区，
   // 不再在速度、产量、金币三个乘区各乘一遍 · 旧版等于 ×pm³，属重复计算
 
@@ -8947,7 +8962,9 @@ function normalizeStateAfterMigration(s){
     if(typeof s.sing.marsUntil!=='number'||!isFinite(s.sing.marsUntil)||s.sing.marsUntil<0)s.sing.marsUntil=0;
     if(typeof s.sing.rollAt!=='number'||s.sing.rollAt<0)s.sing.rollAt=0;
     if(typeof s.sing.judas!=='boolean')s.sing.judas=false;
-    if(typeof s.sing.shopRefreshN!=='number'||!isFinite(s.sing.shopRefreshN)||s.sing.shopRefreshN<0)s.sing.shopRefreshN=0; // v13.6 二轮：递增刷新计数
+    if(typeof s.sing.shopRefreshN!=='number'||!isFinite(s.sing.shopRefreshN)||s.sing.shopRefreshN<0)s.sing.shopRefreshN=0;
+    if(typeof s.sing.shopFreeUsed!=='number'||!isFinite(s.sing.shopFreeUsed)||s.sing.shopFreeUsed<0)s.sing.shopFreeUsed=0;
+    else s.sing.shopFreeUsed=Math.floor(s.sing.shopFreeUsed); // v13.6 二轮：递增刷新计数
     // v14.9.1：大国工匠就位标记 / 灭霸已购买标记 · 旧档缺省回填
     if(typeof s.sing.craftNoDrop!=='boolean')s.sing.craftNoDrop=false;
     if(typeof s.sing.thanos!=='boolean')s.sing.thanos=false;
@@ -9722,19 +9739,16 @@ function prestigeGain(){ensureBetStakeInRunGold();return Math.floor(6*Math.pow(M
 /* v10 声望全局倍率重调 · 幂曲线，命中五个锚点：
  *   10 万 ≈ ×1.8 · 50 万 ≈ ×2.5 · 100 万 ≈ ×3 · 500 万 ≈ ×5 · 最终收敛 ×8 · 约 2300 万声望
  * v9 旧 lg 曲线 10w=2.8/100w=3.3，前段爬得太快、后段无成长——重调后前段克制、后段仍有空间 */
-function prestigeMult(){
+function prestigeMultBase(){
   var m=Math.min(8,1+0.8*Math.pow(Math.max(0,state.prestige)/1e5,0.4));
-  // v11.2：火星四溅 · 奇点商店——全局倍率 +10 · 加法，持续 30 分钟
   if(state.sing&&state.sing.marsUntil>gameNow())m+=SING_MARS_MULT;
-  // V14：蓝宝石——全局倍率固定 +1 · 0 声望 ×1→×2，满声望 ×8→×9
-  // v14.9：10 级蓝宝石——永耀蓝宝石效果翻倍 · +1 → +2
   if(hasStone('sapphire'))m+=stoneTier('b')>=1?9:1;
-  // V15：六颗永耀之石集齐后，剩余抽奖次数每 1 次 → 全局倍率 +1
-  // 集齐后 stoneDraws 无法再消费（抽奖按钮禁用），只折算一次，不存在双重计数
   if(stoneCount()>=stonesTotal())m+=(state.stoneDraws||0);
-  // v14.9.1：灭霸 · 奇点商店 25 点，仅一次——全局倍率 +min(六色各自最高等级宝石)，动态生效
   if(state.sing&&state.sing.thanos)m+=thanosBonus();
   return m;
+}
+function prestigeMult(){
+  return prestigeMultBase()*(oldStoneTier('obsidian')>=2?2:1);
 }
 /* v10 声望幸运加成重调 · 对数坐标分段线性，五个锚点：
  *   10 万 ≈ +200 · 100 万 ≈ +500 · 500 万 ≈ +1000 · 1000 万 ≈ +1200 · 之后向 1300 收敛
@@ -10053,7 +10067,7 @@ function updateHeaderBreakdownTips(){
   income.push('🟧【议价】溢价倍率：×'+(Number(p.sell)||0).toFixed(4));
   income.push('🟨【最终结果】'+headerNumber(p.total)+' 金币/秒');
   var luck=['幸运值 · 来源拆分','训练：'+headerNumber(lp.training),'装备：'+headerNumber(lp.equipment),'套装效果：'+headerNumber(lp.set),'声望：'+headerNumber(lp.prestige),'内在精神：'+headerNumber(lp.spirit),'永耀黄宝石：'+headerNumber(lp.topaz),'合计：'+headerNumber(derived.luck)];
-  var global=['全局倍率 · 来源拆分','声望基础倍率：×'+(gp.prestige||0).toFixed(4),'火星四溅：+'+headerNumber(gp.mars),'永耀蓝宝石：+'+headerNumber(gp.sapphire),'極后抽奖折算：+'+headerNumber(gp.lottery),'灭霸：+'+headerNumber(gp.thanos),'完美7：+'+headerNumber(gp.perfect7),'合计：×'+(derived.globalMult||1).toFixed(4)];
+  var global=['全局倍率 · 来源拆分','声望基础倍率：×'+(gp.prestige||0).toFixed(4),'火星四溅：+'+headerNumber(gp.mars),'永耀蓝宝石：+'+headerNumber(gp.sapphire),'極后抽奖折算：+'+headerNumber(gp.lottery),'灭霸：+'+headerNumber(gp.thanos),'完美7：+'+headerNumber(gp.perfect7),'黑曜石二阶：×'+(gp.obs2Mult||1),'合计：×'+(derived.globalMult||1).toFixed(4)];
   var incomeEl=$('hIncome'),luckEl=$('hLuck'),globalEl=$('hGlobalMult');
   if(incomeEl)headerSetTip(incomeEl.closest('.chip'),income);
   if(luckEl)headerSetTip(luckEl.closest('.chip'),luck);
@@ -10570,8 +10584,8 @@ function renderSingShop(){
   var left=singRestockLeft();
   // 整秒粒度缓存：倒计时每秒才真正重建 DOM
   var invKey='';for(var ik in SING_ITEMS)invKey+=(inv[ik]||0)+','; // v14.9.1：泛化——新物品自动进缓存键
-  var rfFree=oldStoneTier('obsidian')>=2;
-  var key=pts+'|'+stock.join(',')+'|'+Math.ceil(left/1000)+'|'+singClock(singNextRefreshAt(gameNow()))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+(state.zenith?1:0)+'|'+(rfFree?1:0)+'|'+invKey+'|bookMin:'+singBookLowestLevel();
+  var rf=singRefreshInfo();
+  var key=pts+'|'+stock.join(',')+'|'+Math.ceil(left/1000)+'|'+singClock(singNextRefreshAt(gameNow()))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+(state.zenith?1:0)+'|'+(rf.free?('F'+rf.freeLeft):rf.cost)+'|'+(rf.capped?1:0)+'|'+invKey+'|bookMin:'+singBookLowestLevel();
   if(key===renderedSingKey)return;
   renderedSingKey=key;
   var h='<div class="sing-head">✨ <b>奇点商店</b><span class="sing-pts">奇点值 <b class="g">'+pts+'</b> 点</span></div>';
@@ -10592,8 +10606,9 @@ function renderSingShop(){
   h+='</div>';
   var _nextAt=singNextRefreshAt(gameNow());
   h+='<div class="sing-sub">🕗 每日 <b>4:00 / 12:00 / 20:00</b>（北京时间）轮刷 '+((state.sing.duo?2:1)+(state.zenith?1:0))+' 件 · 下次 <b class="g">'+singClock(_nextAt)+'</b> · 还有 <b>'+fmtDur(left/1000)+'</b></div>';
-  var rfCost=rfFree?0:(state.sing.shopRefreshN||0)+1;
-  h+='<div class="sing-actions"><button class="sing-refresh-btn" data-sing-refresh="1"'+(rfFree||pts>=rfCost?'':' disabled')+' title="'+(rfFree?'已强化黑曜石 Ⅱ：刷新货架免费 · 不改变下次自然刷新时刻':'花费 '+rfCost+' 奇点值立即刷新货架 · 每刷新一次 +1 点，固定时刻自然刷新后重置；立即刷新不改变下次刷新时刻')+'">'+(rfFree?'🔄 立即刷新货架 · 免费':'🔄 立即刷新货架 · '+rfCost+' 奇点值')+'</button></div>';
+  var rfBtnTxt=rf.free?(rf.capped?('🔄 立即刷新货架 · 免费（余 '+rf.freeLeft+'/6 次）'):'🔄 立即刷新货架 · 免费'):('🔄 立即刷新货架 · '+rf.cost+' 奇点值');
+  var rfTip=rf.free?(rf.capped?'矿工上限 >120 级：每自然刷新周期前 6 次免费 · 本周期剩余 '+rf.freeLeft+' 次':'已强化黑曜石 Ⅱ（矿工上限 ≤120 级）：刷新货架免费'):('花费 '+rf.cost+' 奇点值立即刷新货架 · 每刷新一次 +1 点，固定时刻自然刷新后重置；立即刷新不改变下次刷新时刻');
+  h+='<div class="sing-actions"><button class="sing-refresh-btn" data-sing-refresh="1"'+(rf.free||pts>=rf.cost?'':' disabled')+' title="'+rfTip+'">'+rfBtnTxt+'</button></div>';
   // 物品栏 · 购入的 use 型物品在此点击使用
   var anyInv=false,ih='',k;
   for(k in SING_ITEMS){
