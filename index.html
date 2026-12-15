@@ -477,6 +477,11 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
   background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;transition:all .12s}
 .sing-item:hover{border-color:#e040fb;box-shadow:0 0 10px rgba(224,64,251,.2)}
 .sing-item:disabled{cursor:default;opacity:.35}
+.sing-item.sel{border-color:#7ed321!important;box-shadow:0 0 0 2px rgba(126,211,33,.4)!important;background:rgba(126,211,33,.08)}
+.sing-item-tip{display:none;position:fixed;z-index:10020;width:max-content;max-width:min(220px,calc(100vw - 20px));background:#1b150e;border:1px solid rgba(255,207,92,.5);border-radius:8px;padding:7px 10px;color:var(--text);font-size:11px;font-weight:400;letter-spacing:0;line-height:1.65;white-space:pre-line;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.7);pointer-events:none}
+.sing-item-tip::before{content:"";position:absolute;left:var(--ax,50%);transform:translateX(-50%);border:6px solid transparent;pointer-events:none}
+.sing-item-tip.below::before{bottom:100%;border-bottom-color:rgba(255,207,92,.5)}
+.sing-item-tip.above::before{top:100%;border-top-color:rgba(255,207,92,.5)}
 .sing-item .si-ic{font-size:20px;line-height:1}
 .sing-item .si-nm{font-size:11px;font-weight:700}
 .sing-item .si-ct{font-size:10px;color:var(--gold);font-weight:700}
@@ -10837,9 +10842,20 @@ function buildShop(){
       while(t&&t!==ssEl&&!(t.dataset&&(t.dataset.singBuy||t.dataset.singUse||t.dataset.singRefresh)))t=t.parentNode;
       if(!t||t===ssEl)return;
       if(t.dataset.singBuy)singBuy(t.dataset.singBuy);
-      else if(t.dataset.singUse)singUse(t.dataset.singUse);
+      else if(t.dataset.singUse){if(e.stopPropagation)e.stopPropagation();singActivate(t.dataset.singUse);}
       else if(t.dataset.singRefresh)singRefresh();
     });
+  }
+  if(!singDocBound){
+    singDocBound=true;
+    document.addEventListener('click',function(e){
+      if(!singSelKey)return;
+      var hit=e.target&&e.target.closest?e.target.closest('#singShop [data-sing-use]'):null;
+      if(!hit)singClearSel();
+    });
+    var tb=document.querySelector('.tabbody');
+    if(tb)tb.addEventListener('scroll',function(){if(singSelKey)singSyncTip();},{passive:true});
+    window.addEventListener('resize',function(){if(singSelKey)singSyncTip();});
   }
   shopBuilt=true;
 }
@@ -10965,17 +10981,79 @@ function toggleAutoSell(){
   if(sw)sw.classList.toggle('on',state.autoSell);
 }
 /* v11.2：奇点商店渲染 · 声望越限后替代原始商店页——上端奇点值与物品栏，下端货架与刷新倒计时 */
+var renderedSingKey='',singSelKey=null,singTipEl=null,singDocBound=false;
+function singHideTip(){
+  if(singTipEl)singTipEl.style.display='none';
+}
+function singClearSel(){
+  if(!singSelKey){singHideTip();return;}
+  singSelKey=null;singHideTip();renderedSingKey='';
+  if(singMode())renderSingShop();
+}
+function singEnsureTipEl(){
+  if(singTipEl)return singTipEl;
+  singTipEl=document.getElementById('singItemTip');
+  if(!singTipEl){
+    singTipEl=document.createElement('div');
+    singTipEl.id='singItemTip';
+    singTipEl.className='sing-item-tip';
+    if(document.body&&document.body.appendChild)document.body.appendChild(singTipEl);
+  }
+  return singTipEl;
+}
+function singSyncTip(){
+  if(!singSelKey||!singMode()){singHideTip();return;}
+  var pane=$('pane-shop');
+  if(pane&&pane.classList&&!pane.classList.contains('active')){singHideTip();return;}
+  var it=SING_ITEMS[singSelKey],n=(state.sing&&state.sing.inv&&state.sing.inv[singSelKey])||0;
+  if(!it||n<=0){singSelKey=null;singHideTip();return;}
+  var tip=singEnsureTipEl();
+  tip.textContent=it.icon+' '+it.name+' · 持有 '+n+' 个\n'+singItemDesc(singSelKey)+'\n再次点击确认使用';
+  var ss=$('singShop');
+  var btn=ss&&ss.querySelector?ss.querySelector('[data-sing-use="'+singSelKey+'"]'):null;
+  if(!btn||!btn.getBoundingClientRect){tip.style.display='none';return;}
+  tip.style.display='block';tip.style.visibility='hidden';
+  tip.style.left='10px';tip.style.top='10px';
+  var r=btn.getBoundingClientRect(),tr=tip.getBoundingClientRect();
+  var vw=Math.max(document.documentElement.clientWidth||0,window.innerWidth||0)||1280;
+  var vh=Math.max(document.documentElement.clientHeight||0,window.innerHeight||0)||800;
+  var left=Math.max(10,Math.min(vw-tr.width-10,r.left+r.width/2-tr.width/2));
+  var top=r.bottom+9,isBelow=true;
+  if(top+tr.height>vh-8){top=Math.max(8,r.top-tr.height-9);isBelow=false;}
+  tip.className='sing-item-tip '+(isBelow?'below':'above');
+  var ax=Math.max(12,Math.min(tr.width-12,(r.left+r.width/2)-left));
+  if(tip.style.setProperty)tip.style.setProperty('--ax',ax+'px');
+  tip.style.left=left+'px';tip.style.top=top+'px';tip.style.visibility='visible';
+}
+function singActivate(key){
+  if(!singMode())return;
+  var n=(state.sing&&state.sing.inv&&state.sing.inv[key])||0;
+  if(n<=0)return;
+  if(singSelKey!==key){
+    singSelKey=key;
+    beep(680,0.04,'square',0.025);
+    renderedSingKey='';
+    renderSingShop();
+    singSyncTip();
+    return;
+  }
+  singSelKey=null;singHideTip();
+  renderedSingKey='';
+  singUse(key);
+  if(singMode())renderSingShop();
+}
 var renderedSingKey='';
 function renderSingShop(){
   var el=$('singShop');
   if(!el)return;
   var pts=singPoints(),stock=singStocked();
   var inv=state.sing.inv||{};
+  if(singSelKey&&!((inv[singSelKey]||0)>0)){singSelKey=null;singHideTip();}
   var left=singRestockLeft();
   // 整秒粒度缓存：倒计时每秒才真正重建 DOM
   var invKey='';for(var ik in SING_ITEMS)invKey+=(inv[ik]||0)+','; // v14.9.1：泛化——新物品自动进缓存键
   var rf=singRefreshInfo();
-  var key=pts+'|'+stock.join(',')+'|'+Math.ceil(left/1000)+'|'+singClock(singNextRefreshAt(gameNow()))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+(state.zenith?1:0)+'|'+(rf.free?('F'+rf.freeLeft):rf.cost)+'|'+(rf.capped?1:0)+'|'+invKey+'|bookMin:'+singBookLowestLevel();
+  var key=pts+'|'+stock.join(',')+'|'+Math.ceil(left/1000)+'|'+singClock(singNextRefreshAt(gameNow()))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+(state.zenith?1:0)+'|'+(rf.free?('F'+rf.freeLeft):rf.cost)+'|'+(rf.capped?1:0)+'|'+invKey+'|bookMin:'+singBookLowestLevel()+'|sel:'+(singSelKey||'');
   if(key===renderedSingKey)return;
   renderedSingKey=key;
   var h='<div class="sing-head">✨ <b>奇点商店</b><span class="sing-pts">奇点值 <b class="g">'+pts+'</b> 点</span></div>';
@@ -11007,7 +11085,7 @@ function renderSingShop(){
     if(SING_ITEMS[k].kind!=='use')continue;
     var n=inv[k]||0;
     if(n>0)anyInv=true;
-    ih+='<button class="sing-item'+(n>0?'':' zero')+'" data-sing-use="'+k+'"'+(n>0?'':' disabled')+
+    ih+='<button class="sing-item'+(n>0?'':' zero')+(singSelKey===k&&n>0?' sel':'')+'" data-sing-use="'+k+'"'+(n>0?'':' disabled')+
         ' title="'+esc(singItemDesc(k))+'"><span class="si-ic">'+SING_ITEMS[k].icon+'</span>'+
         '<span class="si-nm">'+SING_ITEMS[k].name+'</span><span class="si-ct">×'+n+'</span></button>';
   }
@@ -11027,6 +11105,7 @@ function renderSingShop(){
     h+='<div class="sing-restock">货架已售罄 · 下次 '+singClock(singNextRefreshAt(gameNow()))+' 刷新 · 还有 <b>'+fmtDur(left/1000)+'</b></div>';
   }
   el.innerHTML=h;
+  if(singSelKey)singSyncTip(); else singHideTip();
 }
 
 /* ---------- 装备渲染 ---------- */
@@ -11687,6 +11766,7 @@ function bindUI(){
       if(t.dataset.tab==='bet'){betDirty=true;renderBet(true);}
       if(t.dataset.tab==='ach')renderAch(true);
       if(t.dataset.tab==='gem')renderGem(); // v14.9：宝石页
+      if(t.dataset.tab!=='shop'&&typeof singClearSel==='function')singClearSel();
       // V11-9：点击标签页后清除对应红点
       if(state.badges&&t.dataset.tab in state.badges)state.badges[t.dataset.tab]=false;
       updateBadges();
@@ -14607,7 +14687,7 @@ function initWildUI(){
 }
 
 /* ================= 网页置顶悬浮托管小窗（精简版 · Document PiP） ================= */
-var pipWin=null,pipTimer=null,pipTab='overview',pipRenderSig='',pipLightTheme=false;
+var pipWin=null,pipTimer=null,pipTab='overview',pipRenderSig='',pipLightTheme=false,pipSatSel=false;
 try{pipLightTheme=localStorage.getItem('minerPipTheme')==='light';}catch(e){}
 function pipSetBtnState(on){
   var b=$('btnPipHud');if(!b)return;
@@ -14626,9 +14706,32 @@ function pipApplyTheme(){
     tb.title=pipLightTheme?'当前为淡色皮肤，点击切回深色':'当前为深色皮肤，点击切为白色淡色皮肤';
   }
 }
+function pipHideSatTip(){
+  if(!pipWin||pipWin.closed)return;
+  var t=pipWin.document.getElementById('pipTip');if(t)t.style.display='none';
+}
+function pipSyncSatTip(){
+  if(!pipWin||pipWin.closed||!pipSatSel||pipTab!=='overview'){pipHideSatTip();return;}
+  var doc=pipWin.document,btn=doc.getElementById('pipSatBtn'),tip=doc.getElementById('pipTip');
+  var satN=(state.sing&&state.sing.inv&&state.sing.inv.satellite)||0;
+  if(!btn||satN<=0){pipSatSel=false;pipHideSatTip();return;}
+  tip.textContent='📡 卫星电话 · 持有 '+satN+' 个\n'+singItemDesc('satellite')+'\n再次点击「卫星电话召回」确认使用';
+  tip.style.display='block';tip.style.visibility='hidden';
+  tip.style.left='9px';tip.style.top='9px';
+  var r=btn.getBoundingClientRect?btn.getBoundingClientRect():{left:10,top:260,bottom:290,width:280};
+  var tr=tip.getBoundingClientRect?tip.getBoundingClientRect():{width:220,height:80};
+  var vw=pipWin.innerWidth||340,vh=pipWin.innerHeight||420;
+  var left=Math.max(9,Math.min(vw-tr.width-9,r.left+r.width/2-tr.width/2));
+  var top=r.top-tr.height-9,isAbove=true;
+  if(top<8){top=Math.min(vh-tr.height-8,r.bottom+9);isAbove=false;}
+  tip.className='pip-tip '+(isAbove?'above':'below');
+  var ax=Math.max(12,Math.min(tr.width-12,(r.left+r.width/2)-left));
+  if(tip.style.setProperty)tip.style.setProperty('--ax',ax+'px');
+  tip.style.left=left+'px';tip.style.top=top+'px';tip.style.visibility='visible';
+}
 function pipClose(){
   if(pipTimer){clearInterval(pipTimer);pipTimer=null;}
-  var w=pipWin;pipWin=null;pipRenderSig='';
+  var w=pipWin;pipWin=null;pipRenderSig='';pipSatSel=false;
   if(w&&!w.closed){try{w.close();}catch(e){}}
   pipSetBtnState(false);
 }
@@ -14687,6 +14790,11 @@ function pipCssText(){
     'select{flex:1;min-width:0}',
     'input[type=number]{width:50px;text-align:right}',
     '.pip-muted{color:var(--dim);font-size:10.5px;line-height:1.5}',
+    '.pip-btn-s.sel{border-color:#7ed321!important;box-shadow:0 0 0 2px rgba(126,211,33,.4)!important;background:rgba(126,211,33,.08)}',
+    '.pip-tip{display:none;position:fixed;z-index:110;width:max-content;max-width:min(240px,calc(100vw - 18px));background:#1b150e;border:1px solid rgba(255,207,92,.5);border-radius:8px;padding:7px 10px;color:#f0e6d8;font-size:11px;font-weight:400;line-height:1.6;white-space:pre-line;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.7);pointer-events:none}',
+    '.pip-tip::before{content:"";position:absolute;left:var(--ax,50%);transform:translateX(-50%);border:6px solid transparent;pointer-events:none}',
+    '.pip-tip.above::before{top:100%;border-top-color:rgba(255,207,92,.5)}',
+    '.pip-tip.below::before{bottom:100%;border-bottom-color:rgba(255,207,92,.5)}',
     '.pip-toast{position:fixed;bottom:7px;left:9px;right:9px;background:#2b2318;border:1px solid var(--gold);border-radius:7px;padding:5px 9px;font-size:11px;color:var(--gold);display:none;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.55)}',
     'body.light{--bg:#ffffff;--panel:#f6f7f9;--panel2:#eef0f4;--line:#dcdfe6;--text:#2c313a;--dim:#6b7280;--gold:#9a6700;--good:#2f8520;--bad:#cf3333;--purple:#6d28d9}',
     'body.light .pip-head{background:#f3f4f6}',
@@ -14755,7 +14863,7 @@ function pipBuildOverview(){
     }else if(trip){
       var satN=(state.sing&&state.sing.inv&&state.sing.inv.satellite)||0;
       if(trip.phase==='forward'&&!trip.towerMode&&!trip.inBattle&&satN>0){
-        h+='<div class="pip-row"><button type="button" class="pip-btn-s" style="width:100%" data-pip-act="satellite">📡 卫星电话召回（余 '+satN+'）</button></div>';
+        h+='<div class="pip-row"><button type="button" id="pipSatBtn" class="pip-btn-s'+(pipSatSel?' sel':'')+'" style="width:100%" data-pip-act="satellite">📡 卫星电话召回（余 '+satN+'）'+(pipSatSel?' · 再点确认':'')+'</button></div>';
       }
     }else{
       var mapKeys=Object.keys(WILD_MAPS).filter(function(k){return WILD_MAPS[k].series!=='tower'&&wildSeriesActive(WILD_MAPS[k].series);});
@@ -14865,7 +14973,13 @@ function pipHandleAction(act,arg){
     else if(act==='startWild'){wildStart(true);renderWild();if(wildState().trip)pipToast('🚩 探险者已出发！');else pipToast('⚠️ 未满足出发条件');}
     else if(act==='startTower'){wildTowerStart();renderWild();if(wildState().trip&&wildState().trip.towerMode)pipToast('🗼 已进入野径重塔！');}
     else if(act==='claimTower'){if(wildTowerClaimRewards())pipToast('🎖️ 已领取重塔战利品！');}
-    else if(act==='satellite'){singUse('satellite');renderWild();pipToast('📡 已发出卫星电话召回指令');}
+    else if(act==='satellite'){
+      var satCnt=(state.sing&&state.sing.inv&&state.sing.inv.satellite)||0;
+      if(satCnt<=0){pipSatSel=false;pipHideSatTip();return;}
+      if(!pipSatSel){pipSatSel=true;pipRender(true);pipSyncSatTip();return;}
+      pipSatSel=false;pipHideSatTip();
+      singUse('satellite');renderWild();pipToast('📡 已发出卫星电话召回指令');
+    }
     else if(act==='betYes'||act==='betNo'){placeBet(act==='betYes'?'yes':'no');betDirty=true;renderBet(true);render();pipToast('🎲 已下注：'+(act==='betYes'?'是':'否'));}
     else if(act==='parlayYes'){parlayAccept();betDirty=true;renderBet(true);pipToast('🔥 已继续串关！');}
     else if(act==='parlayNo'){parlayDecline();betDirty=true;renderBet(true);render();pipToast('💰 串关奖金已落袋');}
@@ -14877,6 +14991,9 @@ function pipBindEvents(doc){
   doc._pipBound=true;
   doc.addEventListener('click',function(e){
     var t=e.target&&e.target.closest?e.target.closest('[data-pip-tab],[data-pip-act]'):null;
+    if(!t||t.dataset.pipAct!=='satellite'){
+      if(pipSatSel){pipSatSel=false;pipHideSatTip();if(!t)pipRender(true);}
+    }
     if(!t)return;
     if(t.dataset.pipTab){pipTab=t.dataset.pipTab;pipRender(true);return;}
     if(t.dataset.pipAct){pipHandleAction(t.dataset.pipAct);}
@@ -14923,6 +15040,7 @@ function pipRender(force){
   var prevTop=body.scrollTop;
   body.innerHTML=html;
   body.scrollTop=prevTop;
+  if(pipSatSel)pipSyncSatTip(); else pipHideSatTip();
 }
 async function openPipHud(){
   if(pipWin&&!pipWin.closed){pipClose();return;}
@@ -14949,7 +15067,7 @@ async function openPipHud(){
       '<button type="button" class="pip-tab active" data-pip-tab="overview">📊 核心与探险</button>'+
       '<button type="button" class="pip-tab" data-pip-tab="bet">🎲 信吗<i class="pip-dot" id="pipBetDot" style="display:none"></i></button>'+
     '</div>'+
-    '<div class="pip-body" id="pipBody"></div><div class="pip-toast" id="pipToast"></div></body></html>');
+    '<div class="pip-body" id="pipBody"></div><div class="pip-tip" id="pipTip"></div><div class="pip-toast" id="pipToast"></div></body></html>');
   doc.close();
   var stEl=doc.createElement('style');
   stEl.textContent=pipCssText();
