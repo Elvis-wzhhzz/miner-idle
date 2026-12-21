@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 
-<!-- 矿工传说 V17.2 · 肉鸽前置修复 · 存档结构保持 V21 -->
+<!-- 矿工传说 V17.3 · 数值再平衡与彩石汇 · 存档结构保持 V21 -->
 <html lang="zh-CN" style="--ore:#8d6e63; --depth-glow:rgba(141,110,99,0.28)"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>矿工传说 · 无限挂机 V17.2</title>
+<title>矿工传说 · 无限挂机 V17.3</title>
 <style id="game-styles">
 :root{
   --bg:#14100c; --panel:#1f1812; --panel2:#2a2118; --line:#3d3226;
@@ -2395,6 +2395,7 @@ body.xmas-theme .stage{
 <!-- 宝石 · v14.9.1：矿渣原石/洗练/合成台/宝石背包 + 永耀之石展示 · 自设置页迁入 -->
 <div class="tabpane" id="pane-gem">
 <div class="summary" id="gemHead"></div>
+<div class="summary gem-chess-entry" id="gemConvergeEntry" style="display:none;margin-top:10px"></div>
 <div class="summary gem-chess-entry" id="gemChessEntry" style="margin-top:10px"><div><b>♟️ 宝石巧弈</b><div class="gem-auto-tip">每日 20:00（北京时间）开启全服碎片博弈 · 红黄绿支持 / 蓝紫黑反对 · 赢取瞬光珀</div></div><button type="button" class="gem-chess-go" id="btnGemChess">♟️ 进入宝石巧弈</button></div>
 <!-- V15.3：全自动托管开关改为静态节点，不再随 #gemHead 每 0.1 秒重建。
                旧版节点在鼠标按下与抬起之间被换掉，change 事件丢失，表现为"点了没反应"。 -->
@@ -2487,7 +2488,7 @@ body.xmas-theme .stage{
 'use strict';
 /* ================= 基础工具 ================= */
 var SAVE_KEY='minerLegendSave_v3';
-var GAME_VER='17.2'; // 页面/云端游戏版本标识。V17.2 修复与六系列常驻矿野。
+var GAME_VER='17.3'; // 页面/云端游戏版本标识。V17.3 数值再平衡、彩石汇与重塔重置。
 // V16.5：存档 schema 保持 V21；冲突只按累计在线时长整档择优，禁止字段级合并。
 // SAVE_V 单独管理存档结构兼容性；升级游戏版本时不要随意递增。
 var SAVE_V=21;         // V21：矿野叠加消耗品、携带优先级与奇点商品；兼容读取 V18-V20
@@ -3045,7 +3046,8 @@ var MINER_RECRUIT_BASE=60;  // 招募基础价 · Lv.1 矿工价格
  * 约束：售价始终随等级单调递增；其余早中期价格曲线保持不变。 */
 var RECRUIT_RATIO=[[1,6.5],[21,6.0],[22,5.5],[23,5.0],[24,4.5],[25,4.0],[26,3.5],[27,3.0],[80,3.5],[100,4.0]];
 var _rpCache={};
-function recruitRatio(lv){ // lv → lv+1 的售价增长率 · 取最后一个 起始等级≤lv 的段
+function recruitRatio(lv){ // lv → lv+1 的售价增长率：100 级起 4.0，每 +10 级递增 0.2（不设上限）
+  if(lv>=100)return (40+2*Math.floor((lv-100)/10))/10;
   var r=RECRUIT_RATIO[0][1];
   for(var i=0;i<RECRUIT_RATIO.length;i++)if(RECRUIT_RATIO[i][0]<=lv)r=RECRUIT_RATIO[i][1];
   return r;
@@ -3163,7 +3165,7 @@ var SING_ITEMS={
   judas  :{name:'犹大密室',icon:'🚪',cost:13 ,kind:'perm',desc:'开启第 13 层矿 · 购买后不再刷新'},
   mars   :{name:'火星四溅',icon:'☄️',cost:1  ,kind:'use',desc:'使用后全局产出倍率 +10，持续 30 分钟'},
   supreme:{name:'至高无上',icon:'👑',cost:9  ,kind:'use',desc:'使用后立即获得一件随机无上品质装备'},
-  shield :{name:'必须信'  ,icon:'🛡️',cost:2  ,kind:'use',max:1,desc:'使用后在「信吗」界面放置一枚连胜盾：下一次赌错时自动生效——返还下注金、保留连胜计数及加成；串关中赌错则保留串关资格，自动进入下一题'},
+  shield :{name:'必须信'  ,icon:'🛡️',cost:2  ,kind:'use',max:1,desc:'使用后在「信吗」界面放置一枚连胜盾：下一次赌错时自动生效——返还下注金、保留连胜计数及加成；串关中赌错则自动结束串关，保留上一轮所得退回金币'},
   tomato :{name:'番茄炒蛋',icon:'🍅',cost:5  ,kind:'use',desc:'使用后 15 分钟内不再出现史诗及以下稀有度的装备 · 第六层起可用'}, // v15.7 平衡性调整：售价 3→5 奇点值（持续仍 15 分钟）
   duo    :{name:'奇之又奇',icon:'🌀',cost:8  ,kind:'perm',desc:'往后奇点商店每次会刷新出 2 件物品 · 购买后不再刷新'},
   // V14：立马转生——清零转生 CD · 没有 CD 时无法使用，不消耗物品
@@ -4857,7 +4859,82 @@ function renderGem(){
   renderGemFeed(); // V15：宝石最近掉落 · 位于宝石背包与永耀之石之间
   renderStoneBoard(); // v14.9：永耀之石展示已迁入宝石页
   gemSyncAutoRow(gs); // V15.3：常驻开关只同步状态，不换节点
+  if(typeof gemConvergeSyncEntry==='function')gemConvergeSyncEntry();
   if(typeof gemChessSyncEntry==='function'){gemChessSyncEntry();if(!gemChess._triedInit&&cloudUser&&cloudEnabled()){gemChess._triedInit=true;gemChessRefresh(true);}}
+}
+function gemConvergePickIndices(){
+  var gs=gemState(),out={},readyCount=0;
+  GEM_COLOR_KEYS.forEach(function(c){
+    var bestIdx=-1,bestLu=Infinity;
+    for(var i=0;i<gs.gems.length;i++){
+      var g=gs.gems[i];
+      if(g&&g.c===c&&Number(g.lv)===10){
+        var lu=Number(g.lu)||0;
+        if(bestIdx<0||lu<bestLu){bestIdx=i;bestLu=lu;}
+      }
+    }
+    if(bestIdx>=0){out[c]=bestIdx;readyCount++;}
+  });
+  return {map:out,readyCount:readyCount,ready:readyCount===GEM_COLOR_KEYS.length};
+}
+function gemConvergeSyncEntry(){
+  var el=$('gemConvergeEntry');if(!el)return;
+  if(!state.zenith){el.style.display='none';return;}
+  el.style.display='';
+  var pick=gemConvergePickIndices();
+  var html='<div><b>🌈 彩石汇</b><div class="gem-auto-tip">提交六色 Lv.10 宝石各 1 颗（已齐备 <b>'+pick.readyCount+' / 6</b> 色）→ 获得 10 瞬光珀 + 六种至宝杂物各 1 + 至高无上 ×6</div></div>'+
+    '<button type="button" class="gem-chess-go" id="btnGemConverge"'+(pick.ready?'':' disabled style="opacity:.45;cursor:not-allowed"')+'>'+(pick.ready?'🌈 触发彩石汇':'材料未齐 ('+pick.readyCount+'/6)')+'</button>';
+  if(el.innerHTML!==html){
+    el.innerHTML=html;
+    var b=$('btnGemConverge');if(b)b.onclick=gemConvergeModal;
+  }
+}
+function gemConvergeModal(){
+  if(!state.zenith){toast('🌈 抵达「極中極」后才可使用彩石汇','#ffb020');return;}
+  var pick=gemConvergePickIndices();
+  if(!pick.ready){toast('💎 宝石材料不足','#ff5c5c','需要六种颜色的 Lv.10 宝石各 1 颗 · 当前 '+pick.readyCount+'/6 色');return;}
+  var gs=gemState();
+  var gemList=GEM_COLOR_KEYS.map(function(c){
+    var g=gs.gems[pick.map[c]];
+    return '<b style="color:'+GEM_COLORS[c].hex+'">'+GEM_COLORS[c].name+' Lv.10（光泽 '+(g?g.lu:0)+'）</b>';
+  }).join('、');
+  showModal({
+    title:'🌈 彩石汇',
+    danger:true,
+    confirmText:'🌈 确认提交并兑换',
+    cancelText:'取消',
+    body:'将消耗以下 <b>6 颗 Lv.10 宝石</b>（每种优先消耗光泽度最低的 1 颗）：<br>'+gemList+'<br><br>'+
+      '兑换后将一次性获得：<br>'+
+      '· 💠 <b>瞬光珀 ×10</b><br>'+
+      '· 🧩 <b>全部 6 种至宝杂物各 1 个</b>（红色喷漆、翡翠能源芯片、冰川蓝涂层、太阳金漆、梦境核心、时空核心）<br>'+
+      '· 👑 <b>奇点商品「至高无上」×6</b>',
+    onConfirm:function(){return gemConvergeDo();}
+  });
+}
+function gemConvergeDo(){
+  if(!state.zenith)return false;
+  var pick=gemConvergePickIndices();
+  if(!pick.ready){toast('💎 宝石材料不足','#ff5c5c');return false;}
+  if(typeof gemCrushExit==='function')gemCrushExit();
+  var gs=gemState();
+  var indices=GEM_COLOR_KEYS.map(function(c){return pick.map[c];}).sort(function(a,b){return b-a;});
+  indices.forEach(function(idx){gs.gems.splice(idx,1);});
+  gemSel=[];
+  state.momentAmber=Math.max(0,Math.floor(Number(state.momentAmber)||0))+10;
+  var w=wildState();
+  WILD_JUNK_ITEMS.filter(function(x){return x.rarity==='artifact';}).forEach(function(j){
+    w.junkInventory[j.id]=(Number(w.junkInventory[j.id])||0)+1;
+    w.junkFound[j.id]=(Number(w.junkFound[j.id])||0)+1;
+    w.junkReturned[j.id]=(Number(w.junkReturned[j.id])||0)+1;
+  });
+  state.sing=state.sing||{};state.sing.inv=state.sing.inv||{};
+  state.sing.inv.supreme=(Number(state.sing.inv.supreme)||0)+6;
+  gemHeadKey='';gemBagKey='';wildUiDirty=true;
+  derived=calcDerived();
+  beep(523,0.12,'triangle',0.05);setTimeout(function(){beep(659,0.14,'triangle',0.05);},110);setTimeout(function(){beep(880,0.2,'triangle',0.05);},230);
+  toast('🌈 彩石汇兑换成功！','#ffd54f','获得 10 瞬光珀 + 6 种至宝杂物各 1 + 至高无上 ×6');
+  render();renderGem();renderShop();renderWild();saveGame(false);
+  return true;
 }
 var EQUIP_TYPES={
   pickaxe:{name:'镐子',icon:'⛏️',stat:'挖矿速度',min:8 ,max:15 },
@@ -4934,7 +5011,7 @@ function gapLocked(id){
 /* ================= 状态 ================= */
 function defaultState(){
   return {
-    v:SAVE_V,ver:GAME_VER,_timeBaseV:1,marketSeq:0,marketFreshStartSeq:0,marketAbandonedIds:[],marketTradeCooldownUntil:0, // V16.8：市集重置冷却必须进入顶层白名单
+    v:SAVE_V,ver:GAME_VER,_timeBaseV:1,v173Migrated:true,marketSeq:0,marketFreshStartSeq:0,marketAbandonedIds:[],marketTradeCooldownUntil:0, // V16.8：市集重置冷却必须进入顶层白名单
     gold:50,ore:0,momentAmber:0,
     totalOre:0,totalGold:0,runGold:0,
     depth:1,maxDepth:1,
@@ -5446,6 +5523,10 @@ function configureGoldProphecy(proph){
   return proph;
 }
 function isDynamicGoldProphecy(proph){return !!(proph&&proph.reward&&proph.reward.type==='gold'&&Number.isFinite(Number(proph.goldStakeRatio))&&Number(proph.goldStakeRatio)>0);}
+function betMax24hStake(){
+  var gps=Math.max(0,Number(derived&&derived.goldPerSec)||0);
+  return Math.max(1,Math.floor(gps*86400));
+}
 function goldPropStake(proph,balance){
   var saved=Number(proph&&proph.goldStakeBaseGold);
   if(!Number.isFinite(saved)&&proph){
@@ -5455,8 +5536,8 @@ function goldPropStake(proph,balance){
   }
   var gold=Number.isFinite(saved)?Math.max(0,saved):Math.max(0,Number(balance===undefined?state.gold:balance)||0);
   var ratio=Number(proph&&proph.goldStakeRatio);
-  if(!(ratio>0))return Math.max(1,Math.floor(gold*0.5));
-  return Math.max(1,Math.floor(gold*ratio));
+  var raw=!(ratio>0)?Math.max(1,Math.floor(gold*0.5)):Math.max(1,Math.floor(gold*ratio));
+  return Math.min(raw,betMax24hStake());
 }
 function goldPropWinAmt(stake,p,side){
   var chance=side==='yes'?Number(p):1-Number(p);
@@ -5528,8 +5609,9 @@ function maybeMakeProphecy(){
   var proph=makeProphecyCore();
   proph.reward=rollBetReward();
   if(proph.reward.type==='gold')configureGoldProphecy(proph);
-  // 矿工/维度奖励仍按 recruitPrice / costOf 锚定；两侧均押不起时退化为动态金币预言。
-  if(proph.reward.type!=='gold'&&betPrice(proph.reward,proph.p,'yes')>state.gold&&betPrice(proph.reward,proph.p,'no')>state.gold){
+  // 矿工/维度奖励仍按 recruitPrice / costOf 锚定；两侧均押不起或超出 24h 收入上限时退化为动态金币预言。
+  var _betLim=Math.min(state.gold,betMax24hStake());
+  if(proph.reward.type!=='gold'&&betPrice(proph.reward,proph.p,'yes')>_betLim&&betPrice(proph.reward,proph.p,'no')>_betLim){
     proph.reward={type:'gold'};configureGoldProphecy(proph);
   }
   state.proph=proph;
@@ -5672,6 +5754,10 @@ function placeBet(side){
   var dynamicGold=isDynamicGoldProphecy(state.proph);
   var price=dynamicGold?goldPropStake(state.proph):betPrice(rw,p,side);
   var selectedReward=dynamicGold?{type:'gold',amount:goldPropWinAmt(price,p,side)}:rw;
+  if(price>betMax24hStake()){
+    toast('🎲 基础注金不能大于 24 小时当前收入','#ff5c5c','当前上限 '+fmt(betMax24hStake())+' 金币');
+    return;
+  }
   // 公允价押不起就不押（与商店"金币不足"一致；绝不打折全押——那会破坏 EV=0 被刷钱）
   if(price>state.gold){
     toast('💰 金币不足，押不起这一注','#ff5c5c','需要 '+fmt(price)+' 金币');
@@ -5738,11 +5824,10 @@ function resolveWager(it){
       state.sing.shieldActive=false;
       beep(392,0.1,'triangle',0.05);setTimeout(function(){beep(587,0.14,'triangle',0.05);},110);
       if(w.parlay){
-        var pls=state.parlay;
-        if(pls){pls.wager=null;pls.proph=makeProphecyCore();betWinTotal=Math.max(state.dropCd,PARLAY_BAR_MIN);}
+        var paidAmt=parlayPayout('shield');
         state.wager=null;
-        hist={win:null,shield:true,side:w.side,kind:w.kind,target:w.target,targets:w.targets,truth:truth,actual:(w.kind==='type'?it.type:w.kind==='set'?it.set:it.rarity),parlay:true,price:w.price};
-        toast('🛡️ 连胜盾生效！串关赌错被抵消','#60a5fa','奖池 '+fmt(pls?pls.pot:0)+' 金币保留 · 保留串关资格，自动进入下一题');
+        hist={win:null,shield:true,side:w.side,kind:w.kind,target:w.target,targets:w.targets,truth:truth,actual:(w.kind==='type'?it.type:w.kind==='set'?it.set:it.rarity),parlay:true,price:paidAmt};
+        toast('🛡️ 连胜盾生效！串关已结束，落袋 '+fmt(paidAmt)+' 金币','#60a5fa','保留上一轮所得退回至金币 · 盾已消耗');
       }else{
         state.gold+=w.price; // 连胜盾返还本金，不计入金币收入或声望基数
         state.wager=null;
@@ -9331,8 +9416,65 @@ function showSmeltModal(){
   renderSmeltModal();
 }
 /* v12.3：幂等字段补齐——供 cloudPull 云端恢复后复用 */
+function v173CompressLv(lv){
+  lv=Math.floor(Number(lv)||1);
+  if(lv<=115)return lv;
+  if(lv>=200)return 145;
+  var k=0.002;
+  return Math.max(115,Math.min(145,Math.round(115+30*Math.log(1+k*(lv-115))/Math.log(1+85*k))));
+}
+function applyV173Migration(s){
+  if(!s||typeof s!=='object')return;
+  var Lh=1;
+  if(Array.isArray(s.miners)&&s.miners.length){
+    for(var i=0;i<s.miners.length;i++){
+      var mlv=Math.max(1,Math.floor(Number(s.miners[i]&&s.miners[i].lv)||1));
+      if(mlv>Lh)Lh=mlv;
+    }
+  }else{
+    s.miners=[{lv:1,inv:0,id:1}];
+  }
+  var Ln=v173CompressLv(Lh),delta=Math.max(0,Lh-Ln);
+  if(delta>0){
+    for(var j=0;j<s.miners.length;j++){
+      var m=s.miners[j];
+      var nl=Math.max(1,Math.floor(Number(m.lv)||1)-delta);
+      m.lv=nl;
+      m.inv=Math.min(Math.max(0,Number(m.inv)||0),recruitPrice(nl));
+    }
+    s.runPrestigeCount=Math.max(0,Math.floor(Number(s.runPrestigeCount)||0)-delta);
+  }
+  if(typeof s.runMaxMinerLvEver==='number'&&s.runMaxMinerLvEver>115)s.runMaxMinerLvEver=v173CompressLv(s.runMaxMinerLvEver);
+  if(typeof s.maxMinerLvEver==='number'&&s.maxMinerLvEver>115)s.maxMinerLvEver=v173CompressLv(s.maxMinerLvEver);
+
+  // 野径重塔全面重置：个人最佳纪录、通关记录、首次通过奖励状态全部清零
+  if(s.wild&&typeof s.wild==='object'){
+    var w=s.wild;
+    var hadComa=!!(w.tower&&Number(w.tower.comaStartAt)>0);
+    var abortedTower=!!(w.trip&&w.trip.towerMode&&!w.trip.dragonVaultMode);
+    if(abortedTower)w.trip=null;
+    w.tower={bestFloor:0,bestDragonFloor:0,vaultBestFloor:0,cdUntil:0,comaUntil:0,comaStartAt:0,runs:0,falls:0,lastFloor:0,pendingReward:null};
+    if(w.explorer&&!w.trip&&(hadComa||abortedTower)){
+      var _prevS0=state;state=s;
+      try{wildSyncLevel();w.explorer.hp=w.explorer.maxHp||wildMaxHp(wildStats(false),w.explorer.level);}
+      catch(_e){}
+      finally{state=_prevS0;}
+    }
+  }
+
+  // 以压缩后的矿工团队实时计算 24 小时产出，向下限制当前金币
+  var _prevS=state;state=s;
+  try{
+    var _d=calcDerived();
+    var _cap24h=Math.max(0,(Number(_d&&_d.goldPerSec)||0)*86400);
+    if(!isFinite(s.gold)||s.gold>_cap24h)s.gold=_cap24h;
+    if(s.wild&&s.wild.explorer&&!s.wild.trip)wildSyncLevel();
+  }catch(_e2){}
+  finally{state=_prevS;}
+}
 function normalizeStateAfterMigration(s){
   if(!s)return;
+  var _needsV173=!s.v173Migrated;
   s.marketSeq=Math.max(0,Math.floor(Number(s.marketSeq)||0));
   s.marketFreshStartSeq=Math.max(0,Math.floor(Number(s.marketFreshStartSeq)||0));
   if(!Array.isArray(s.marketAbandonedIds))s.marketAbandonedIds=[];
@@ -9665,6 +9807,7 @@ function normalizeStateAfterMigration(s){
     try{_ex.maxHp=wildMaxHp(wildStats(false),_ex.level||1);}finally{state=_previousStateHome;}
   }
   // V16.1：只在 compactSaveSnapshot 副本中裁剪云端日志，内存历史持续保留。
+  if(_needsV173){applyV173Migration(s);s.v173Migrated=true;}
 }
 /* v12.3：原 exportSave / redeemCode / afterRedeem
  * v13.3：不再在界面 · placeholder/帮助里展示兑换码规则；码的前缀也在源码里做了
@@ -11616,7 +11759,7 @@ function renderBet(force){
     :'连对 <b>'+state.betWin+'</b> · 连错 <b>'+state.betLose+'</b> · 连对/连错达 '+BET_MOOD_MIN+' 次触发心情加成';
   h+='<div class="bet-mood">🎭 矿工心情：'+mood+'</div>';
   // v12.2.1：连胜盾图标 · 奇点商店「必须信」就位后显示，生效后消耗消失
-  if(state.sing&&state.sing.shieldActive)h+='<div class="bet-mood" style="border-color:#60a5fa">🛡️ <b>连胜盾</b>已就位：下一次赌错自动生效——返还注金、保留连胜计数及加成 · 串关中则保留串关资格，自动进入下一题，生效后消耗</div>';
+  if(state.sing&&state.sing.shieldActive)h+='<div class="bet-mood" style="border-color:#60a5fa">🛡️ <b>连胜盾</b>已就位：下一次赌错自动生效——返还注金、保留连胜计数及加成 · 串关中则自动结束串关，保留上一轮所得退回金币，生效后消耗</div>';
   // 维度锁提示 · 需求6：预言的奖励是维度 → 商店锁住，直到下一个预言出现
   if(state.betDimLock){
     var lu=upDef(state.betDimLock);
@@ -11672,7 +11815,7 @@ function renderBet(force){
     var p=state.proph,dynamicGold=isDynamicGoldProphecy(p),stake=dynamicGold?goldPropStake(p):0;
     var py=dynamicGold?goldPropWinAmt(stake,p.p,'yes'):betPrice(p.reward,p.p,'yes');
     var pn=dynamicGold?goldPropWinAmt(stake,p.p,'no'):betPrice(p.reward,p.p,'no');
-    var dy=dynamicGold?(stake>state.gold||!(p.p>0)):py>state.gold,dn=dynamicGold?(stake>state.gold||!(p.p<1)):pn>state.gold;
+    var _cap24=betMax24hStake(),dy=dynamicGold?(stake>state.gold||stake>_cap24||!(p.p>0)):(py>state.gold||py>_cap24),dn=dynamicGold?(stake>state.gold||stake>_cap24||!(p.p<1)):(pn>state.gold||pn>_cap24);
     var purpleNote=dynamicGold&&betGoldBonusRate()>0?'<div class="bet-odds" style="color:#d8b4fe">'+betGoldBonusLabel()+'：仅在金币奖励最终落袋时加成，不计入按钮所示基础奖金。</div>':'';
     h+='<div class="betcard">'+
       '<div class="bet-title">🔮 矿工预言</div>'+
@@ -11707,7 +11850,7 @@ function renderBet(force){
         return _mk(t,n);
       }).join('或');
       var res;
-      if(x.shield)res='🛡️ 连胜盾生效 · '+(x.side==='yes'?'是':'否')+'「'+label+'」赌错被抵消'+(x.parlay?'串关资格保留':' · 注金 '+fmt(x.price||0)+' 已返还');
+      if(x.shield)res='🛡️ 连胜盾生效 · '+(x.side==='yes'?'是':'否')+'「'+label+'」赌错被抵消'+(x.parlay?(' · 串关结束，已落袋 '+fmt(x.price||0)+' 金币'):(' · 注金 '+fmt(x.price||0)+' 已返还'));
       else if(x.win===null)res='➖ 未参赌 · 预言「'+label+'」'+(x.truth?'应验':'落空');
       else res=(x.win?'✅ 押中':'❌ 押错')+' · '+(x.side==='yes'?'是':'否')+'「'+label+'」→ '+(x.win?escWithNumSup(x.reward):'损失 '+fmt(x.price));
       if(x.parlay)res='🔥 '+res;
@@ -11716,7 +11859,7 @@ function renderBet(force){
     });
     h+='</div>';
   }
-  h+='<div class="bet-mood" style="border-style:dashed">💡 每次爆装后必出预言，猜中奖励三选一 · 金币 / 矿工 / 维度 +1。金币局在生成预言时，以当时金币余额为基数，按对应比例锁定本局注金；等待下注期间注金与两侧奖金均保持不变，是/否两侧使用同一注金，奖金分别按对应胜率倒算；生成时余额相对挂机产出越高，注金比例越高，最高为 95%。矿工 / 维度奖励仍按矿工售价 / 升级成本定价。金币奖励进入背包时，累计金币与本轮声望基数按扣除本注后的净收益记录。连对 3 次心情愉悦，连错 3 次暴怒；换层赌局作废、退还 80% 注金（扣 20% 手续费）；转生/飞升赌局作废，注金不退。<br>🔥 <b>串关</b>：猜中金币局后，基础奖金转入奖池——选"是"以奖池为注押下一件装备，赌错血本无归；选"否"或超时未决断则自动落袋。串关可持续进行，猜中后可继续加注或主动落袋。紫水晶加成只在最终落袋时结算，不改变下注金额。第 3 轮起每题奖励 +10%。预言上方的细条是下注窗口：从右向左缩减，缩完挖出下一件装备。</div>';
+  h+='<div class="bet-mood" style="border-style:dashed">💡 每次爆装后必出预言，猜中奖励三选一 · 金币 / 矿工 / 维度 +1。金币局在生成预言时，以当时金币余额为基数，按对应比例锁定本局注金；基础注金最高不超过当前 24 小时收入（串关不受此限）。等待下注期间注金与两侧奖金均保持不变，是/否两侧使用同一注金，奖金分别按对应胜率倒算；生成时余额相对挂机产出越高，注金比例越高，最高为 95%。矿工 / 维度奖励仍按矿工售价 / 升级成本定价。金币奖励进入背包时，累计金币与本轮声望基数按扣除本注后的净收益记录。连对 3 次心情愉悦，连错 3 次暴怒；换层赌局作废、退还 80% 注金（扣 20% 手续费）；转生/飞升赌局作废，注金不退。<br>🔥 <b>串关</b>：猜中金币局后，基础奖金转入奖池——选"是"以奖池为注押下一件装备，赌错血本无归；选"否"或超时未决断则自动落袋。串关中若触发连胜盾，将自动结束串关并将上一轮所得退回至金币。第 3 轮起每题奖励 +10%。预言上方的细条是下注窗口：从右向左缩减，缩完挖出下一件装备。</div>';
   el.innerHTML=h;
 }
 /* v11.2：下注窗口倒计时条数据——总时长取自未决状态诞生时的爆装冷却
@@ -11748,9 +11891,9 @@ function updateBetLive(){
   var pn=dynamicGold?goldPropWinAmt(stake,p.p,'no'):betPrice(p.reward,p.p,'no');
   e1.textContent=fmtText(py);e2.textContent=fmtText(pn);
   var stakeEl=$('betStakeLive');if(stakeEl)stakeEl.textContent=fmtText(stake);
-  var insufficient=dynamicGold?stake>state.gold:false;
-  if(b1){b1.disabled=dynamicGold?(insufficient||!(p.p>0)):py>state.gold;b1.title=b1.disabled?'金币不足或该方向概率为零':'';}
-  if(b2){b2.disabled=dynamicGold?(insufficient||!(p.p<1)):pn>state.gold;b2.title=b2.disabled?'金币不足或该方向概率为零':'';}
+  var cap24=betMax24hStake(),insufficient=dynamicGold?(stake>state.gold||stake>cap24):false;
+  if(b1){b1.disabled=dynamicGold?(insufficient||!(p.p>0)):(py>state.gold||py>cap24);b1.title=b1.disabled?'金币不足、超出 24 小时收入上限或概率为零':'';}
+  if(b2){b2.disabled=dynamicGold?(insufficient||!(p.p<1)):(pn>state.gold||pn>cap24);b2.title=b2.disabled?'金币不足、超出 24 小时收入上限或概率为零':'';}
 }
 /* V11-9：标签页红点 · iPhone app 风格角标——信吗 · 新预言/装备 · 新掉落/成就 · 新解锁，点击后消失 */
 function updateBadges(){
@@ -15980,6 +16123,13 @@ function marketConsumableMatches(c,entry){
   if(m.type==='potion')return (c.rarity||'normal')===m.rarity&&(c.stat||'str')===m.stat;
   return true;
 }
+function marketHasDragonBell(items){
+  return (items||[]).some(function(x){
+    if(!x||x.kind!=='consumable')return false;
+    var d=x.data||{};
+    return x.id==='dragon_bell'||d.type==='dragon_bell'||x.label==='眠龙之钟'||d.name==='眠龙之钟';
+  });
+}
 function marketConsumableEntry(id){
   var m=marketConsumableMetaFromId(id,null),detail='',data={type:m.type,name:m.name,rarity:m.rarity,icon:m.icon,qty:1};
   if(m.type==='medkit'){data.healPct=m.healPct;detail=(WILD_RNAME[m.rarity]||'')+' · 生命低于 50% 恢复 '+m.healPct+'%';}
@@ -16569,6 +16719,7 @@ function marketSlotHtml(side,arr){
     if(ctype==='special'){
       var spList=MARKET_SPECIAL_CONSUMABLES.slice();
       if(isOffer)spList=spList.filter(function(sp){return consCatalog.some(function(x){return x.id===sp.type&&consRem(x)>0;});});
+      else if(state.zenith)spList=spList.filter(function(sp){return sp.type!=='dragon_bell';});
       if(specialC&&!spList.some(function(sp){return sp.type===specialC;}))specialC='';
       var spOpts='<option value="">先选择特殊消耗品</option>'+spList.map(function(sp){
         var ce=consCatalog.find(function(x){return x.id===sp.type;});
@@ -16692,13 +16843,13 @@ function marketMyListingsHtml(){
   h+=mine.length?mine.map(function(x){
     var related=bargains.filter(function(b){return String(b.listing_id)===String(x.id);}),incoming=related.filter(function(b){return b.is_seller;}),outgoing=related.filter(function(b){return b.is_buyer;});
     var bargainHtml='';
-    if(incoming.length)bargainHtml+='<div class="bone-listing-bargains"><b>💬 收到的还价</b>'+incoming.map(function(b){return '<div class="bone-bargain"><div><b>'+marketEsc(b.buyer_name||'矿工')+' 的还价</b>'+marketItemsSummary(b.offer)+'<small>'+marketTime(b.created_at)+'</small></div><div class="bone-actions"><button class="bone-primary" data-market-bargain-yes="'+b.id+'">接受</button><button class="bone-quiet" data-market-bargain-no="'+b.id+'">拒绝</button></div></div>';}).join('')+'</div>';
+    if(incoming.length)bargainHtml+='<div class="bone-listing-bargains"><b>💬 收到的还价</b>'+incoming.map(function(b){var _bellBlk=!!(state.zenith&&marketHasDragonBell(b.offer));return '<div class="bone-bargain"><div><b>'+marketEsc(b.buyer_name||'矿工')+' 的还价</b>'+marketItemsSummary(b.offer)+(_bellBlk?'<small style="color:#ff8a8a">🔒 極中極状态下不可通过交易取得「眠龙之钟」</small>':'')+'<small>'+marketTime(b.created_at)+'</small></div><div class="bone-actions"><button class="bone-primary" data-market-bargain-yes="'+b.id+'" '+(_bellBlk?'disabled title="極中極状态下不可通过交易取得「眠龙之钟」"':'')+'>接受</button><button class="bone-quiet" data-market-bargain-no="'+b.id+'">拒绝</button></div></div>';}).join('')+'</div>';
     if(outgoing.length)bargainHtml+='<div class="bone-listing-bargains"><b>📨 我发出的还价</b>'+outgoing.map(function(b){return '<div class="bone-bargain"><div><b>向 '+marketEsc(b.seller_name||'矿工')+' 提出的还价</b>'+marketItemsSummary(b.offer)+'<small>'+marketTime(b.created_at)+'</small></div><button class="bone-quiet" data-market-bargain-withdraw="'+b.id+'">撤回还价</button></div>';}).join('')+'</div>';
     return '<article class="bone-listing-self"><div class="bone-listing-content"><div class="bone-trade-columns"><div class="bone-trade-side"><small>提供 OFFER</small>'+marketItemsSummary(x.offer)+'</div><div class="bone-trade-side"><small>需要 REQUEST</small>'+marketItemsSummary(x.request)+'</div></div><small class="bone-listing-time">发布时间：'+marketTime(x.created_at)+'</small>'+bargainHtml+'</div><button type="button" class="bone-quiet" data-market-cancel="'+x.id+'">撤下</button></article>';
   }).join(''):'<div class="bone-empty">你目前没有有效挂单。发布后的交易会显示在这里。</div>';
   h+='</section>';
   var orphan=bargains.filter(function(b){return !mine.some(function(x){return String(x.id)===String(b.listing_id);});});
-  if(orphan.length)h+='<section class="bone-card"><div class="bone-section-head">💬 其他待处理还价</div>'+orphan.map(function(b){return '<div class="bone-bargain"><div><b>'+marketEsc(b.buyer_name||b.seller_name||'矿工')+' · '+(b.is_seller?'收到的还价':'我发出的还价')+'</b>'+marketItemsSummary(b.offer)+'<small>'+marketTime(b.created_at)+'</small></div>'+(b.is_seller?'<div class="bone-actions"><button class="bone-primary" data-market-bargain-yes="'+b.id+'">接受</button><button class="bone-quiet" data-market-bargain-no="'+b.id+'">拒绝</button></div>':'<button class="bone-quiet" data-market-bargain-withdraw="'+b.id+'">撤回</button>')+'</div>';}).join('')+'</section>';
+  if(orphan.length)h+='<section class="bone-card"><div class="bone-section-head">💬 其他待处理还价</div>'+orphan.map(function(b){var _bellBlk=!!(b.is_seller&&state.zenith&&marketHasDragonBell(b.offer));return '<div class="bone-bargain"><div><b>'+marketEsc(b.buyer_name||b.seller_name||'矿工')+' · '+(b.is_seller?'收到的还价':'我发出的还价')+'</b>'+marketItemsSummary(b.offer)+(_bellBlk?'<small style="color:#ff8a8a">🔒 極中極状态下不可通过交易取得「眠龙之钟」</small>':'')+'<small>'+marketTime(b.created_at)+'</small></div>'+(b.is_seller?'<div class="bone-actions"><button class="bone-primary" data-market-bargain-yes="'+b.id+'" '+(_bellBlk?'disabled title="極中極状态下不可通过交易取得「眠龙之钟」"':'')+'>接受</button><button class="bone-quiet" data-market-bargain-no="'+b.id+'">拒绝</button></div>':'<button class="bone-quiet" data-market-bargain-withdraw="'+b.id+'">撤回</button>')+'</div>';}).join('')+'</section>';
   h+='</div>';return h;
 }
 function marketRequestCheckHtml(items){
@@ -16714,9 +16865,9 @@ function marketListingMatchesFilter(x){
   return items.some(function(it){return String((it&&it.label)||'').toLowerCase().indexOf(q)>=0||String((it&&it.detail)||'').toLowerCase().indexOf(q)>=0;});
 }
 function marketListingCard(x){
-  var can=marketCanFulfill(x.request||[]),isDetail=boneMarket.detail===x.id,eligible=marketPrestigeEligible();
-  return '<article class="bone-market-card'+(can?' can-fulfill':'')+'"><button type="button" class="bone-card-main" data-market-detail="'+x.id+'"><span><b>'+marketEsc(x.seller_name||'矿工')+'</b><small>'+marketTime(x.created_at)+'</small></span><span class="bone-pill">'+(can?'✓ 当前可满足需求':'需求暂不满足')+'</span><div class="bone-trade-columns"><div><small>OFFER</small>'+marketItemsSummary(x.offer)+'</div><div><small>REQUEST</small>'+marketItemsSummary(x.request)+'</div></div></button>'+
-    (isDetail?'<div class="bone-detail"><div class="bone-detail-status">'+(!eligible?'🔒 '+marketEsc(marketPrestigeGateText()):can?'✅ 你当前满足全部需求':'⚠️ 你当前尚未满足全部需求')+'</div><div class="bone-request-checks">'+marketRequestCheckHtml(x.request||[])+'</div><div class="bone-actions">'+(can?'<button class="bone-primary" data-market-accept="'+x.id+'" '+(eligible?'':'disabled title="声望达到500万后才能交易"')+'>进入交易</button>':'')+'<button class="bone-quiet" data-market-haggle="'+x.id+'" '+(eligible?'':'disabled title="声望达到500万后才能还价"')+'>讨价还价</button><button class="bone-quiet" data-market-detail-close>收起详情</button></div></div>':'')+'</article>';
+  var can=marketCanFulfill(x.request||[]),isDetail=boneMarket.detail===x.id,eligible=marketPrestigeEligible(),bellBlocked=!!(state.zenith&&marketHasDragonBell(x.offer||[]));
+  return '<article class="bone-market-card'+(can?' can-fulfill':'')+'"><button type="button" class="bone-card-main" data-market-detail="'+x.id+'"><span><b>'+marketEsc(x.seller_name||'矿工')+'</b><small>'+marketTime(x.created_at)+'</small></span><span class="bone-pill">'+(bellBlocked?'🔒 極中極不可取得眠龙之钟':(can?'✓ 当前可满足需求':'需求暂不满足'))+'</span><div class="bone-trade-columns"><div><small>OFFER</small>'+marketItemsSummary(x.offer)+'</div><div><small>REQUEST</small>'+marketItemsSummary(x.request)+'</div></div></button>'+
+    (isDetail?'<div class="bone-detail"><div class="bone-detail-status">'+(bellBlocked?'🔒 極中極状态下不可通过交易取得「眠龙之钟」（你仍可售出）':!eligible?'🔒 '+marketEsc(marketPrestigeGateText()):can?'✅ 你当前满足全部需求':'⚠️ 你当前尚未满足全部需求')+'</div><div class="bone-request-checks">'+marketRequestCheckHtml(x.request||[])+'</div><div class="bone-actions">'+(can?'<button class="bone-primary" data-market-accept="'+x.id+'" '+((!eligible||bellBlocked)?'disabled title="'+(bellBlocked?'極中極状态下不可通过交易取得「眠龙之钟」':'声望达到500万后才能交易')+'"':'')+'>进入交易</button>':'')+'<button class="bone-quiet" data-market-haggle="'+x.id+'" '+((!eligible||bellBlocked)?'disabled title="'+(bellBlocked?'極中極状态下不可通过交易取得「眠龙之钟」':'声望达到500万后才能还价')+'"':'')+'>讨价还价</button><button class="bone-quiet" data-market-detail-close>收起详情</button></div></div>':'')+'</article>';
 }
 function marketListingCardsHtml(){
   var rows=boneMarket.listingPages[boneMarket.listingPage]||marketCurrentSnapshot().listings||[];
@@ -16839,6 +16990,7 @@ async function marketPublish(){
   if(!marketRequirePrestigeTrade())return;
   var offers=marketBuildPayloadFromSlots(boneMarket.offerSlots),requests=marketBuildPayloadFromSlots(boneMarket.requestSlots);
   if(!offers.length||!requests.length){toast('交易需要至少各设置一项 Offer 与 Request','#ffcf5c');return;}
+  if(state.zenith&&marketHasDragonBell(requests)){toast('🔒 極中極状态下不可通过交易取得「眠龙之钟」','#ff5c5c','你可以出售眠龙之钟，但不能发布求购需求');return;}
   var next=marketCopy(state);if(!marketRemoveFromState(next,offers)){toast('Offer 中有物品已不足或状态发生变化，请重新设置','#ff5c5c');return;}
   try{
     var res=await marketCommitSave('market_publish',{p_offer:offers,p_request:requests,p_miner_name:marketName()},next);
@@ -16861,6 +17013,7 @@ function marketVisibleListing(id){var pages=boneMarket.listingPages||[];for(var 
 function marketStartFulfillment(id){
   if(marketTradeIsLocked()){toast('⏳ 重置保护期内暂不可进行交易操作','#ffcf5c','剩余 '+marketTradeCooldownLabel());return;}
   var listing=marketVisibleListing(id);if(!listing){toast('交易已经不存在，请刷新市集','#ffcf5c');return;}
+  if(state.zenith&&marketHasDragonBell(listing.offer||[])){toast('🔒 極中極状态下不可通过交易取得「眠龙之钟」','#ff5c5c');return;}
   var requests=listing.request||[],units=[],specialRows=requests.filter(function(r){return r.kind==='gear'||r.kind==='gem';});
   var otherPlan=marketBuildPlan(requests.filter(function(r){return r.kind!=='gear'&&r.kind!=='gem';}),state);
   if(!otherPlan.ok){toast('当前无法满足全部非装备、宝石需求','#ffcf5c');return;}
@@ -16909,6 +17062,7 @@ async function marketAccept(id){
   if(marketTradeIsLocked()){toast('⏳ 重置保护期内暂不可进行交易操作','#ffcf5c','剩余 '+marketTradeCooldownLabel());return;}
   if(!marketRequirePrestigeTrade())return;var d=boneMarket.fulfillmentDraft;if(!d||d.listingId!==id||d.stage!=='review')return;
   var listing=marketVisibleListing(id);if(!listing){boneMarket.fulfillmentDraft=null;toast('交易已经不存在，请刷新市集','#ffcf5c');return;}
+  if(state.zenith&&marketHasDragonBell(listing.offer||[])){boneMarket.fulfillmentDraft=null;toast('🔒 極中極状态下不可通过交易取得「眠龙之钟」','#ff5c5c');return;}
   var fulfillment=marketFulfillmentSelectedItems(d);if(!fulfillment){toast('物品选择已失效，请重新检查','#ff5c5c');boneMarket.fulfillmentDraft=null;marketRender();return;}
   var next=marketCopy(state);if(!marketRemoveFromState(next,fulfillment)){toast('需求物品状态发生变化，请重新检查','#ff5c5c');return;}
   try{await marketCommitSave('market_accept',{p_listing_id:id,p_buyer_offer:fulfillment,p_buyer_name:marketName()},next);boneMarket.fulfillmentDraft=null;toast('✅ 交易成功','#8fd19e','双方物品已进入待领取');boneMarket.detail=null;await marketRefreshForce();}catch(e){toast('交易未完成','#ff5c5c',String(e.message||e));}
@@ -16916,6 +17070,7 @@ async function marketAccept(id){
 async function marketSendBargain(){
   if(marketTradeIsLocked()){toast('⏳ 重置保护期内暂不可进行交易操作','#ffcf5c','剩余 '+marketTradeCooldownLabel());return;}
   if(!marketRequirePrestigeTrade())return;
+  if(state.zenith&&marketHasDragonBell((boneMarket.bargainFor&&boneMarket.bargainFor.offer)||[])){toast('🔒 極中極状态下不可通过交易取得「眠龙之钟」','#ff5c5c');return;}
   var items=marketBuildPayloadFromSlots(boneMarket.bargainSlots);if(!items.length){toast('还价至少需要一项物品','#ffcf5c');return;}
   var next=marketCopy(state);if(!marketRemoveFromState(next,items)){toast('还价物品库存不足','#ff5c5c');return;}
   try{await marketCommitSave('market_bargain',{p_listing_id:boneMarket.bargainFor.id,p_buyer_name:marketName(),p_offer:items},next);boneMarket.bargainFor=null;boneMarket.bargainSlots=[];toast('还价已发送，物品已暂存','#8fd19e');await marketRefreshForce();}
@@ -16924,6 +17079,7 @@ async function marketSendBargain(){
 async function marketBargainDecide(id,yes){
   if(marketTradeIsLocked()){toast('⏳ 重置保护期内暂不可进行交易操作','#ffcf5c','剩余 '+marketTradeCooldownLabel());return;}
   if(yes&&!marketRequirePrestigeTrade())return;
+  if(yes&&state.zenith){var _bg=((marketCurrentSnapshot().bargains)||[]).find(function(x){return String(x.id)===String(id);});if(_bg&&marketHasDragonBell(_bg.offer)){toast('🔒 極中極状态下不可接受包含「眠龙之钟」的还价','#ff5c5c');return;}}
   try{var r=await marketRpc('market_bargain_decide',{p_bargain_id:id,p_accept:!!yes,p_device:DEVICE_ID});if(r.error)throw r.error;toast(yes?'已接受还价':'已拒绝还价','#8fd19e');await marketRefreshForce();}
   catch(e){toast('处理还价失败','#ff5c5c',String(e.message||e));}
 }
@@ -17056,6 +17212,7 @@ function marketHandleClick(e){
       else if(f.ctype==='medkit'||f.ctype==='shield')consId=f.rarity?(f.ctype+':'+f.rarity):'';
       else if(f.ctype==='potion')consId=(f.rarity&&f.stat)?('potion:'+f.rarity+':'+f.stat):'';
       if(!consId){toast('请先完成消耗品各级筛选','#ffcf5c');return;}
+      if(p.side==='request'&&consId==='dragon_bell'&&state.zenith){toast('🔒 極中極状态下不可通过交易取得「眠龙之钟」','#ff5c5c');return;}
       var qtyInputC=$('boneMarketQty'),rawConsQty=Number(qtyInputC&&qtyInputC.value);
       if(!Number.isFinite(rawConsQty)||rawConsQty<1){toast('请输入有效的整数数量','#ffcf5c');return;}
       var qtyC=Math.floor(rawConsQty),consEntry=marketConsumableEntry(consId);
@@ -17095,7 +17252,7 @@ function marketHandleClick(e){
   if(b.dataset.marketAccept){var acceptId=b.dataset.marketAccept;marketStartFulfillment(acceptId);return;}
   if(b.hasAttribute('data-market-fulfillment-close')){boneMarket.fulfillmentDraft=null;marketRender();return;}
   if(b.hasAttribute('data-market-fulfillment-review')){var rd=boneMarket.fulfillmentDraft;if(!rd||!(rd.units||[]).every(function(u){return u.selectedIndex!==null;}))return;rd.stage='review';marketRender();return;}if(b.hasAttribute('data-market-fulfillment-back')){var bd=boneMarket.fulfillmentDraft;if(bd){bd.stage=(bd.units||[]).length?'select':'review';marketRender();}return;}if(b.hasAttribute('data-market-fulfillment-confirm')){var draft=boneMarket.fulfillmentDraft;if(!draft||draft.stage!=='review')return;marketRunAction(function(){return marketAccept(draft.listingId);});return;}
-  if(b.dataset.marketHaggle){var x=marketVisibleListing(b.dataset.marketHaggle);if(!x)return;boneMarket.bargainFor=x;boneMarket.bargainSlots=Array(6).fill(null);boneMarket.tab='prepare';boneMarket.detail=null;marketRender();return;}
+  if(b.dataset.marketHaggle){var x=marketVisibleListing(b.dataset.marketHaggle);if(!x)return;if(state.zenith&&marketHasDragonBell(x.offer||[])){toast('🔒 極中極状态下不可通过交易取得「眠龙之钟」','#ff5c5c');return;}boneMarket.bargainFor=x;boneMarket.bargainSlots=Array(6).fill(null);boneMarket.tab='prepare';boneMarket.detail=null;marketRender();return;}
   if(b.hasAttribute('data-market-bargain-cancel')){boneMarket.bargainFor=null;boneMarket.bargainSlots=[];boneMarket.tab='market';boneMarket.detail=null;marketRender();return;}
   if(b.hasAttribute('data-market-send-bargain')){marketRunAction(marketSendBargain);return;}
   if(b.dataset.marketBargainYes){var yesId=b.dataset.marketBargainYes;marketRunAction(function(){return marketBargainDecide(yesId,true);});return;}
