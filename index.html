@@ -470,9 +470,10 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
   border:1px solid rgba(224,64,251,.35);border-radius:12px;margin-bottom:8px}
 .sing-head .sing-pts{margin-left:auto;font-size:13px;font-weight:600;color:var(--text)}
 .sing-sub{font-size:11.5px;color:var(--dim);line-height:1.6;margin-bottom:12px}
-.sing-inv{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.sing-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:8px 10px 6px;
-  background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;transition:all .12s}
+.sing-inv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media(max-width:420px){.sing-inv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sing-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;box-sizing:border-box;padding:8px 4px 6px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;transition:border-color .12s,box-shadow .12s,background .12s}
 .sing-item:hover{border-color:#e040fb;box-shadow:0 0 10px rgba(224,64,251,.2)}
 .sing-item:disabled{cursor:default;opacity:.35}
 #btnAbout{position:relative}
@@ -533,7 +534,7 @@ textarea{width:100%;height:70px;background:#151009;border:1px solid var(--line);
 .sing-item-tip.below::before{bottom:100%;border-bottom-color:rgba(255,207,92,.5)}
 .sing-item-tip.above::before{top:100%;border-top-color:rgba(255,207,92,.5)}
 .sing-item .si-ic{font-size:20px;line-height:1}
-.sing-item .si-nm{font-size:11px;font-weight:700}
+.sing-item .si-nm{font-size:11px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sing-item .si-ct{font-size:10px;color:var(--gold);font-weight:700}
 .sing-empty{font-size:12px;color:var(--dim);padding:8px 2px}
 .sing-stock{border-color:rgba(224,64,251,.4);box-shadow:0 0 14px rgba(224,64,251,.12)}
@@ -2358,6 +2359,7 @@ body.xmas-theme .stage{
 </div>
 <!-- v11.2：奇点商店 · 声望超出上限 999999999 后替代上方原始商店 -->
 <div class="singpane" id="singShop" style="display:none"></div>
+<div class="tavern-shelf" id="tavernShelf" style="display:none"></div>
 </div>
 <!-- 装备 -->
 <div class="tabpane" id="pane-equip">
@@ -5011,7 +5013,7 @@ function gapLocked(id){
 /* ================= 状态 ================= */
 function defaultState(){
   return {
-    v:SAVE_V,ver:GAME_VER,_timeBaseV:1,v173Migrated:true,marketSeq:0,marketFreshStartSeq:0,marketAbandonedIds:[],marketTradeCooldownUntil:0, // V16.8：市集重置冷却必须进入顶层白名单
+    v:SAVE_V,ver:GAME_VER,_timeBaseV:1,v173PatchDone:0,marketSeq:0,marketFreshStartSeq:0,marketAbandonedIds:[],marketTradeCooldownUntil:0, // V16.8：市集重置冷却必须进入顶层白名单
     gold:50,ore:0,momentAmber:0,
     totalOre:0,totalGold:0,runGold:0,
     depth:1,maxDepth:1,
@@ -8855,6 +8857,7 @@ function doKiReset(keepIdx){
   _n.runPlaytime=0;_n.runAwayTime=0;_n.runGold=0;
   _n.trophyAt={win:0,grand:0,ki:0,zenith:0};
   _n.lastSeen=gameNow();
+  _n.v173PatchDone=1;
   state=_n;
   if(keepGem){
     state.gem.gems=[{c:keepGem.c,lv:keepGem.lv,lu:keepGem.lu}];
@@ -9448,33 +9451,31 @@ function applyV173Migration(s){
   if(typeof s.maxMinerLvEver==='number'&&s.maxMinerLvEver>115)s.maxMinerLvEver=v173CompressLv(s.maxMinerLvEver);
 
   // 野径重塔全面重置：个人最佳纪录、通关记录、首次通过奖励状态全部清零
+  var hadComa=false,abortedTower=false;
   if(s.wild&&typeof s.wild==='object'){
     var w=s.wild;
-    var hadComa=!!(w.tower&&Number(w.tower.comaStartAt)>0);
-    var abortedTower=!!(w.trip&&w.trip.towerMode&&!w.trip.dragonVaultMode);
+    hadComa=!!(w.tower&&Number(w.tower.comaStartAt)>0);
+    abortedTower=!!(w.trip&&w.trip.towerMode&&!w.trip.dragonVaultMode);
     if(abortedTower)w.trip=null;
     w.tower={bestFloor:0,bestDragonFloor:0,vaultBestFloor:0,cdUntil:0,comaUntil:0,comaStartAt:0,runs:0,falls:0,lastFloor:0,pendingReward:null};
-    if(w.explorer&&!w.trip&&(hadComa||abortedTower)){
-      var _prevS0=state;state=s;
-      try{wildSyncLevel();w.explorer.hp=w.explorer.maxHp||wildMaxHp(wildStats(false),w.explorer.level);}
-      catch(_e){}
-      finally{state=_prevS0;}
-    }
   }
 
-  // 以压缩后的矿工团队实时计算 24 小时产出，向下限制当前金币
+  // 同步探险者等级，并以压缩后的矿工团队实时计算 24 小时产出封顶当前金币
   var _prevS=state;state=s;
   try{
+    if(s.wild&&s.wild.explorer&&!s.wild.trip){
+      wildSyncLevel();
+      if(hadComa||abortedTower)s.wild.explorer.hp=s.wild.explorer.maxHp||wildMaxHp(wildStats(false),s.wild.explorer.level);
+    }
     var _d=calcDerived();
     var _cap24h=Math.max(0,(Number(_d&&_d.goldPerSec)||0)*86400);
     if(!isFinite(s.gold)||s.gold>_cap24h)s.gold=_cap24h;
-    if(s.wild&&s.wild.explorer&&!s.wild.trip)wildSyncLevel();
   }catch(_e2){}
   finally{state=_prevS;}
 }
 function normalizeStateAfterMigration(s){
   if(!s)return;
-  var _needsV173=!s.v173Migrated;
+  var _needsV173=!s.v173PatchDone;
   s.marketSeq=Math.max(0,Math.floor(Number(s.marketSeq)||0));
   s.marketFreshStartSeq=Math.max(0,Math.floor(Number(s.marketFreshStartSeq)||0));
   if(!Array.isArray(s.marketAbandonedIds))s.marketAbandonedIds=[];
@@ -9807,7 +9808,7 @@ function normalizeStateAfterMigration(s){
     try{_ex.maxHp=wildMaxHp(wildStats(false),_ex.level||1);}finally{state=_previousStateHome;}
   }
   // V16.1：只在 compactSaveSnapshot 副本中裁剪云端日志，内存历史持续保留。
-  if(_needsV173){applyV173Migration(s);s.v173Migrated=true;}
+  if(_needsV173){applyV173Migration(s);s.v173PatchDone=1;}
 }
 /* v12.3：原 exportSave / redeemCode / afterRedeem
  * v13.3：不再在界面 · placeholder/帮助里展示兑换码规则；码的前缀也在源码里做了
@@ -11085,9 +11086,10 @@ function renderShop(){
   if(!shopBuilt)return;
   // v11.2：奇点商店态——隐藏原始商店 · 维度默认全满，整体切换为奇点商店
   var sing=singMode();
-  var ns=$('normalShop'),ss=$('singShop');
+  var ns=$('normalShop'),ss=$('singShop'),tshelf=$('tavernShelf');
   if(ns)ns.style.display=sing?'none':'';
   if(ss)ss.style.display=sing?'':'none';
+  if(tshelf)tshelf.style.display=sing?'':'none';
   if(sing){renderSingShop();return;}
   // V11-11：商店页不再做信息展示 · 矿工/挥镐/产量/暴击移至矿工团队框下，幸运值在顶栏
   UPGRADES.forEach(function(u){
@@ -11228,7 +11230,13 @@ function singSyncTip(){
   if(!btn||!btn.getBoundingClientRect){tip.style.display='none';return;}
   tip.style.display='block';tip.style.visibility='hidden';
   tip.style.left='10px';tip.style.top='10px';
-  var r=btn.getBoundingClientRect(),tr=tip.getBoundingClientRect();
+  var tb=document.querySelector('.tabbody');
+  var r=btn.getBoundingClientRect();
+  if(tb&&tb.getBoundingClientRect){
+    var br=tb.getBoundingClientRect();
+    if(r.bottom<br.top+4||r.top>br.bottom-4){tip.style.display='none';return;}
+  }
+  var tr=tip.getBoundingClientRect();
   var vw=Math.max(document.documentElement.clientWidth||0,window.innerWidth||0)||1280;
   var vh=Math.max(document.documentElement.clientHeight||0,window.innerHeight||0)||800;
   var left=Math.max(10,Math.min(vw-tr.width-10,r.left+r.width/2-tr.width/2));
@@ -11257,30 +11265,37 @@ function singActivate(key){
   if(singMode())renderSingShop();
 }
 var renderedSingKey='';
+function singUpdateCountdowns(now,left){
+  var el=$('singRestockCd');if(el){var t=fmtDur(left/1000);if(el.textContent!==t)el.textContent=t;}
+  var el2=$('singSoldOutCd');if(el2){var t2=fmtDur(left/1000);if(el2.textContent!==t2)el2.textContent=t2;}
+  var bm=$('singMarsCd');if(bm&&state.sing.marsUntil>now){var tm=fmtDur((state.sing.marsUntil-now)/1000);if(bm.textContent!==tm)bm.textContent=tm;}
+  var bt=$('singTomatoCd');if(bt&&state.sing.tomatoUntil>now){var tt=fmtDur((state.sing.tomatoUntil-now)/1000);if(bt.textContent!==tt)bt.textContent=tt;}
+  var bn=$('singNoGoldCd');if(bn&&state.sing.noGoldUntil>now){var tn=fmtDur((state.sing.noGoldUntil-now)/1000);if(bn.textContent!==tn)bn.textContent=tn;}
+}
 function renderSingShop(){
   var el=$('singShop');
   if(!el)return;
   var pts=singPoints(),stock=singStocked();
   var inv=state.sing.inv||{};
   if(singSelKey&&!((inv[singSelKey]||0)>0)){singSelKey=null;singHideTip();}
-  var left=singRestockLeft();
-  // 整秒粒度缓存：倒计时每秒才真正重建 DOM
-  var invKey='';for(var ik in SING_ITEMS)invKey+=(inv[ik]||0)+','; // v14.9.1：泛化——新物品自动进缓存键
+  var now=gameNow(),left=singRestockLeft();
+  var invKey='';for(var ik in SING_ITEMS)invKey+=(inv[ik]||0)+',';
   var rf=singRefreshInfo();
-  var key=pts+'|'+stock.join(',')+'|'+Math.ceil(left/1000)+'|'+singClock(singNextRefreshAt(gameNow()))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+(state.zenith?1:0)+'|'+(rf.free?('F'+rf.freeLeft):rf.cost)+'|'+(rf.capped?1:0)+'|'+invKey+'|bookMin:'+singBookLowestLevel()+'|sel:'+(singSelKey||'');
-  if(key===renderedSingKey)return;
+  var buffState=(state.sing.marsUntil>now?1:0)+'|'+(state.sing.tomatoUntil>now?1:0)+'|'+(state.sing.noGoldUntil>now?1:0)+'|'+(state.sing.thanos?thanosBonus():-1)+'|'+(state.sing.craftNoDrop?1:0)+'|'+(state.sing.endless?1:0)+'|'+(state.sing.autoCrew?1:0);
+  var key=pts+'|'+stock.join(',')+'|'+singClock(singNextRefreshAt(now))+'|'+(state.sing.lastGain||0)+'|'+(state.sing.duo?1:0)+'|'+(state.sing.shopRefreshN||0)+'|'+(state.zenith?1:0)+'|'+(rf.free?('F'+rf.freeLeft):rf.cost)+'|'+(rf.capped?1:0)+'|'+invKey+'|'+buffState+'|bookMin:'+singBookLowestLevel()+'|sel:'+(singSelKey||'');
+  if(key===renderedSingKey){singUpdateCountdowns(now,left);return;}
   renderedSingKey=key;
+  var tb=document.querySelector('.tabbody'),prevScroll=tb?tb.scrollTop:0;
   var h='<div class="sing-head">✨ <b>奇点商店</b><span class="sing-pts">奇点值 <b class="g">'+pts+'</b> 点</span></div>';
   h+='<div class="sing-sub"><b style="color:#e040fb">原始商店维度已自动升至满级</b></div>';
   h+='<div class="sing-sub">上一次转生 <b>'+(state.sing.lastGain||0)+'</b> · 累计折算 <b>'+singEarn()+'</b> · 已消耗 <b>'+(state.sing.spent||0)+'</b> · 市集托管 <b>'+(state.sing.escrowed||0)+'</b> · 市集转入 <b>'+(state.sing.marketCredit||0)+'</b></div>';
-  // v12.2.1：火星四溅 / 番茄炒蛋 buff 状态 · 移置奇点商店内，避免顶栏排版混乱
   h+='<div class="sing-buffs">';
-  if(state.sing.marsUntil>gameNow())
-    h+='<div class="sing-buff sing-buff-mars">☄️ 火星四溅 · 全局+'+SING_MARS_MULT+' · 剩余 <b>'+fmtDur((state.sing.marsUntil-gameNow())/1000)+'</b></div>';
-  if(state.sing.tomatoUntil>gameNow())
-    h+='<div class="sing-buff sing-buff-tomato">🍅 番茄炒蛋 · 传说+保底 · 剩余 <b>'+fmtDur((state.sing.tomatoUntil-gameNow())/1000)+'</b></div>';
-  if(state.sing.noGoldUntil>gameNow())
-    h+='<div class="sing-buff sing-buff-mars">⏳ 时痕凝珀 · 矿工暂不产出金币 · 剩余 <b>'+fmtDur((state.sing.noGoldUntil-gameNow())/1000)+'</b></div>';
+  if(state.sing.marsUntil>now)
+    h+='<div class="sing-buff sing-buff-mars">☄️ 火星四溅 · 全局+'+SING_MARS_MULT+' · 剩余 <b id="singMarsCd">'+fmtDur((state.sing.marsUntil-now)/1000)+'</b></div>';
+  if(state.sing.tomatoUntil>now)
+    h+='<div class="sing-buff sing-buff-tomato">🍅 番茄炒蛋 · 传说+保底 · 剩余 <b id="singTomatoCd">'+fmtDur((state.sing.tomatoUntil-now)/1000)+'</b></div>';
+  if(state.sing.noGoldUntil>now)
+    h+='<div class="sing-buff sing-buff-mars">⏳ 时痕凝珀 · 矿工暂不产出金币 · 剩余 <b id="singNoGoldCd">'+fmtDur((state.sing.noGoldUntil-now)/1000)+'</b></div>';
   if(state.sing.thanos)
     h+='<div class="sing-buff sing-buff-thanos">🟣 灭霸 · 全局倍率 +<b>'+thanosBonus()+'</b>六色最低最高级 · 随宝石成长动态提升</div>';
   if(state.sing.craftNoDrop)
@@ -11288,12 +11303,11 @@ function renderSingShop(){
   if(state.sing.endless)
     h+='<div class="sing-buff">🔁 络绎不绝已解锁 · 矿工团队页可开启「自动填充/升级」'+(state.sing.autoCrew?'（运行中）':'')+'</div>';
   h+='</div>';
-  var _nextAt=singNextRefreshAt(gameNow());
-  h+='<div class="sing-sub">🕗 每日 <b>4:00 / 12:00 / 20:00</b>（北京时间）轮刷 '+((state.sing.duo?2:1)+(state.zenith?1:0))+' 件 · 下次 <b class="g">'+singClock(_nextAt)+'</b> · 还有 <b>'+fmtDur(left/1000)+'</b></div>';
+  var _nextAt=singNextRefreshAt(now);
+  h+='<div class="sing-sub">🕗 每日 <b>4:00 / 12:00 / 20:00</b>（北京时间）轮刷 '+((state.sing.duo?2:1)+(state.zenith?1:0))+' 件 · 下次 <b class="g">'+singClock(_nextAt)+'</b> · 还有 <b id="singRestockCd">'+fmtDur(left/1000)+'</b></div>';
   var rfBtnTxt=rf.free?(rf.capped?('🔄 立即刷新货架 · 免费（余 '+rf.freeLeft+'/6 次）'):'🔄 立即刷新货架 · 免费'):('🔄 立即刷新货架 · '+rf.cost+' 奇点值');
   var rfTip=rf.free?(rf.capped?'矿工上限 >120 级：每自然刷新周期前 6 次免费 · 本周期剩余 '+rf.freeLeft+' 次':'已强化黑曜石 Ⅱ（矿工上限 ≤120 级）：刷新货架免费'):('花费 '+rf.cost+' 奇点值立即刷新货架 · 每刷新一次 +1 点，固定时刻自然刷新后重置；立即刷新不改变下次刷新时刻');
   h+='<div class="sing-actions"><button class="sing-refresh-btn" data-sing-refresh="1"'+(rf.free||pts>=rf.cost?'':' disabled')+' title="'+rfTip+'">'+rfBtnTxt+'</button></div>';
-  // 物品栏 · 购入的 use 型物品在此点击使用
   var anyInv=false,ih='',k;
   for(k in SING_ITEMS){
     if(SING_ITEMS[k].kind!=='use')continue;
@@ -11304,10 +11318,9 @@ function renderSingShop(){
         '<span class="si-nm">'+SING_ITEMS[k].name+'</span><span class="si-ct">×'+n+'</span></button>';
   }
   h+='<div class="sing-inv">'+(anyInv?ih:'<span class="sing-empty">暂未持有奇点物品</span>')+'</div>';
-  // 货架 · v12.2.1：奇之又奇生效后每次刷 2 件
   if(stock.length){
     stock.forEach(function(sk){
-      var it=SING_ITEMS[sk];if(!it)return; /* V15.7：兼容旧版本页面读到新版商品 */
+      var it=SING_ITEMS[sk];if(!it)return;
       var itemCost=singItemCost(sk),afford=pts>=itemCost;
       h+='<div class="card sing-stock"><div class="card-icon">'+it.icon+'</div>'+
          '<div class="card-body"><div class="card-title">'+it.name+' <span class="lv">售价 '+itemCost+' 奇点值</span></div>'+
@@ -11316,9 +11329,10 @@ function renderSingShop(){
          (afford?'🌟 购买':'奇点值不足')+'</button></div>';
     });
   }else{
-    h+='<div class="sing-restock">货架已售罄 · 下次 '+singClock(singNextRefreshAt(gameNow()))+' 刷新 · 还有 <b>'+fmtDur(left/1000)+'</b></div>';
+    h+='<div class="sing-restock">货架已售罄 · 下次 '+singClock(singNextRefreshAt(now))+' 刷新 · 还有 <b id="singSoldOutCd">'+fmtDur(left/1000)+'</b></div>';
   }
   el.innerHTML=h;
+  if(tb)tb.scrollTop=prevScroll;
   if(singSelKey)singSyncTip(); else singHideTip();
 }
 
@@ -15476,9 +15490,11 @@ function wildRenderControl(){
 var wildTavernRenderKey='';
 function renderTavernShelf(){
  if(!singMode())return;
- var w=wildState();wildTavernEnsure();var parent=$('singShop');if(!parent)return;
+ var w=wildState();wildTavernEnsure();var pane=$('pane-shop');if(!pane)return;
  var shelf=$('tavernShelf');
- if(!shelf){shelf=document.createElement('div');shelf.id='tavernShelf';shelf.className='tavern-shelf';parent.appendChild(shelf);wildTavernRenderKey='';}
+ if(!shelf){shelf=document.createElement('div');shelf.id='tavernShelf';shelf.className='tavern-shelf';pane.appendChild(shelf);wildTavernRenderKey='';}
+ else if(shelf.parentNode!==pane){pane.appendChild(shelf);}
+ shelf.style.display='';
  var t=w.tavern,q=Math.max(0,Math.min(3,t.stock|0)),cost=q?wildInviteCost(q):0;
  var key=[q,Math.floor(singPoints()),w.invites,cost,t.refreshAt,t.specialStock,t.specialSold?1:0].join('|');
  if(key!==wildTavernRenderKey){
